@@ -2,11 +2,11 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!1 &1709254077376921
 GameObject:
-  serializedVersion: 6
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
   m_Component:
   - component: {fileID: 4730242686860875}
   - component: {fileID: 114724804207875695}
@@ -26,13 +26,13 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1709254077376921}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 46.38317, y: -42.396122, z: 20.265797}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: -0, z: -0}
 --- !u!114 &114724804207875695
 MonoBehaviour:
@@ -44,8 +44,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ad91520bcddc1f797ae6dcb3ac55fb7d, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   RelativeShipSaleCost: 0
   CaptureLikelihood: 1
   ShipPurposes: []
@@ -54,7 +54,7 @@ MonoBehaviour:
   Legal: 1
   AICreditsReserve: 100000
   StationPurpose: 1024
-  DisplayData: {fileID: 114724804207875695, guid: ec9d1e82a6e1a074a8efd9cd95341e05, type: 2}
+  DisplayData: {fileID: 114724804207875695, guid: ec9d1e82a6e1a074a8efd9cd95341e05, type: 3}
   CanTradeAtOwnStation: 1
   PurposeWarship: 0
   PurposeTrader: 0
@@ -70,9 +70,9 @@ MonoBehaviour:
   BaseCost: 250000
   CanFireAt: 1
   className: Sector HQ
-  ShortClassName:
-  Description:
-  ShortDescription:
+  ShortClassName: 
+  Description: 
+  ShortDescription: 
   Drag: 0.5
   ExcludeFromDeliverShipMission: 0
   GenerateMissions: 1
@@ -89,16 +89,16 @@ MonoBehaviour:
   AllowBuildByPlayer: 1
   SeedInSandbox: 1
   Manufacturer: {fileID: 0}
-  maxHealth: 2800
+  maxHealth: 28000
   RepairCostMultiplier: 0.5
   RpCost: 0
   SaleCost: 500000
   TurnAcceleration: 30
   turnRate: 60
   UniqueID: 37000
-  UnitPrefab: {fileID: 114642988549198181, guid: 9df72802887722742a0f40d039e0614e, type: 2}
+  UnitPrefab: {fileID: 114642988549198181, guid: 9df72802887722742a0f40d039e0614e, type: 3}
   ConstructionRateMultiplier: 1
-  UnitSeries: {fileID: 114724804207875695, guid: f7fc920e5375e584f9497f2e6267519f, type: 2}
+  UnitSeries: {fileID: 114724804207875695, guid: f7fc920e5375e584f9497f2e6267519f, type: 3}
   UnitType: 2
   PlanetClass: {fileID: 0}
 --- !u!114 &114618682377417806
@@ -111,40 +111,40 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2657b929ba1c094866c0a83f0ed4bad8, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   Profile: {fileID: 0}
   ShipTradeItems:
   - SellMultiplier: 1
-    UnitClass: {fileID: 114724804207875695, guid: c43373824ee9b23489f7bdabe32ec6ff, type: 2}
+    UnitClass: {fileID: 114724804207875695, guid: c43373824ee9b23489f7bdabe32ec6ff, type: 3}
   - SellMultiplier: 1
-    UnitClass: {fileID: 114724804207875695, guid: 6474cdbed3172e94390a77736dc4a4ab, type: 2}
+    UnitClass: {fileID: 114724804207875695, guid: 6474cdbed3172e94390a77736dc4a4ab, type: 3}
   - SellMultiplier: 1
-    UnitClass: {fileID: 114724804207875695, guid: 7d6b30abfad402a4fac7c9b7a8e9d5a7, type: 2}
+    UnitClass: {fileID: 114724804207875695, guid: 7d6b30abfad402a4fac7c9b7a8e9d5a7, type: 3}
   - SellMultiplier: 1
-    UnitClass: {fileID: 114724804207875695, guid: 98667e110be1aa24081a7ed62856764a, type: 2}
+    UnitClass: {fileID: 114724804207875695, guid: 98667e110be1aa24081a7ed62856764a, type: 3}
   - SellMultiplier: 1
-    UnitClass: {fileID: 114724804207875695, guid: 6ead21c79bc4418409465f18d5b4f597, type: 2}
+    UnitClass: {fileID: 114724804207875695, guid: 6ead21c79bc4418409465f18d5b4f597, type: 3}
   - SellMultiplier: 1
-    UnitClass: {fileID: 114724804207875695, guid: 0800c032026538549b184be7b4645d33, type: 2}
+    UnitClass: {fileID: 114724804207875695, guid: 0800c032026538549b184be7b4645d33, type: 3}
   - SellMultiplier: 1
-    UnitClass: {fileID: 114724804207875695, guid: 47f5df62fda340d4b93040b1924b7f88, type: 2}
+    UnitClass: {fileID: 114724804207875695, guid: 47f5df62fda340d4b93040b1924b7f88, type: 3}
   - SellMultiplier: 1
-    UnitClass: {fileID: 114724804207875695, guid: acd7f0ff37ba0c143960e22737068d74, type: 2}
+    UnitClass: {fileID: 114724804207875695, guid: acd7f0ff37ba0c143960e22737068d74, type: 3}
   - SellMultiplier: 1
-    UnitClass: {fileID: 114724804207875695, guid: 5d15a47dea5fc7442b309b42b1d2dd72, type: 2}
+    UnitClass: {fileID: 114724804207875695, guid: 5d15a47dea5fc7442b309b42b1d2dd72, type: 3}
   - SellMultiplier: 1
-    UnitClass: {fileID: 114724804207875695, guid: 19053f0834ef2a346800bd870910302e, type: 2}
+    UnitClass: {fileID: 114724804207875695, guid: 19053f0834ef2a346800bd870910302e, type: 3}
   - SellMultiplier: 1
-    UnitClass: {fileID: 114724804207875695, guid: 40c4dde903964404d99ed67f7f3aff5e, type: 2}
+    UnitClass: {fileID: 114724804207875695, guid: 40c4dde903964404d99ed67f7f3aff5e, type: 3}
   - SellMultiplier: 1
-    UnitClass: {fileID: 114724804207875695, guid: 8bc2adb8ecd7b384ea817ebec1ccd7e9, type: 2}
+    UnitClass: {fileID: 114724804207875695, guid: 8bc2adb8ecd7b384ea817ebec1ccd7e9, type: 3}
   - SellMultiplier: 1
-    UnitClass: {fileID: 114724804207875695, guid: 876f00318925903449b8fb6ca84b6c91, type: 2}
+    UnitClass: {fileID: 114724804207875695, guid: 876f00318925903449b8fb6ca84b6c91, type: 3}
   - SellMultiplier: 1
-    UnitClass: {fileID: 114724804207875695, guid: 069b8ec939f259547bd4b090a022a10e, type: 2}
+    UnitClass: {fileID: 114724804207875695, guid: 069b8ec939f259547bd4b090a022a10e, type: 3}
   - SellMultiplier: 1
-    UnitClass: {fileID: 114724804207875695, guid: 8dfc4ef61d1dace42a3271001fe5c557, type: 2}
+    UnitClass: {fileID: 114724804207875695, guid: 8dfc4ef61d1dace42a3271001fe5c557, type: 3}
 --- !u!114 &114703437598541787
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -155,5 +155,5 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 648b8e01288f7858565134d1445aa282, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 

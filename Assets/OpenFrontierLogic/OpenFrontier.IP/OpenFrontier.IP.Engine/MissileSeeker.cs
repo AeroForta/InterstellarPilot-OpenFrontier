@@ -1267,5 +1267,18 @@ namespace OpenFrontier.IP.Engine
 			AimVelocity = lastKnownVelocity;
 			return true;
 		}
-	}
+        public void Relink(Unit target)
+        {
+            hasLock = false;
+            hasInitialFix = true;   // a position fix, not a free lock
+            blindTime = 0f;
+            nextEvaluationTime = 0f;
+            errorOffset = Vector3.zero;
+            lastKnownPosition = target.transform.position;
+            lastKnownVelocity = target.RBody != null ? target.RBody.linearVelocity : Vector3.zero;
+            AimPoint = lastKnownPosition;
+            AimVelocity = lastKnownVelocity;
+        }
+    }
+
 }

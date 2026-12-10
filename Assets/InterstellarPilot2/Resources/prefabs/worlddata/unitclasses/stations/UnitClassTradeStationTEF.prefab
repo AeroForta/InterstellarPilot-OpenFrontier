@@ -2,11 +2,11 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!1 &1709254077376921
 GameObject:
-  serializedVersion: 6
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
   m_Component:
   - component: {fileID: 4730242686860875}
   - component: {fileID: 114724804207875695}
@@ -27,13 +27,13 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1709254077376921}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 46.38317, y: -42.396122, z: 20.265797}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: -0, z: -0}
 --- !u!114 &114724804207875695
 MonoBehaviour:
@@ -45,8 +45,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ad91520bcddc1f797ae6dcb3ac55fb7d, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   RelativeShipSaleCost: 0
   CaptureLikelihood: 0.05
   ShipPurposes: []
@@ -55,7 +55,7 @@ MonoBehaviour:
   Legal: 1
   AICreditsReserve: 350000
   StationPurpose: 2
-  DisplayData: {fileID: 114724804207875695, guid: 178e0ef7912a62043a842ab90d9aeab5, type: 2}
+  DisplayData: {fileID: 114724804207875695, guid: 178e0ef7912a62043a842ab90d9aeab5, type: 3}
   CanTradeAtOwnStation: 1
   PurposeWarship: 0
   PurposeTrader: 0
@@ -72,8 +72,8 @@ MonoBehaviour:
   CanFireAt: 1
   className: Trade Station
   ShortClassName: Trade Stn.
-  Description:
-  ShortDescription:
+  Description: 
+  ShortDescription: 
   Drag: 0.5
   ExcludeFromDeliverShipMission: 0
   GenerateMissions: 1
@@ -90,16 +90,16 @@ MonoBehaviour:
   AllowBuildByPlayer: 0
   SeedInSandbox: 0
   Manufacturer: {fileID: 0}
-  maxHealth: 7000
+  maxHealth: 70000
   RepairCostMultiplier: 0.5
   RpCost: 0
   SaleCost: 2500000
   TurnAcceleration: 30
   turnRate: 60
   UniqueID: 44000
-  UnitPrefab: {fileID: 114320256170494724, guid: 640b4a24c5ceaa64c90a95b297926e0c, type: 2}
+  UnitPrefab: {fileID: 114320256170494724, guid: 640b4a24c5ceaa64c90a95b297926e0c, type: 3}
   ConstructionRateMultiplier: 1
-  UnitSeries: {fileID: 114724804207875695, guid: bc9cd9f183a5e7740a62aef8be2468b9, type: 2}
+  UnitSeries: {fileID: 114724804207875695, guid: bc9cd9f183a5e7740a62aef8be2468b9, type: 3}
   UnitType: 2
   PlanetClass: {fileID: 0}
 --- !u!114 &114618682377417806
@@ -112,9 +112,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2657b929ba1c094866c0a83f0ed4bad8, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  Profile: {fileID: 114724804207875695, guid: a3e76b0b1d001ec4080bbb16f5c53f65, type: 2}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Profile: {fileID: 114724804207875695, guid: a3e76b0b1d001ec4080bbb16f5c53f65, type: 3}
   ShipTradeItems: []
 --- !u!114 &114703437598541787
 MonoBehaviour:
@@ -126,8 +126,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 648b8e01288f7858565134d1445aa282, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!114 &114884547391421755
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -138,6 +138,6 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a97019955d343518775fc74fb1a18a8a, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  CargoLoadout: {fileID: 114724804207875695, guid: 9bb30ebfbe31d82409c214036732ee57, type: 2}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  CargoLoadout: {fileID: 114724804207875695, guid: 9bb30ebfbe31d82409c214036732ee57, type: 3}

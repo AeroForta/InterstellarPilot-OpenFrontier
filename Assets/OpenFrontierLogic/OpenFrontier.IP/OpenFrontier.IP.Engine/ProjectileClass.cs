@@ -46,7 +46,73 @@ namespace OpenFrontier.IP.Engine
 
 		public float HomingLostTargetDotThreshold = 0.25f;
 
-		public bool IsHoming;
+        [Header("Hybrid homing")]
+        public bool HybridHoming;
+        public float HybridRelinkDelayMin = 3f;
+        public float HybridRelinkDelayMax = 5f;
+        public float HybridOwnerArc = 60f;   // 0 = owner may face any direction
+
+        /// <summary>Make the missile spawn a bunch of smaller versions of itself.</summary>
+        public bool IsSwarmer;
+        [Min(1)] public int SwarmChildCount = 10;
+
+        /// <summary>Half-angle of the burst cone around the target direction. 180 = full sphere.
+        /// Keep it under SeekerConeAngle, or children facing away will lose lock.</summary>
+        [Range(1f, 180f)] public float SwarmSpreadAngle = 70f;
+        /// <summary>Seconds after spawning before a child can hit anything.</summary>
+        /// <summary>Swarm blasts (parent and children) do no damage or effects to the firing faction.</summary>
+        public bool SwarmSparesFriendlies = true;
+        public float SwarmChildCollisionDelay = 0.5f;
+        public float SwarmDetonateFraction = 1f / 3f;
+        public float SwarmChildScale = 0.3f;
+        public float SwarmChildDamageMultiplier = 0.1f;
+        public float SwarmChildExplosionMultiplier = 0.1f;
+        public float SwarmParentExplosionMultiplier = 1f;       // parent damage and radius
+        public float SwarmParentExplosionRadiusMultiplier = 2f; // extra radius only, damage unchanged
+        public float SwarmChildKickSpeed = 20f;                 // minimum burst speed
+        public float SwarmChildKickSpeedRatio = 0.5f;           // burst speed as a fraction of parent speed
+        public float SwarmChildInheritVelocity = 0.3f;          // how much parent velocity children keep
+        public float SwarmChildHomingStrength = 2.5f;
+        public float SwarmChildSteeringConeMultiplier = 75f / 45f;
+        public float SwarmChildTurnRateMultiplier = 1.5f;
+        public float SwarmChildGuidanceDelay = 0.7f;            // coast time before homing starts
+
+        public bool IsCluster;
+        public float ClusterDetonateFraction = 1f / 3f;      // parent pops at this fraction of launch distance
+        public float ClusterParentExplosionMultiplier = 0.5f;
+        public float ClusterInheritVelocity = 0.3f;          // how much of the parent's velocity each stage keeps
+        public bool ClusterSplitOnImpact = true;             // a child that hits something still spawns grandchildren
+        public bool ClusterSparesFriendlies = true;
+
+        [Min(1)] public int ClusterChildCount = 6;
+        public float ClusterChildSpeed = 60f;
+        public float ClusterChildLifetime = 1f;
+        public float ClusterChildScale = 0.5f;
+        public float ClusterChildDamageMultiplier = 0.25f;
+        public float ClusterChildExplosionMultiplier = 0.25f;
+
+        [Min(1)] public int ClusterGrandchildCount = 8;
+        public float ClusterGrandchildSpeed = 40f;
+        public float ClusterGrandchildLifetime = 0.8f;
+        public float ClusterGrandchildScale = 0.3f;
+        public float ClusterGrandchildDamageMultiplier = 0.1f;
+        public float ClusterGrandchildExplosionMultiplier = 0.1f;
+        [SerializeField, HideInInspector] private bool prevSwarmer;
+        [SerializeField, HideInInspector] private bool prevCluster;
+
+        private void OnValidate()
+        {
+            if (IsSwarmer && IsCluster)
+            {
+                if (!prevSwarmer) IsCluster = false;   // swarmer was just ticked
+                else if (!prevCluster) IsSwarmer = false;   // cluster was just ticked
+                else IsCluster = false;   // both were already on (old data)
+            }
+            prevSwarmer = IsSwarmer;
+            prevCluster = IsCluster;
+        }
+
+        public bool IsHoming;
 
 		/// <summary>
 		/// Half-angle of the seeker cone, in degrees - how far off its nose the

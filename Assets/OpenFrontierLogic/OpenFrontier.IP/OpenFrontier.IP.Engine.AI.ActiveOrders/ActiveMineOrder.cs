@@ -154,7 +154,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 		public void SetRandomPositionFromAsteroid()
 		{
 			angleFromAsteroid = Random.value * 360f;
-			distanceFromAsteroid = Random.Range(70f, 100f);
+			distanceFromAsteroid = Random.Range(900, 1200f);
 		}
 
 		public override void OnReturningFromCombatState()

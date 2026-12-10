@@ -28,8 +28,12 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 		private bool userPowered = true;
 
 		public abstract ComponentClass ComponentClass { get; }
-
-		public ComponentBay Bay
+        public float EffectiveMaxHealthPoints =>
+    ComponentClass.MaxHealthPoints
+    * (UnitComponents != null
+        ? UnitComponents.ComponentHealthMultiplier
+        : 1f);
+        public ComponentBay Bay
 		{
 			get
 			{
@@ -89,9 +93,15 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 				{
 					return;
 				}
-				UnitComponentHolder unitComponentHolder = unitComponents;
-				unitComponents = value;
-				if (LogWrapper.LogMsgs)
+                UnitComponentHolder unitComponentHolder = unitComponents;
+
+                float normalizedHealth = HealthNormalized;
+
+                unitComponents = value;
+
+                healthPoints = Mathf.Clamp01(normalizedHealth)
+                    * EffectiveMaxHealthPoints;
+                if (LogWrapper.LogMsgs)
 				{
 					LogWrapper.Log(string.Format("{0}: Changing unit from {1} to {2}", this, (unitComponentHolder != null) ? unitComponentHolder.ToString() : "NULL", (unitComponents != null) ? unitComponents.ToString() : "NULL"), this, 3);
 				}
@@ -141,25 +151,26 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 			}
 		}
 
-		public float HealthPoints
-		{
-			get
-			{
-				return healthPoints;
-			}
-			set
-			{
-				healthPoints = Mathf.Clamp(value, 0f, ComponentClass.MaxHealthPoints);
-			}
-		}
+        public float HealthPoints
+        {
+            get
+            {
+                return healthPoints;
+            }
+            set
+            {
+                healthPoints = Mathf.Clamp(
+                    value, 0f, EffectiveMaxHealthPoints);
+            }
+        }
 
-		public GameObject ActiveGameObject => activeGameObject;
+        public GameObject ActiveGameObject => activeGameObject;
 
 		public EngineASX Engine => unitComponents.Engine;
 
-		public bool IsDamaged => healthPoints < ComponentClass.MaxHealthPoints;
+        public bool IsDamaged => healthPoints < EffectiveMaxHealthPoints;
 
-		public float NormalizedDamage => 1f - HealthNormalized;
+        public float NormalizedDamage => 1f - HealthNormalized;
 
 		public Faction Faction
 		{
@@ -211,19 +222,24 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 			}
 		}
 
-		public float HealthNormalized
-		{
-			get
-			{
-				return healthPoints / ComponentClass.MaxHealthPoints;
-			}
-			set
-			{
-				HealthPoints = Mathf.Clamp01(value) * ComponentClass.MaxHealthPoints;
-			}
-		}
+        public float HealthNormalized
+        {
+            get
+            {
+                float maxHealth = EffectiveMaxHealthPoints;
 
-		public bool CanChangeUserPowered => ComponentClass.CanChangeUserPowered;
+                return maxHealth > 0f
+                    ? healthPoints / maxHealth
+                    : 0f;
+            }
+            set
+            {
+                HealthPoints = Mathf.Clamp01(value)
+                    * EffectiveMaxHealthPoints;
+            }
+        }
+
+        public bool CanChangeUserPowered => ComponentClass.CanChangeUserPowered;
 
 		public void RestoreHealth()
 		{
@@ -381,8 +397,8 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 		{
 			return false;
 		}
-
-		public int GetRechargePriority()
+       
+        public int GetRechargePriority()
 		{
 			return ComponentClass.ComponentType.RechargePriority * 100 + ComponentClass.RechargePriority;
 		}

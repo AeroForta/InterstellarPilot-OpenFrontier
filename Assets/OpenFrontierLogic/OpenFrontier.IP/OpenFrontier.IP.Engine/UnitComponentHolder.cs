@@ -101,10 +101,25 @@ namespace OpenFrontier.IP.Engine
 
 		private EngineASX engine;
 
-		[NonSerialized]
-		public UnitEngineComponent EngineComponent;
+        [NonSerialized]
+        private UnitEngineComponent engineComponent;
 
-		[NonSerialized]
+        public UnitEngineComponent EngineComponent
+        {
+            get => engineComponent;
+            set
+            {
+                if (engineComponent == value)
+                {
+                    return;
+                }
+
+                engineComponent = value;
+                anyComponentRequiresRecharge = true;
+            }
+        }
+
+        [NonSerialized]
 		public UnitCargoFactory FactoryComponent;
 
 		private UnitHangar hangarComponent;
@@ -476,8 +491,66 @@ namespace OpenFrontier.IP.Engine
 
 		public float SystemsPowerMultiplier =>
 			PowerDistributor != null ? PowerDistributor.SystemsMultiplier : 1f;
+        public float PowerInfrastructureMultiplier =>
+    CalculatePowerInfrastructureMultiplier(
+        UnitClass.HullType,
+        EngineComponent != null ? EngineComponent.EngineClass : null);
 
-		public float EnginesPowerMultiplier =>
+        public static float CalculatePowerInfrastructureMultiplier(
+            ShipHullType hullType,
+            UnitEngineClass engineClass)
+        {
+            float hullMultiplier = GetHullScaleMultiplier(hullType);
+
+            float engineMultiplier = engineClass != null
+                ? GetHullScaleMultiplier(engineClass.MinHullType)
+                : 1f;
+
+            return Mathf.Max(hullMultiplier, engineMultiplier);
+        }
+
+        public static float GetShieldCapacityMultiplier(ShipHullType hullType)
+        {
+            return hullType switch
+            {
+                ShipHullType.Frigate => 2f,
+                ShipHullType.Destroyer => 10f,
+                ShipHullType.Cruiser => 20f,
+                ShipHullType.Battleship => 20f,
+				ShipHullType.Station => 10f,
+                _ => 1f
+            };
+        }
+
+        public static float GetHullScaleMultiplier(ShipHullType hullType)
+        {
+            return hullType switch
+            {
+                ShipHullType.Frigate => 4.913f,
+                ShipHullType.Destroyer => 15.625f,
+                ShipHullType.Cruiser => 42.875f,
+                ShipHullType.Battleship => 42.875f,
+                ShipHullType.Station => 64f,
+                _ => 1f
+            };
+        }
+        public float ComponentHealthMultiplier =>
+    Unit != null && Unit.UnitClass != null
+        ? GetComponentHealthMultiplier(Unit.UnitClass.HullType)
+        : 1f;
+
+        public static float GetComponentHealthMultiplier(ShipHullType hullType)
+        {
+            return hullType switch
+            {
+                ShipHullType.Frigate => 3f,
+                ShipHullType.Destroyer => 10f,
+                ShipHullType.Cruiser => 20f,
+                ShipHullType.Battleship => 20f,
+                _ => 1f
+            };
+        }
+        public float EnginesPowerMultiplier =>
 			PowerDistributor != null ? PowerDistributor.EnginesMultiplier : 1f;
 
 		public float WeaponsPowerMultiplier =>
@@ -2087,15 +2160,15 @@ namespace OpenFrontier.IP.Engine
 			return null;
 		}
 
-		public void RestoreComponentsHealth()
-		{
-			foreach (ComponentBase unitComponent in unitComponents)
-			{
-				unitComponent.HealthPoints = unitComponent.ComponentClass.MaxHealthPoints;
-			}
-		}
+        public void RestoreComponentsHealth()
+        {
+            foreach (ComponentBase unitComponent in unitComponents)
+            {
+                unitComponent.HealthPoints = unitComponent.EffectiveMaxHealthPoints;
+            }
+        }
 
-		public void AssignAndReserveShipName(ShipNames shipNames, int shipNameId)
+        public void AssignAndReserveShipName(ShipNames shipNames, int shipNameId)
 		{
 			this.shipNameId = shipNameId;
 			shipName = shipNames.GetShipNameById(shipNameId);

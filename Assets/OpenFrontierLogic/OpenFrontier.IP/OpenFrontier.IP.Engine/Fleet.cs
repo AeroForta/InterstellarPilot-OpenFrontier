@@ -3091,33 +3091,37 @@ namespace OpenFrontier.IP.Engine
 			return num;
 		}
 
-		public float GetActualMaxShieldHealth()
-		{
-			float num = 0f;
-			foreach (UnitComponentHolder ship in Ships)
-			{
-				if (ship != null && ship.ShieldComponent != null)
-				{
-					num += ship.ShieldComponent.ShieldClass.TotalCapacity;
-				}
-			}
-			return num;
-		}
+        public float GetActualMaxShieldHealth()
+        {
+            float num = 0f;
 
-		public float GetActualShieldHealth()
-		{
-			float num = 0f;
-			foreach (UnitComponentHolder ship in Ships)
-			{
-				if (ship != null && ship.ShieldComponent != null)
-				{
-					num += ship.ShieldComponent.CurrentTotalShieldPoints;
-				}
-			}
-			return num;
-		}
+            foreach (UnitComponentHolder ship in Ships)
+            {
+                if (ship != null && ship.ShieldComponent != null)
+                {
+                    num += ship.ShieldComponent.EffectiveTotalCapacity;
+                }
+            }
 
-		public float GetCachedMaxHealth()
+            return num;
+        }
+
+        public float GetActualShieldHealth()
+        {
+            float num = 0f;
+
+            foreach (UnitComponentHolder ship in Ships)
+            {
+                if (ship != null && ship.ShieldComponent != null)
+                {
+                    num += ship.ShieldComponent.CurrentTotalShieldPoints;
+                }
+            }
+
+            return num;
+        }
+
+        public float GetCachedMaxHealth()
 		{
 			if (HealthStatsStale())
 			{

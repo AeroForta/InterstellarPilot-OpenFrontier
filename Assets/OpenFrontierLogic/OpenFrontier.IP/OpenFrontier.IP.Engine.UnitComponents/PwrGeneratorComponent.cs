@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace OpenFrontier.IP.Engine.UnitComponents
 {
 	public class PwrGeneratorComponent : ComponentBase
@@ -11,16 +13,22 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 			CapacitorComponent capacitor = UnitComponents.Capacitor;
 			if (capacitor != null)
 			{
-				return capacitor.Charge < capacitor.CapacitorClass.Capacity;
-			}
+                return capacitor.Charge < capacitor.EffectiveCapacity;
+            }
 			return false;
 		}
-
-		protected override void rechargeTick(float elapsedTime)
+        public float EffectivePowerGenRate =>
+    PwrGeneratorClass.PowerGenRate
+    * (UnitComponents != null
+        ? UnitComponents.PowerInfrastructureMultiplier
+        : 1f);
+        protected override void rechargeTick(float elapsedTime)
 		{
 			CapacitorComponent capacitor = UnitComponents.Capacitor;
-			float num = PwrGeneratorClass.PowerGenRate * GameController.Instance.GameSettings.GameplaySettings.PowerGeneratorRateMultiplier * elapsedTime;
-			if (IsDamaged)
+            float num = EffectivePowerGenRate
+    * GameController.Instance.GameSettings.GameplaySettings.PowerGeneratorRateMultiplier
+    * elapsedTime;
+            if (IsDamaged)
 			{
 				num -= NormalizedDamage * Engine.GameSettings.ComponentDamageEffectSettings.DamagedPowerGeneratorMaxAffect * num;
 			}
@@ -42,5 +50,8 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 			base.onDetachedFromUnit(unit);
 			unit.PowerGenerator = null;
 		}
-	}
+        
+
+        
+    }
 }

@@ -5,15 +5,27 @@ namespace OpenFrontier.IP.UI
 {
 	public class ComponentInfoGenerator : StatGeneratorUI<ComponentClass>
 	{
-		protected override void refresh()
+        public UnitComponentHolder ContextUnit;
+        private float PowerMultiplier =>
+    ContextUnit != null
+        ? ContextUnit.PowerInfrastructureMultiplier
+        : 1f;
+
+        private float ShieldMultiplier =>
+            ContextUnit != null
+                ? UnitComponentHolder.GetShieldCapacityMultiplier(
+                    ContextUnit.UnitClass.HullType)
+                : 1f;
+        protected override void refresh()
 		{
 			base.refresh();
 			AddStat("Avg. Price", TextFormattingHelper.FormatCredits(Item.GetActualCost(), includeSuffix: true));
 			if (Item is PwrGeneratorClass)
 			{
 				PwrGeneratorClass pwrGeneratorClass = (PwrGeneratorClass)Item;
-				AddStat("Gen. Rate", pwrGeneratorClass.PowerGenRate, 1);
-			}
+                AddStat("Gen. Rate",
+    pwrGeneratorClass.PowerGenRate * PowerMultiplier, 1);
+            }
 			else if (Item is TractorTurretClass)
 			{
 				TractorTurretClass tractorTurretClass = (TractorTurretClass)Item;
@@ -58,8 +70,9 @@ namespace OpenFrontier.IP.UI
 			else if (Item is CapacitorClass)
 			{
 				CapacitorClass capacitorClass = (CapacitorClass)Item;
-				AddStat("Capacity", capacitorClass.Capacity);
-			}
+                AddStat("Capacity",
+    capacitorClass.Capacity * PowerMultiplier);
+            }
 			else if (Item is CloakComponentClass)
 			{
 				CloakComponentClass cloakComponentClass = (CloakComponentClass)Item;
@@ -70,9 +83,14 @@ namespace OpenFrontier.IP.UI
 			else if (Item is ShieldClass)
 			{
 				ShieldClass shieldClass = (ShieldClass)Item;
-				AddStat("Shield Capacity", shieldClass.Capacities[0]);
-				AddStat("Regen Rate", GameController.Instance.GameSettings.ShieldRelativeRegenRate * shieldClass.Capacities[0] * shieldClass.RegenRateMultiplier, 2);
-			}
+                AddStat("Shield Capacity",
+    shieldClass.Capacities[0] * ShieldMultiplier);
+                AddStat("Regen Rate",
+    GameController.Instance.GameSettings.ShieldRelativeRegenRate
+    * shieldClass.Capacities[0]
+    * ShieldMultiplier
+    * shieldClass.RegenRateMultiplier, 2);
+            }
 			else if (Item is UnitEngineClass)
 			{
 				UnitEngineClass unitEngineClass = (UnitEngineClass)Item;

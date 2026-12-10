@@ -13,15 +13,17 @@ namespace OpenFrontier.IP.UI
 
 		public Slider Slider;
 
-		public void Refresh()
-		{
-			if (Capacitor != null)
-			{
-				float charge = Capacitor.Charge;
-				float capacity = Capacitor.CapacitorClass.Capacity;
-				Slider.value = charge / capacity;
-				Label.text = $"{TextFormattingHelper.FormatNumber(charge)} / {TextFormattingHelper.FormatNumber(capacity)}";
-			}
-		}
-	}
+        public void Refresh()
+        {
+            if (Capacitor != null)
+            {
+                float charge = Capacitor.Charge;
+                float capacity = Capacitor.EffectiveCapacity;
+
+                Slider.value = capacity > 0f ? charge / capacity : 0f;
+
+                Label.text = $"{TextFormattingHelper.FormatNumber(charge)} / {TextFormattingHelper.FormatNumber(capacity)}";
+            }
+        }
+    }
 }

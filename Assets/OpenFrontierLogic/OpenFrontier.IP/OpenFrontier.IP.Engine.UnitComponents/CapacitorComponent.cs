@@ -1,68 +1,95 @@
+
 using UnityEngine;
 
 namespace OpenFrontier.IP.Engine.UnitComponents
 {
-	public class CapacitorComponent : ComponentBase
-	{
-		public CapacitorClass CapacitorClass;
+    public class CapacitorComponent : ComponentBase
+    {
+        public CapacitorClass CapacitorClass;
 
-		[SerializeField]
-		private float energyUnitsStored;
+        [SerializeField]
+        private float energyUnitsStored;
 
-		public float Charge
-		{
-			get
-			{
-				return energyUnitsStored;
-			}
-			set
-			{
-				float capacity = CapacitorClass.Capacity;
-				energyUnitsStored = Mathf.Clamp(value, 0f, capacity);
-				if (energyUnitsStored < capacity)
-				{
-					UnitComponents.anyComponentRequiresRecharge = true;
-				}
-			}
-		}
+        /// <summary>
+        /// Actual capacitor capacity after applying the ship's
+        /// power infrastructure scaling.
+        /// </summary>
+        public float EffectiveCapacity
+        {
+            get
+            {
+                float multiplier = UnitComponents != null
+                    ? UnitComponents.PowerInfrastructureMultiplier
+                    : 1f;
 
-		public override ComponentClass ComponentClass => CapacitorClass;
+                return CapacitorClass.Capacity * multiplier;
+            }
+        }
 
-		public float ChargeNormalized
-		{
-			get
-			{
-				return energyUnitsStored / CapacitorClass.Capacity;
-			}
-			set
-			{
-				energyUnitsStored = value * CapacitorClass.Capacity;
-			}
-		}
+        public float Charge
+        {
+            get
+            {
+                float capacity = EffectiveCapacity;
 
-		public bool IsFullyCharged => energyUnitsStored >= CapacitorClass.Capacity;
+                // Prevent stored energy from exceeding a reduced capacity.
+                if (energyUnitsStored > capacity)
+                {
+                    energyUnitsStored = capacity;
+                }
 
-		protected override void onAttachedToUnit(UnitComponentHolder unit)
-		{
-			base.onAttachedToUnit(unit);
-			unit.Capacitor = this;
-		}
+                return energyUnitsStored;
+            }
+            set
+            {
+                float capacity = EffectiveCapacity;
+                energyUnitsStored = Mathf.Clamp(value, 0f, capacity);
 
-		protected override void onDetachedFromUnit(UnitComponentHolder unit)
-		{
-			base.onDetachedFromUnit(unit);
-			unit.Capacitor = null;
-		}
+                if (energyUnitsStored < capacity)
+                {
+                    UnitComponents.anyComponentRequiresRecharge = true;
+                }
+            }
+        }
 
-		protected override void rechargeFull()
-		{
-			base.rechargeFull();
-			Charge = CapacitorClass.Capacity;
-		}
+        public override ComponentClass ComponentClass => CapacitorClass;
 
-		protected override void removeCharge()
-		{
-			Charge = 0f;
-		}
-	}
+        public float ChargeNormalized
+        {
+            get
+            {
+                float capacity = EffectiveCapacity;
+                return capacity > 0f ? Charge / capacity : 0f;
+            }
+            set
+            {
+                Charge = value * EffectiveCapacity;
+            }
+        }
+
+        public bool IsFullyCharged => Charge >= EffectiveCapacity;
+
+        protected override void onAttachedToUnit(UnitComponentHolder unit)
+        {
+            base.onAttachedToUnit(unit);
+            unit.Capacitor = this;
+        }
+
+        protected override void onDetachedFromUnit(UnitComponentHolder unit)
+        {
+            base.onDetachedFromUnit(unit);
+            unit.Capacitor = null;
+        }
+
+        protected override void rechargeFull()
+        {
+            base.rechargeFull();
+            Charge = EffectiveCapacity;
+        }
+
+        protected override void removeCharge()
+        {
+            Charge = 0f;
+        }
+    }
 }

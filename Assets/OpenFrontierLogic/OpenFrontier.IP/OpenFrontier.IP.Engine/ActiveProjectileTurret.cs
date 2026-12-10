@@ -24,8 +24,59 @@ namespace OpenFrontier.IP.Engine
 				projectileTurretClass = value;
 			}
 		}
+        public Projectile SpawnSwarmChild(ProjectileClass projectileClass, Unit target, Vector3 spawnPosition,
+    Vector3 targetLocalPosition, Sector sector, Vector3 launchVelocity, Vector3 burstDirection)
+        {
+            if (projectileClass == null || projectileClass.ProjectilePrefab == null || Engine.Pooler == null || sector == null)
+                return null;
 
-		public Projectile LastFiredProjectile => lastFiredProjectile;
+            GameObject childObject = Engine.Pooler.GetPooledObjectOrCreate(projectileClass.ProjectilePrefab);
+            childObject.transform.position = spawnPosition;
+
+            Projectile child = childObject.GetComponent<Projectile>();
+            if (child == null)
+            {
+                Debug.LogError("Swarm projectile prefab has no Projectile component.");
+                childObject.SetActive(false);
+                return null;
+            }
+
+            Vector3? targetPosition = target != null ? target.transform.TransformPoint(targetLocalPosition) : (Vector3?)null;
+
+            childObject.SetActive(true);
+            child.Initialise(sector, projectileClass, this, target, targetPosition, targetLocalPosition, true);
+
+            // Initialise overrides rotation and zeroes velocity, so apply both afterwards.
+            childObject.transform.rotation = Quaternion.LookRotation(burstDirection);
+            if (child.RBody != null)
+                child.RBody.linearVelocity = launchVelocity;
+
+            return child;
+        }
+        public Projectile SpawnClusterChild(ProjectileClass pc, int stage, Vector3 position, Sector sector,
+    Vector3 velocity, Vector3 direction)
+        {
+            if (pc == null || pc.ProjectilePrefab == null || Engine.Pooler == null || sector == null) return null;
+
+            GameObject go = Engine.Pooler.GetPooledObjectOrCreate(pc.ProjectilePrefab);
+            go.transform.position = position;
+            Projectile child = go.GetComponent<Projectile>();
+            if (child == null)
+            {
+                Debug.LogError("Cluster projectile prefab has no Projectile component.");
+                go.SetActive(false);
+                return null;
+            }
+
+            go.SetActive(true);
+            child.Initialise(sector, pc, this, null, null, Vector3.zero, false, stage);
+
+            // Initialise overrides rotation and zeroes velocity, so apply both afterwards.
+            go.transform.rotation = Quaternion.LookRotation(direction);
+            child.SetClusterVelocity(velocity);
+            return child;
+        }
+        public Projectile LastFiredProjectile => lastFiredProjectile;
 
 		public ProjectileClass CurProjectileClass
 		{

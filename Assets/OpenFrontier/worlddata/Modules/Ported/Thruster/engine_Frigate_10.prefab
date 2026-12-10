@@ -2,11 +2,11 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!1 &1709254077376921
 GameObject:
-  serializedVersion: 6
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
   m_Component:
   - component: {fileID: 4730242686860875}
   - component: {fileID: 114724804207875695}
@@ -24,13 +24,13 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1709254077376921}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 210.08403, y: 173.6989, z: 215.43802}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: -0, z: -0}
 --- !u!114 &114724804207875695
 MonoBehaviour:
@@ -42,28 +42,35 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 196781bd2f024e55a283ef26202390ee, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   RechargePriority: 0
-  ShortIconName:
-  IconSpriteNameOverride:
+  ShortIconName: 
+  IconSpriteNameOverride: 
   AllowBuy: 1
   BaseCost: 2500
-  ComponentBayType: {fileID: 114724804207875695, guid: 25b43ec217b46005d5e1956316008531, type: 2}
+  ComponentBayType: {fileID: 114724804207875695, guid: 25b43ec217b46005d5e1956316008531, type: 3}
   ComponentPrefab: {fileID: 0}
-  ComponentType: {fileID: 114724804207875695, guid: fae0aa117b3dbea41b92d47f9622e956, type: 2}
-  Description:
+  ComponentType: {fileID: 114724804207875695, guid: fae0aa117b3dbea41b92d47f9622e956, type: 3}
+  Description: 
   EnergyChargeRate: 0
   IgnoreFiringArc: 0
   Manufacturer: {fileID: 0}
   MaxHealthPoints: 50
+  Mass: 0
   MaxHullType: 4
   MinHullType: 4
   Name: Sunspire 5K
   RepairCostFactor: 1
   UniqueId: 200101
-  Category: 2
   Class: 0
   Quality: 0
-  EnginePower: 20
+  Category: 2
+  EnginePower: 98.26
+  PowerDraw: 0
+  OptimalMass: 0
+  MaximumMass: 0
   ThermalLoad: 0.875
+  CanBoost: 0
+  BoostPowerMultiplier: 2
+  BoostDuration: 0

@@ -2,11 +2,11 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!1 &1709254077376921
 GameObject:
-  serializedVersion: 6
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
   m_Component:
   - component: {fileID: 4730242686860875}
   - component: {fileID: 114724804207875695}
@@ -24,13 +24,13 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1709254077376921}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -7.636985, y: 5.0332284, z: -52.005474}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: -0, z: -0}
 --- !u!114 &114724804207875695
 MonoBehaviour:
@@ -42,14 +42,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b6b4adad8116709bc780106eed9f715, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   EffectiveFiringRangeStationery: 10000
   EffectiveFiringRangeAgainstMobile: 400
   IsWeapon: 1
   Name: Small Rocket Mk I
   IsConventionalWeapon: 1
-  AmmoClass: {fileID: 114724804207875695, guid: 3177925cd4f302848b957cc0e581b764, type: 2}
+  AmmoClass: {fileID: 114724804207875695, guid: 3177925cd4f302848b957cc0e581b764, type: 3}
   AmmoRequirement: 1
   BurstRounds: 4
   BurstTimeBetweenRounds: 0.2
@@ -60,36 +60,80 @@ MonoBehaviour:
   DefaultAmmoComplement: 12
   DestroyOnCollide: 1
   DestroyOnCollideDelayTime: 0
-  ExplosionClass: {fileID: 114724804207875695, guid: 295259d3a117a8f40a0c0a3e4fdaad08, type: 2}
+  ExplosionClass: {fileID: 114724804207875695, guid: 295259d3a117a8f40a0c0a3e4fdaad08, type: 3}
   HomingAquiredTargetThreshold: 0.5
   HomingCanLoseTarget: 1
   HomingLostTargetDotThreshold: 0.25
+  IsSwarmer: 0
+  SwarmChildCount: 10
+  SwarmSpreadAngle: 70
+  SwarmSparesFriendlies: 1
+  SwarmChildCollisionDelay: 0.5
+  SwarmDetonateFraction: 0.33333334
+  SwarmChildScale: 0.3
+  SwarmChildDamageMultiplier: 0.1
+  SwarmChildExplosionMultiplier: 0.1
+  SwarmParentExplosionMultiplier: 1
+  SwarmParentExplosionRadiusMultiplier: 2
+  SwarmChildKickSpeed: 20
+  SwarmChildKickSpeedRatio: 0.5
+  SwarmChildInheritVelocity: 0.3
+  SwarmChildHomingStrength: 2.5
+  SwarmChildSteeringConeMultiplier: 1.6666666
+  SwarmChildTurnRateMultiplier: 1.5
+  SwarmChildGuidanceDelay: 0.7
+  IsCluster: 1
+  ClusterDetonateFraction: 0.33333334
+  ClusterParentExplosionMultiplier: 0.5
+  ClusterInheritVelocity: 0.3
+  ClusterSplitOnImpact: 1
+  ClusterSparesFriendlies: 1
+  ClusterChildCount: 6
+  ClusterChildSpeed: 60
+  ClusterChildLifetime: 1
+  ClusterChildScale: 0.5
+  ClusterChildDamageMultiplier: 0.25
+  ClusterChildExplosionMultiplier: 0.25
+  ClusterGrandchildCount: 8
+  ClusterGrandchildSpeed: 40
+  ClusterGrandchildLifetime: 0.8
+  ClusterGrandchildScale: 0.3
+  ClusterGrandchildDamageMultiplier: 0.1
+  ClusterGrandchildExplosionMultiplier: 0.1
+  prevSwarmer: 0
+  prevCluster: 1
   IsHoming: 1
-  IsMine: 0
-  GuidanceType: 0
   SeekerConeAngle: 25
   SeekerReacquireAngle: 45
   SeekerLockPersistence: 1.5
   SeekerBlindDrift: 8
   SeekerCheckInterval: 0.1
+  SeekerLauncherArc: 0
+  IrEngineHeatThreshold: 0
   SignatureFrontFactor: 0.9
+  RadarSignatureThreshold: 0
+  RadarMaxRange: 0
+  IsMine: 0
+  GuidanceType: 0
   MaxMoveRange: 4000
   MiningDamageMultiplier: 0.1
   MoveSpeed: 160
   ParentExplosionToTarget: 0
-  ProjectilePrefab: {fileID: 1709254077376921, guid: 3907059497aa54c4baaf61be4850b781, type: 2}
+  ProjectilePrefab: {fileID: 1709254077376921, guid: 3907059497aa54c4baaf61be4850b781, type: 3}
   RotateTowardsTarget: 1
   SetDamageUsingEnergyCost: 0
   ShieldDamageType: 0
   ThrustPower: 200
-  LateralThrustPower: 52
-  SelfDestructDelay: 6
-  TangibleDelay: 1
-  TangibleRangeFromLauncher: 80
   MinThrust: 0.8
   TimedDestruction: 1
   TimedExplosionInaccuracy: 8
   TurnRate: 70
+  LateralThrustPower: 52
+  SelfDestructDelay: 6
+  TangibleDelay: 1
+  TangibleRangeFromLauncher: 80
+  SteeringCommitAngle: 10
+  SteeringCommitTime: 2
   InheritParentVelocity: 0
   InheritParentVelocityMultiplier: 1
   InaccuracyMultiplier: 0.8

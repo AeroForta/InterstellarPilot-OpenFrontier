@@ -2367,7 +2367,7 @@ Camera:
     width: 1
     height: 1
   near clip plane: 1
-  far clip plane: 8500
+  far clip plane: 34000
   field of view: 60
   orthographic: 0
   orthographic size: 100
@@ -2427,6 +2427,7 @@ MonoBehaviour:
   OrbitScaleMouseWheelRate: 0.2
   OrbitScaleGestureZoomThresholdUnits: 0.15
   OrbitScaleGesturePlatformSpecificView: {fileID: 0}
+  MinOrbitAngleX: -30
   MaxOrbitAngleX: 20
   MaxManualOrbitAngleX: 75
   OrbitRotationRateMultiplierX: 0.4
@@ -2444,9 +2445,9 @@ MonoBehaviour:
   minOrbitDistance: 1
   OrbitRadiusDistanceFudge: 2
   minOrbitRadiusMultiplier: 1.25
-  maxOrbitRadiusMultiplier: 2.4
+  maxOrbitRadiusMultiplier: 24
   minManualOrbitRadiusMultiplier: 1.05
-  maxManualOrbitRadiusMultiplier: 20
+  maxManualOrbitRadiusMultiplier: 200
   OrbitSpeed: 4
   StateDuration: 9
   target: {fileID: 0}

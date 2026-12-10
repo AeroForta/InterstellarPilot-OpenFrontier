@@ -2,11 +2,11 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!1 &1709254077376921
 GameObject:
-  serializedVersion: 6
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
   m_Component:
   - component: {fileID: 4730242686860875}
   - component: {fileID: 114724804207875695}
@@ -24,13 +24,13 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1709254077376921}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: -0, z: -0}
 --- !u!114 &114724804207875695
 MonoBehaviour:
@@ -42,27 +42,27 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ffbc463c3813bf21adaba067fe31d53b, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  ThrusterDrawDistanceMultiplier: 1
-  DamageParticlesDrawDistanceMultiplier: 1
-  AmbientSoundPlayFar: 200
-  AmbientSoundPlayNear: 150
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ThrusterDrawDistanceMultiplier: 4
+  DamageParticlesDrawDistanceMultiplier: 4
+  AmbientSoundPlayFar: 800
+  AmbientSoundPlayNear: 600
   AmbientSounds: []
   DamageFlameParticlePrefabs:
-  - {fileID: 198724804207875695, guid: f45fce41c64da85469c66b246ef2b75e, type: 2}
+  - {fileID: 198724804207875695, guid: f45fce41c64da85469c66b246ef2b75e, type: 3}
   DamageParticlesDrawFar: 275
   DamageParticlesDrawNear: 250
   DamageSmokeParticlePrefabs:
-  - {fileID: 198724804207875695, guid: 596dadfbe92a15f4b8632f81e12071d7, type: 2}
-  DestructionPrefab: {fileID: 1709254077376921, guid: 3e016023daaed1049bd90fc780469fa6, type: 2}
+  - {fileID: 198724804207875695, guid: 596dadfbe92a15f4b8632f81e12071d7, type: 3}
+  DestructionPrefab: {fileID: 1709254077376921, guid: 3e016023daaed1049bd90fc780469fa6, type: 3}
   DestructionAnimMaxPlayDistance: 8000
   DockedAmbientSounds: []
-  DrawDistFar: 1000
-  DrawDistNear: 800
+  DrawDistFar: 40000
+  DrawDistNear: 32000
   HullHitAudioSource: {fileID: 0}
-  MaxCameraDistance: 20
-  MaxCameraHeight: 20
+  MaxCameraDistance: 80
+  MaxCameraHeight: 80
   MinCameraDistance: 20
   MinCameraHeight: 20
   RigidBodyAngularDrag: 0
@@ -71,5 +71,5 @@ MonoBehaviour:
   RigidBodyFreezeY: 1
   ShieldDownAudioSource: {fileID: 0}
   ShieldHitAudioSource: {fileID: 0}
-  ShieldHitPrefab: {fileID: 1709254077376921, guid: 5779bb2cba369d443908c4df8660ec49, type: 2}
+  ShieldHitPrefab: {fileID: 1709254077376921, guid: 5779bb2cba369d443908c4df8660ec49, type: 3}
   ShieldUpAudioSource: {fileID: 0}

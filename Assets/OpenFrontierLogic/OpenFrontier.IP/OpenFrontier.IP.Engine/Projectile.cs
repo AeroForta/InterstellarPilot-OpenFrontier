@@ -10,8 +10,26 @@ namespace OpenFrontier.IP.Engine
 	public class Projectile : MonoBehaviour
 	{
 		private Countermeasure countermeasure;
+        private ActiveTurret sourceActiveTurret;
+        private bool hasFinalized;
+        public bool HasFinalized => hasFinalized;
+        public bool IsSwarmChild { get; private set; }
+        public int ClusterStage { get; private set; }            // 0 = normal/parent, 1 = child, 2 = grandchild
+        public Vector3 ClusterVelocity { get; private set; }
+        public bool IsExplosionImmune => ClusterStage > 0;
+        public bool IsHoming => ProjectileClass != null &&
+            ((ProjectileClass.IsHoming && ClusterStage == 0) || IsSwarmChild);
 
-		private DamageType damageType = new DamageType();
+        public void SetClusterVelocity(Vector3 v)
+        {
+            ClusterVelocity = v;
+            if (rBody != null) rBody.linearVelocity = v;
+        }
+        public float HomingStrengthMultiplier { get; private set; } = 1f;
+        public float TurnRateMultiplier { get; private set; } = 1f;
+        public float SteeringConeMultiplier { get; private set; } = 1f;
+        public float ExplosionMultiplier { get; private set; } = 1f;
+        private DamageType damageType = new DamageType();
 
 		private EngineASX engine;
 
@@ -125,9 +143,10 @@ namespace OpenFrontier.IP.Engine
 
 		public float RemainingTimeBeforeFuelDepletionAtMaxMoveSpeed => remainingMovement / ProjectileClass.MoveSpeed;
 
-		public void Initialise(Sector sector, ProjectileClass projectileClass, ActiveTurret sourceActiveTurret, Unit target, Vector3? targetPosition, Vector3 targetLocalPosition)
+		public void Initialise(Sector sector, ProjectileClass projectileClass, ActiveTurret sourceActiveTurret, Unit target, Vector3? targetPosition, Vector3 targetLocalPosition, bool isSwarmChild = false, int clusterStage = 0)
 		{
-			if (sector == null)
+            hasFinalized = false;
+            if (sector == null)
 			{
 				throw new NullReferenceException("sector");
 			}
@@ -135,7 +154,26 @@ namespace OpenFrontier.IP.Engine
 			{
 				throw new NullReferenceException("sourceActiveUnit");
 			}
-			this.targetLocalPosition = targetLocalPosition;
+            this.sourceActiveTurret = sourceActiveTurret;
+            IsSwarmChild = isSwarmChild;
+            ClusterStage = clusterStage;
+            ClusterVelocity = Vector3.zero;
+            HomingStrengthMultiplier = isSwarmChild ? projectileClass.SwarmChildHomingStrength : 1f;
+            SteeringConeMultiplier = isSwarmChild ? projectileClass.SwarmChildSteeringConeMultiplier : 1f;
+            TurnRateMultiplier = isSwarmChild ? projectileClass.SwarmChildTurnRateMultiplier : 1f;
+            
+            ExplosionMultiplier = isSwarmChild ? projectileClass.SwarmChildExplosionMultiplier
+    : clusterStage == 1 ? projectileClass.ClusterChildExplosionMultiplier
+    : clusterStage == 2 ? projectileClass.ClusterGrandchildExplosionMultiplier : 1f;
+
+            if (projectileClass.ProjectilePrefab != null)
+            {
+                float scale = isSwarmChild ? projectileClass.SwarmChildScale
+                    : clusterStage == 1 ? projectileClass.ClusterChildScale
+                    : clusterStage == 2 ? projectileClass.ClusterGrandchildScale : 1f;
+                transform.localScale = projectileClass.ProjectilePrefab.transform.localScale * scale;
+            }
+            this.targetLocalPosition = targetLocalPosition;
 			transform.SetParent(sector.transform);
 			this.unit.SetUniqueId(-1);
 			this.unit.hasInit = false;
@@ -143,19 +181,32 @@ namespace OpenFrontier.IP.Engine
 			this.unit.Sector = sector;
 			fireTime = this.unit.Engine.ScenarioElapsedTime;
 			ProjectileClass = projectileClass;
+
 			sourceUnit = sourceActiveTurret.Unit;
 			SetDamage(sourceActiveTurret.TurretClass);
-			this.unit.Faction = ((sourceUnit != null) ? sourceUnit.Faction : null);
+            if (isSwarmChild)
+            {
+                damageType.Damage *= projectileClass.SwarmChildDamageMultiplier;
+                damageType.MiningDamage *= projectileClass.SwarmChildDamageMultiplier;
+            }
+            if (clusterStage > 0)
+            {
+                float m = clusterStage == 1 ? projectileClass.ClusterChildDamageMultiplier
+                                            : projectileClass.ClusterGrandchildDamageMultiplier;
+                damageType.Damage *= m;
+                damageType.MiningDamage *= m;
+            }
+            this.unit.Faction = ((sourceUnit != null) ? sourceUnit.Faction : null);
 			Target = target;
 			remainingMovement = projectileClass.MaxMoveRange;
 			if ((bool)countermeasure)
 			{
 				transform.rotation = sourceActiveTurret.transform.rotation;
 			}
-			else if (!IsMissile || !ProjectileClass.IsHoming)
-			{
+            else if (!IsMissile || !IsHoming)
+            {
 				Vector3 adjustedTargetPosition = GetAdjustedTargetPosition(ref targetPosition);
-				if (ProjectileClass.RotateTowardsTarget && !ProjectileClass.IsHoming && targetPosition.HasValue)
+				if (ProjectileClass.RotateTowardsTarget && !IsHoming && targetPosition.HasValue)
 				{
 					SetRotationToTarget(adjustedTargetPosition);
 				}
@@ -168,8 +219,8 @@ namespace OpenFrontier.IP.Engine
 					transform.rotation = sourceActiveTurret.transform.rotation;
 				}
 			}
-			else if (ProjectileClass.IsHoming)
-			{
+            else if (IsHoming)
+            {
 				// A homing missile used to leave along the turret's rotation,
 				// on the reasonable assumption that its seeker would take over
 				// within a frame or two. That assumption does not hold for a
@@ -240,18 +291,21 @@ namespace OpenFrontier.IP.Engine
 			return false;
 		}
 
-		public bool FinalizeWhenNoFuel(float fuelReduction)
-		{
-			remainingMovement -= fuelReduction;
-			if ((double)remainingMovement < 0.0)
-			{
-				FinalizeProjectile(ProjectileClass.CreateExplosionWhenExpired, null, target, transform.position);
-				return true;
-			}
-			return false;
-		}
+        public bool FinalizeWhenNoFuel(float fuelReduction)
+        {
+            remainingMovement -= fuelReduction;
+            if ((double)remainingMovement < 0.0)
+            {
+                if (IsClusterParent)
+                    FinalizeProjectile(true, null, target, transform.position, false, true);
+                else
+                    FinalizeProjectile(ProjectileClass.CreateExplosionWhenExpired, null, target, transform.position);
+                return true;
+            }
+            return false;
+        }
 
-		public void OnHitTarget(Unit target, Vector3 hitPosition)
+        public void OnHitTarget(Unit target, Vector3 hitPosition)
 		{
 			if (engine != null)
 			{
@@ -263,29 +317,168 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		public void FinalizeProjectile(bool createExplosion, Transform explosionParent, Unit target, Vector3 hitPosition)
-		{
-			if (((ProjectileClass.ExplosionClass != null) & createExplosion) && unit.Sector != null)
-			{
-				if (unit.Sector.IsActive)
-				{
-					ProjectileClass.ExplosionClass.CreateExplosionEffect(engine, hitPosition, explosionParent);
-				}
-				ProjectileClass.ExplosionClass.ApplyToAllSectorUnits(engine, unit.Sector, hitPosition, unit.Faction, sourceUnit, unit, target);
-			}
-			unit.CleanupUnit();
-			if (engine.Pooler != null)
-			{
-				TrailRenderer[] componentsInChildren = GetComponentsInChildren<TrailRenderer>();
-				for (int i = 0; i < componentsInChildren.Length; i++)
-				{
-					componentsInChildren[i].Clear();
-				}
-				engine.Pooler.RecyclePoolObject(gameObject);
-			}
-		}
+        public void FinalizeProjectile(bool createExplosion, Transform explosionParent, Unit target, Vector3 hitPosition, bool spawnSwarm = false, bool spawnCluster = false)
+        {
+            if (hasFinalized) return;
+            hasFinalized = true;
 
-		private void Awake()
+            if (createExplosion && ProjectileClass.ExplosionClass != null && unit.Sector != null)
+            {
+                if (unit.Sector.IsActive)
+                    ProjectileClass.ExplosionClass.CreateExplosionEffect(engine, hitPosition, explosionParent,
+                        lightweight: IsSwarmChild || ClusterStage == 2);
+
+                float power = ExplosionMultiplier;
+                float radius = 1f;
+                if (spawnSwarm)
+                {
+                    power *= ProjectileClass.SwarmParentExplosionMultiplier;
+                    radius = ProjectileClass.SwarmParentExplosionRadiusMultiplier;
+                }
+                else if (spawnCluster && ClusterStage == 0)
+                {
+                    power *= ProjectileClass.ClusterParentExplosionMultiplier;
+                }
+
+                bool spare = (ProjectileClass.IsSwarmer && ProjectileClass.SwarmSparesFriendlies)
+                          || (ProjectileClass.IsCluster && ProjectileClass.ClusterSparesFriendlies);
+
+                ProjectileClass.ExplosionClass.ApplyToAllSectorUnits(
+                    engine, unit.Sector, hitPosition, unit.Faction, sourceUnit, unit, target,
+                    power, radius, sparesSourceFaction: spare);
+            }
+
+            if (spawnSwarm) SpawnSwarmChildren(hitPosition, target);
+            if (spawnCluster) SpawnClusterStage(hitPosition);
+
+            unit.CleanupUnit();
+
+
+            if (engine.Pooler != null)
+            {
+                TrailRenderer[] componentsInChildren =
+                    GetComponentsInChildren<TrailRenderer>();
+
+                for (int i = 0; i < componentsInChildren.Length; i++)
+                {
+                    componentsInChildren[i].Clear();
+                }
+
+                engine.Pooler.RecyclePoolObject(gameObject);
+            }
+        }
+        private bool IsClusterParent => ProjectileClass != null && ProjectileClass.IsCluster
+                                && !ProjectileClass.IsSwarmer && ClusterStage == 0;
+        private void SpawnSwarmChildren(Vector3 spawnPosition, Unit swarmTarget)
+        {
+            if (!ProjectileClass.IsSwarmer || IsSwarmChild || unit.Sector == null) return;
+            if (swarmTarget == null && (missile == null || !missile.HasLastTarget)) return;
+            Vector3 aimPoint = swarmTarget != null
+                ? swarmTarget.transform.TransformPoint(targetLocalPosition)
+                : missile.LastTargetPosition;
+            if (sourceActiveTurret == null || !sourceActiveTurret.gameObject.activeInHierarchy) return;
+            if (!(sourceActiveTurret is ActiveProjectileTurret turret)) return;
+
+            int count = Mathf.Max(0, ProjectileClass.SwarmChildCount);
+            Vector3 parentVelocity = rBody != null ? rBody.linearVelocity : Vector3.zero;
+            Vector3 inherited = parentVelocity * ProjectileClass.SwarmChildInheritVelocity;
+            float kick = Mathf.Max(ProjectileClass.SwarmChildKickSpeed,
+                                   parentVelocity.magnitude * ProjectileClass.SwarmChildKickSpeedRatio);
+
+            // Cone axis points at the target; a random roll makes each burst look different.
+            Vector3 axis = aimPoint - spawnPosition;
+            axis = axis.sqrMagnitude > 0.0001f ? axis.normalized : transform.forward;
+            Quaternion pattern = Quaternion.LookRotation(axis) * Quaternion.AngleAxis(Random.value * 360f, Vector3.forward);
+
+            float cosA = Mathf.Cos(Mathf.Clamp(ProjectileClass.SwarmSpreadAngle, 1f, 180f) * Mathf.Deg2Rad);
+            float golden = Mathf.PI * (3f - Mathf.Sqrt(5f));
+
+            for (int i = 0; i < count; i++)
+            {
+                // Equal-area spiral over the spherical cap: even for any count and any angle.
+                float z = 1f - (1f - cosA) * (i + 0.5f) / count;
+                float ring = Mathf.Sqrt(Mathf.Max(0f, 1f - z * z));
+                float theta = golden * i;
+                Vector3 dir = pattern * new Vector3(Mathf.Cos(theta) * ring, Mathf.Sin(theta) * ring, z);
+
+                Projectile child = turret.SpawnSwarmChild(ProjectileClass, swarmTarget, spawnPosition, targetLocalPosition,
+    unit.Sector, inherited + dir * kick, dir);
+                if (child != null && child.Missile != null) child.Missile.SetLastTargetPosition(aimPoint);
+            }
+        }
+        private static readonly RaycastHit[] clusterHits = new RaycastHit[32];
+
+        private void SpawnClusterStage(Vector3 pos)
+        {
+            if (!ProjectileClass.IsCluster || ClusterStage >= 2 || unit.Sector == null) return;
+            if (sourceActiveTurret == null || !sourceActiveTurret.gameObject.activeInHierarchy) return;
+            if (!(sourceActiveTurret is ActiveProjectileTurret turret)) return;
+
+            int next = ClusterStage + 1;
+            int count = Mathf.Max(0, next == 1 ? ProjectileClass.ClusterChildCount : ProjectileClass.ClusterGrandchildCount);
+            float speed = next == 1 ? ProjectileClass.ClusterChildSpeed : ProjectileClass.ClusterGrandchildSpeed;
+
+            Vector3 current = rBody != null ? rBody.linearVelocity : Vector3.zero;
+            if (ClusterStage > 0) current = ClusterVelocity;
+            Vector3 inherited = current * ProjectileClass.ClusterInheritVelocity;
+
+            // Even full-sphere spread (Fibonacci sphere), randomly rotated per burst.
+            Quaternion pattern = Random.rotation;
+            float golden = Mathf.PI * (3f - Mathf.Sqrt(5f));
+            for (int i = 0; i < count; i++)
+            {
+                float y = 1f - 2f * (i + 0.5f) / count;
+                float ring = Mathf.Sqrt(Mathf.Max(0f, 1f - y * y));
+                float theta = golden * i;
+                Vector3 dir = pattern * new Vector3(Mathf.Cos(theta) * ring, y, Mathf.Sin(theta) * ring);
+                turret.SpawnClusterChild(ProjectileClass, next, pos, unit.Sector, inherited + dir * speed, dir);
+            }
+        }
+
+        /// Sweeps the path since last frame for anything hostile. True if it hit and finalized.
+        public bool ClusterSweep(Vector3 from, Vector3 to)
+        {
+            Vector3 delta = to - from;
+            float dist = delta.magnitude;
+            if (dist < 0.0001f || unit == null) return false;
+
+            int mask = GameController.Instance.DamageableMask & ~(1 << gameObject.layer);
+            int n = Physics.RaycastNonAlloc(from, delta / dist, clusterHits, dist, mask, QueryTriggerInteraction.Collide);
+
+            Unit best = null;
+            float bestDist = float.MaxValue;
+            Vector3 bestPoint = to;
+            for (int i = 0; i < n; i++)
+            {
+                Unit u = clusterHits[i].collider.GetComponent<Unit>();
+                if (u == null || u == unit || !u.IsValidAndNotDestroyed || u.IsDocked || u.Sector != unit.Sector) continue;
+                if (unit.Faction != null && u.Faction == unit.Faction) continue;   // never hit our own faction
+                if (u.GetComponent<Projectile>() != null) continue;                // ignore other missiles/countermeasures
+                if (clusterHits[i].distance < bestDist)
+                {
+                    bestDist = clusterHits[i].distance;
+                    best = u;
+                    bestPoint = clusterHits[i].point;
+                }
+            }
+            if (best == null) return false;
+            ClusterImpact(best, bestPoint);
+            return true;
+        }
+
+        public void ClusterImpact(Unit hit, Vector3 point)
+        {
+            if (hasFinalized) return;
+            if (engine == null) return;
+            if (hit != null && GameController.Instance.GameSettings.DebugSettings.DamageEnabled
+                && hit.Destructable != null && hit.IsValid)
+            {
+                hit.Destructable.ApplyDamage(point, unit.Faction, sourceUnit, DamageDirectType.Direct, damageType);
+            }
+            bool split = ClusterStage == 0 || ProjectileClass.ClusterSplitOnImpact;
+            FinalizeProjectile(true, null, hit, point, false, split);
+        }
+        private void Awake()
 		{
 			countermeasure = GetComponent<Countermeasure>();
 			unit = GetComponent<Unit>();
@@ -377,11 +570,14 @@ namespace OpenFrontier.IP.Engine
 			{
 				Target = null;
 			}
-			if (ProjectileClass != null && ProjectileClass.MaxDuration > 0f && engine.ScenarioElapsedTime - FireTime > (double)ProjectileClass.MaxDuration)
-			{
-				FinalizeProjectile(createExplosion: false, null, Target, transform.position);
-			}
-		}
+            if (ProjectileClass != null && ProjectileClass.MaxDuration > 0f && engine.ScenarioElapsedTime - FireTime > (double)ProjectileClass.MaxDuration)
+            {
+                if (IsClusterParent)
+                    FinalizeProjectile(true, null, Target, transform.position, false, true);
+                else
+                    FinalizeProjectile(createExplosion: false, null, Target, transform.position);
+            }
+        }
 
 		private void FixedUpdate()
 		{
@@ -398,12 +594,13 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		public bool CollisionDelayExpired()
-		{
-			return engine.ScenarioElapsedTime > fireTime + (double)ProjectileClass.DestroyOnCollideDelayTime;
-		}
-
-		public void CheckCollision(ref Vector3 currentPosition, ref Vector3 direction, float movement)
+        public bool CollisionDelayExpired()
+        {
+            if (IsSwarmChild)
+                return engine.ScenarioElapsedTime > fireTime + (double)ProjectileClass.SwarmChildCollisionDelay;
+            return engine.ScenarioElapsedTime > fireTime + (double)ProjectileClass.DestroyOnCollideDelayTime;
+        }
+        public void CheckCollision(ref Vector3 currentPosition, ref Vector3 direction, float movement)
 		{
 			if (targetCollider != null)
 			{

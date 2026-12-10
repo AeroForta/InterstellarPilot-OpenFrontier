@@ -6,8 +6,9 @@ namespace OpenFrontier.IP.Engine
 	public class Missile : MonoBehaviour
 	{
 		public const float CollisionRequiredDistance = 1f;
-
-		private bool disrupted;
+        private Vector3 lastTargetPosition;
+        private float lastTargetRadius;
+        private bool disrupted;
 
 		private bool hasAquiredTarget;
 
@@ -18,21 +19,23 @@ namespace OpenFrontier.IP.Engine
 		private float lastTargetDist;
 
 		private float maxSpd;
-
-		private Unit oldTarget;
+        private float initialTargetDistance;
+        private bool hasDetonated;
+        private Unit oldTarget;
 
 		private Projectile projectile;
 
 		private float thrust = 1f;
 
 		private bool isGuidanceActive;
-
-		/// <summary>
-		/// Decides where this missile flies and whether it can still see its
-		/// target. Null until <see cref="Init"/>, which is the only place a
-		/// missile becomes a missile.
-		/// </summary>
-		private MissileSeeker seeker;
+        private Vector3 clusterLastPosition;
+        private float clusterExpireAt;
+        /// <summary>
+        /// Decides where this missile flies and whether it can still see its
+        /// target. Null until <see cref="Init"/>, which is the only place a
+        /// missile becomes a missile.
+        /// </summary>
+        private MissileSeeker seeker;
 
 		public float LoseTargetDistance = 1000f;
 
@@ -220,10 +223,20 @@ namespace OpenFrontier.IP.Engine
 		private float MinThrust => ProjectileClass.MinThrust;
 
 		public bool HasAquiredTarget => hasAquiredTarget;
+        private Unit homingTarget;
+        private float launchTargetDistance;
+        private float lostTime;
+        private float relinkDelay;
+        private bool hasLastTarget;
 
-		public void Init()
+        public bool HasLastTarget => hasLastTarget;
+        public Vector3 LastTargetPosition => lastTargetPosition;
+        public void Init()
 		{
-			disrupted = false;
+            seeker = null;
+            initialTargetDistance = 0f;
+            hasDetonated = false;
+            disrupted = false;
 			rolledAgainstBy = null;
 			dazzle = 0f;
 			hasAquiredTarget = false;
@@ -250,47 +263,147 @@ namespace OpenFrontier.IP.Engine
 			thrust = 1f;
 			projectile.Unit.SetRBody();
 			maxSpd = UnitEngineClass.CalculateMaxSpeed(ProjectileClass.ThrustPower, RBody.linearDamping, RBody.mass);
-			timeWhenGuidanceActivates = Time.time + Random.Range(ProjectileClass.MinTimeBeforeGuidanceActivation, ProjectileClass.MaxTimeBeforeGuidanceActivation);
-			if (Target != null)
-			{
-				UpdateTargetDistAndBearing();
-			}
-		}
+            float delay = projectile.IsSwarmChild ? ProjectileClass.SwarmChildGuidanceDelay : Random.Range(ProjectileClass.MinTimeBeforeGuidanceActivation, ProjectileClass.MaxTimeBeforeGuidanceActivation);
+            timeWhenGuidanceActivates = Time.time + delay;
+            homingTarget = Target;
+            hasLastTarget = false;
+            lostTime = 0f;
+            relinkDelay = Random.Range(ProjectileClass.HybridRelinkDelayMin, ProjectileClass.HybridRelinkDelayMax);
+            launchTargetDistance = 0f;
+            if (Target != null)
+            {
+                UpdateTargetDistAndBearing();
+                initialTargetDistance = DistanceToTargetSurface();
+                launchTargetDistance = initialTargetDistance;
+            }
+            clusterLastPosition = transform.position;
+            if (projectile.ClusterStage > 0)
+                clusterExpireAt = Time.time + (projectile.ClusterStage == 1
+                    ? ProjectileClass.ClusterChildLifetime : ProjectileClass.ClusterGrandchildLifetime);
+        }
 
-		public void Disrupt(Unit target)
-		{
-			disrupted = true;
-			projectile.Target = target;
-			hasAquiredTarget = true;
-			seeker?.LoseLock();
-		}
+        public void Disrupt(Unit target)
+        {
+            disrupted = true;
+            projectile.Target = target;
+            hasAquiredTarget = true;
+            if (target != null)
+            {
+                UpdateTargetDistAndBearing();
+                initialTargetDistance = DistanceToTargetSurface(); // decoy changes the reference distance
+            }
+            seeker?.LoseLock();
+        }
 
-		/// <summary>
-		/// The countermeasure puff that has already had its roll against this
-		/// missile, whether it landed or not.
-		/// </summary>
-		/// <remarks>
-		/// This is what makes a puff worth deploying rather than a coin to flip
-		/// repeatedly. The roll used to happen every 0.3 seconds for as long as
-		/// the cloud was in the air, so a puff that missed on the first look
-		/// simply looked again - seven or eight times over a two second jam
-		/// window. Against effectiveness 0.8 that is a per-missile miss
-		/// probability of 0.2^7, which is not a roll at all: the ECM would
-		/// break every lock in front of it on its own and the notch would be
-		/// worth nothing but a fraction of a second.
-		///
-		/// So each puff gets exactly one roll per missile, recorded here. The
-		/// record lives on the missile rather than in a set on the puff for two
-		/// reasons: it costs one reference instead of a collection per puff in
-		/// the air, and a missile that drifts out of one puff's radius and back
-		/// into it is correctly not re-rolled by that same puff, while a second
-		/// puff arriving is still free to try.
-		/// </remarks>
-		private Countermeasure rolledAgainstBy;
+        /// <summary>
+        /// The countermeasure puff that has already had its roll against this
+        /// missile, whether it landed or not.
+        /// </summary>
+        /// <remarks>
+        /// This is what makes a puff worth deploying rather than a coin to flip
+        /// repeatedly. The roll used to happen every 0.3 seconds for as long as
+        /// the cloud was in the air, so a puff that missed on the first look
+        /// simply looked again - seven or eight times over a two second jam
+        /// window. Against effectiveness 0.8 that is a per-missile miss
+        /// probability of 0.2^7, which is not a roll at all: the ECM would
+        /// break every lock in front of it on its own and the notch would be
+        /// worth nothing but a fraction of a second.
+        ///
+        /// So each puff gets exactly one roll per missile, recorded here. The
+        /// record lives on the missile rather than in a set on the puff for two
+        /// reasons: it costs one reference instead of a collection per puff in
+        /// the air, and a missile that drifts out of one puff's radius and back
+        /// into it is correctly not re-rolled by that same puff, while a second
+        /// puff arriving is still free to try.
+        /// </remarks>
+        private Countermeasure rolledAgainstBy;
 
 		public bool HasRolledAgainst(Countermeasure puff) => rolledAgainstBy == puff;
+        private float DistanceToTargetSurface()
+        {
+            if (Target != null)
+            {
+                hasLastTarget = true;
+                lastTargetPosition = Target.transform.position;
+                lastTargetRadius = Target.UnitClass != null ? Target.UnitClass.ShieldRingRadius : 0f;
+            }
+            return Mathf.Max(0f, Vector3.Distance(transform.position, lastTargetPosition) - lastTargetRadius);
+        }
+        public void SetLastTargetPosition(Vector3 position)
+        {
+            lastTargetPosition = position;
+            hasLastTarget = true;
+        }
 
-		public void NoteRollAgainst(Countermeasure puff)
+        private void UpdateHybridLink()
+        {
+            if (!ProjectileClass.HybridHoming || !projectile.IsHoming || homingTarget == null) return;
+            if (!isGuidanceActive && Time.time <= timeWhenGuidanceActivates) return;
+
+            bool lost = Target != homingTarget || disrupted || (seeker != null && !seeker.HasLock);
+            if (!lost)
+            {
+                lostTime = 0f;
+                return;
+            }
+            lostTime += Time.deltaTime;
+            if (lostTime < relinkDelay) return;
+
+            lostTime = 0f;   // on failure, try again after another delay
+            if (!OwnerCanRelink()) return;
+
+            disrupted = false;
+            projectile.Target = homingTarget;
+            seeker?.Relink(homingTarget);
+            committed = false;
+            commitRemaining = 0f;
+            hasAquiredTarget = false;
+            initialTargetDistance = launchTargetDistance;   // undo any decoy distance
+            UpdateTargetDistAndBearing();
+        }
+
+        private bool OwnerCanRelink()
+        {
+            Unit owner = projectile.SourceUnit;
+            Sector sector = projectile.Unit.Sector;
+            if (owner == null || !owner.IsValidAndNotDestroyed || owner.Sector != sector) return false;
+            if (!homingTarget.IsValidAndNotDestroyed || homingTarget.Sector != sector) return false;
+            if (homingTarget.IsDocked || homingTarget.IsFullyCloaked) return false;
+
+            float arc = ProjectileClass.HybridOwnerArc;
+            return arc <= 0f || Geometry.IsWithinBearing(owner.transform, homingTarget.transform.position, arc);
+        }
+        private bool CheckSwarmDetonation()
+        {
+            if (projectile.IsSwarmChild || projectile.ClusterStage > 0 || hasDetonated) return false;
+            if (!ProjectileClass.IsSwarmer) return false;
+            if (initialTargetDistance <= 0f) return false;
+            if (DistanceToTargetSurface() > initialTargetDistance * ProjectileClass.SwarmDetonateFraction) return false;
+
+            hasDetonated = true;
+            projectile.FinalizeProjectile(true, null, Target, transform.position, spawnSwarm: true);
+            return true;
+        }
+        private void UpdateClusterChild()
+        {
+            Rigidbody body = RBody;
+            if (body == null) return;
+
+            // Constant-velocity ballistic flight: no thrust, drag or homing.
+            body.linearVelocity = projectile.ClusterVelocity;
+
+            Vector3 now = transform.position;
+            if (now != clusterLastPosition)
+            {
+                Vector3 from = clusterLastPosition;
+                clusterLastPosition = now;
+                if (projectile.ClusterSweep(from, now)) return;
+            }
+
+            if (Time.time >= clusterExpireAt)
+                projectile.FinalizeProjectile(true, null, null, now, false, true);
+        }
+        public void NoteRollAgainst(Countermeasure puff)
 		{
 			rolledAgainstBy = puff;
 		}
@@ -323,41 +436,55 @@ namespace OpenFrontier.IP.Engine
 			if (dazzle > 0f)
 			{
 				dazzle = Mathf.Max(0f, dazzle - DazzleDecayPerSecond * Time.deltaTime);
+
 			}
-			if (ProjectileClass.IsHoming)
-			{
-				if (projectile.Target != null)
-				{
-					if (hasAquiredTarget && !IsTargetValid)
-					{
-						LoseTargetPermanently();
-					}
-					else if (isGuidanceActive)
-					{
-						UpdateHoming();
-						ControlThrust();
-					}
-					else if (Time.time > timeWhenGuidanceActivates)
-					{
-						isGuidanceActive = true;
-					}
-				}
-			}
-			else
-			{
-				thrust = 1f;
-			}
-			if (ProjectileClass != null)
-			{
-				Fly();
-				CheckSelfDestruct();
-			}
-			UpdateCollision();
-			if (ProjectileClass.TimedDestruction)
-			{
-				UpdateFuel();
-			}
-		}
+            if (projectile.ClusterStage > 0)
+            {
+                UpdateClusterChild();
+                return;
+            }
+            if (Target != null) DistanceToTargetSurface();   // keeps last position fresh
+            UpdateHybridLink();
+            if (projectile.IsHoming)
+            {
+                if (projectile.Target != null)
+                {
+                    if (hasAquiredTarget && !IsTargetValid)
+                        LoseTargetPermanently();
+                    else if (isGuidanceActive)
+                    {
+                        UpdateHoming();
+                        ControlThrust();
+                    }
+                    else if (Time.time > timeWhenGuidanceActivates)
+                        isGuidanceActive = true;
+                }
+            }
+            else
+            {
+                thrust = 1f;
+            }
+            if (ProjectileClass != null)
+            {
+                if (CheckSwarmDetonation())
+                    return;
+
+                Fly();
+                CheckSelfDestruct();
+                if (projectile.HasFinalized)
+                    return;
+                // CheckSelfDestruct may have finalized and recycled this projectile.
+                if (projectile == null || ProjectileClass == null)
+                    return;
+            }
+
+            UpdateCollision();
+            if (projectile.HasFinalized) return;
+            if (ProjectileClass != null && ProjectileClass.TimedDestruction)
+            {
+                UpdateFuel();
+            }
+        }
 
 		/// <summary>
 		/// Where the missile is actually going, or zero while it is too slow to
@@ -407,11 +534,11 @@ namespace OpenFrontier.IP.Engine
 			}
 			float step = Time.deltaTime;
 			body.AddRelativeForce(Vector3.forward * thrust * ProjectileClass.ThrustPower * step, ForceMode.Impulse);
-			if (!ProjectileClass.IsHoming)
-			{
+            if (!projectile.IsHoming)
+            {
 				return;
 			}
-			Vector3 travelling = CurrentVelocityDirection();
+            Vector3 travelling = CurrentVelocityDirection();
 			if (travelling == Vector3.zero)
 			{
 				// Standing still, so there is no momentum for the sideways jets to
@@ -435,13 +562,14 @@ namespace OpenFrontier.IP.Engine
 			Vector3 correction = commanded - travelling;
 			if (correction.sqrMagnitude > 0.000001f)
 			{
-				Vector3 push = correction.normalized * (ProjectileClass.LateralThrustPower * step);
-				// A thruster cannot cancel more momentum than the vehicle has.
-				// Without this a missile moving at a couple of metres a second
-				// has its velocity reversed outright in a single frame by an
-				// impulse sized for its top speed, and it weaves instead of
-				// turning.
-				float momentum = body.mass * body.linearVelocity.magnitude;
+
+                Vector3 push = correction.normalized * (ProjectileClass.LateralThrustPower * projectile.HomingStrengthMultiplier * step);
+                // A thruster cannot cancel more momentum than the vehicle has.
+                // Without this a missile moving at a couple of metres a second
+                // has its velocity reversed outright in a single frame by an
+                // impulse sized for its top speed, and it weaves instead of
+                // turning.
+                float momentum = body.mass * body.linearVelocity.magnitude;
 				if (push.magnitude > momentum)
 				{
 					push = push.normalized * momentum;
@@ -454,81 +582,84 @@ namespace OpenFrontier.IP.Engine
 			transform.rotation = Quaternion.RotateTowards(
 				transform.rotation,
 				Quaternion.LookRotation(travelling, Vector3.up),
-				ProjectileClass.TurnRate * step);
-		}
+	            ProjectileClass.TurnRate * projectile.TurnRateMultiplier * step);
+        }
 
-		/// <summary>
-		/// The direction the sideways thrusters should be trying to turn the
-		/// missile towards, already capped to the steering cone.
-		/// </summary>
-		/// <remarks>
-		/// Returns <paramref name="travelling"/> once the missile has committed,
-		/// which makes the correction zero and the thrusters stop firing
-		/// altogether. Committing matters here in a way it would not with a
-		/// nose-led missile: with thrusters the missile is always firing
-		/// something, and a missile that never stops correcting spends its own
-		/// speed sideways down the length of its flight and arrives slower than
-		/// one that pointed and went.
-		/// </remarks>
-		private Vector3 CommandedDirection(Vector3 travelling)
-		{
-			if (committed)
-			{
-				return travelling;
-			}
-			Vector3 wanted = SeekDirection();
-			if (Vector3.Angle(wanted, travelling) <= ProjectileClass.SteeringCommitAngle)
-			{
-				if (commitRemaining <= 0f)
-				{
-					commitRemaining = ProjectileClass.SteeringCommitTime;
-				}
-				commitRemaining -= Time.deltaTime;
-				if (commitRemaining <= 0f)
-				{
-					committed = true;
-					return travelling;
-				}
-			}
-			else
-			{
-				// Back outside the commit angle, so the hold starts again. A
-				// target that crosses the nose briefly must not be able to make
-				// the missile give up the approach.
-				commitRemaining = ProjectileClass.SteeringCommitTime;
-			}
-			return CapToSteeringCone(wanted);
-		}
+        /// <summary>
+        /// The direction the sideways thrusters should be trying to turn the
+        /// missile towards, already capped to the steering cone.
+        /// </summary>
+        /// <remarks>
+        /// Returns <paramref name="travelling"/> once the missile has committed,
+        /// which makes the correction zero and the thrusters stop firing
+        /// altogether. Committing matters here in a way it would not with a
+        /// nose-led missile: with thrusters the missile is always firing
+        /// something, and a missile that never stops correcting spends its own
+        /// speed sideways down the length of its flight and arrives slower than
+        /// one that pointed and went.
+        /// </remarks>
+        private Vector3 CommandedDirection(Vector3 travelling)
+        {
+            if (projectile.IsSwarmChild)
+                return CapToSteeringCone(SeekDirection()); // children never commit
 
-		/// <summary>
-		/// A missile that has never had anything to fly at gives up and
-		/// detonates, rather than drifting on through the engagement.
-		/// </summary>
-		/// <remarks>
-		/// This replaces a speed test, which is what the reference uses and which
-		/// was wrong for this game in a way that detonated every missile on its
-		/// first frame.
-		///
-		/// Their rule is 'the engine is off and the missile is below a speed',
-		/// because their motors burn out on fuel and a dead motor is a real state.
-		/// Ours has no such state: thrust is modulated between MinThrust and one,
-		/// never to zero, so a missile always converges on some fraction of
-		/// ThrustPower and never falls through a speed floor for the reason the
-		/// reference means.
-		///
-		/// Worse, it caught the launch phase. Guidance does not activate for a
-		/// fifth of a second and the missile spends that window at MinThrust, so
-		/// its speed was heading for a fifth of ThrustPower while the floor sat
-		/// at three tenths - and every missile in the game was below its own
-		/// floor before it had done anything at all.
-		///
-		/// What is actually true here is that a missile can be a rock: it can be
-		/// fired at a target it never sees, never lase, or never has a launcher
-		/// picture on, and then it has nothing to steer by for the rest of its
-		/// life. That is worth ending, and it can be tested directly rather than
-		/// inferred from speed.
-		/// </remarks>
-		private void CheckSelfDestruct()
+            if (committed)
+                return travelling;
+
+            Vector3 wanted = SeekDirection();
+
+            if (Vector3.Angle(wanted, travelling) <= ProjectileClass.SteeringCommitAngle)
+            {
+                if (commitRemaining <= 0f)
+                {
+                    commitRemaining = ProjectileClass.SteeringCommitTime;
+                }
+
+                commitRemaining -= Time.deltaTime;
+
+                if (commitRemaining <= 0f)
+                {
+                    committed = true;
+                    return travelling;
+                }
+            }
+            else
+            {
+                commitRemaining = ProjectileClass.SteeringCommitTime;
+            }
+
+            return CapToSteeringCone(wanted);
+        }
+
+        /// <summary>
+        /// A missile that has never had anything to fly at gives up and
+        /// detonates, rather than drifting on through the engagement.
+        /// </summary>
+        /// <remarks>
+        /// This replaces a speed test, which is what the reference uses and which
+        /// was wrong for this game in a way that detonated every missile on its
+        /// first frame.
+        ///
+        /// Their rule is 'the engine is off and the missile is below a speed',
+        /// because their motors burn out on fuel and a dead motor is a real state.
+        /// Ours has no such state: thrust is modulated between MinThrust and one,
+        /// never to zero, so a missile always converges on some fraction of
+        /// ThrustPower and never falls through a speed floor for the reason the
+        /// reference means.
+        ///
+        /// Worse, it caught the launch phase. Guidance does not activate for a
+        /// fifth of a second and the missile spends that window at MinThrust, so
+        /// its speed was heading for a fifth of ThrustPower while the floor sat
+        /// at three tenths - and every missile in the game was below its own
+        /// floor before it had done anything at all.
+        ///
+        /// What is actually true here is that a missile can be a rock: it can be
+        /// fired at a target it never sees, never lase, or never has a launcher
+        /// picture on, and then it has nothing to steer by for the rest of its
+        /// life. That is worth ending, and it can be tested directly rather than
+        /// inferred from speed.
+        /// </remarks>
+        private void CheckSelfDestruct()
 		{
 			float delay = ProjectileClass.SelfDestructDelay;
 			if (delay <= 0f || seeker == null)
@@ -611,7 +742,8 @@ namespace OpenFrontier.IP.Engine
 		{
 			get
 			{
-				if (tangible)
+                if (projectile.IsSwarmChild) { tangible = true; return true; }
+                if (tangible)
 				{
 					return true;
 				}
@@ -665,11 +797,14 @@ namespace OpenFrontier.IP.Engine
 			if (projectile.targetCollider != null)
 			{
 				Ray ray = new Ray(currentPosition, direction);
-				if (projectile.targetCollider.Raycast(ray, out var hitInfo, movement + 1f))
-				{
-					projectile.OnHitTarget(Target, hitInfo.point);
-				}
-			}
+                if (projectile.targetCollider.Raycast(ray, out var hitInfo, movement + 1f))
+                {
+                    if (ProjectileClass.IsCluster && projectile.ClusterStage == 0)
+                        projectile.ClusterImpact(Target, hitInfo.point);
+                    else
+                        projectile.OnHitTarget(Target, hitInfo.point);
+                }
+            }
 		}
 
 		private void UpdateHoming()
@@ -712,54 +847,65 @@ namespace OpenFrontier.IP.Engine
 			ControlThrust();
 		}
 
-		/// <summary>
-		/// How far off its own nose a missile may be told to point, in degrees.
-		/// </summary>
-		/// <remarks>
-		/// The single most important difference between this and the reference
-		/// game, and it is one line.
-		///
-		/// A missile cannot be commanded to face more than forty five degrees
-		/// away from where it is already flying. It can still turn at whatever
-		/// rate TurnRate allows - that is unchanged - but the command itself is
-		/// capped, so turning hard enough puts the aim point outside the cone
-		/// and the missile flies an arc toward it instead of snapping onto it.
-		///
-		/// That is the whole reason a missile is a counter to manoeuvring rather
-		/// than a counter to everything. A target that turns inside the arc
-		/// goes somewhere the missile cannot point at yet, the cone test fails
-		/// while it is swinging, and by the time the missile has come round the
-		/// target has turned again. Without the cap a missile puts its nose on
-		/// a target directly astern in a single frame and manoeuvring is worth
-		/// nothing at all.
-		///
-		/// It also quietly makes a whole set of existing limits matter again -
-		/// the cone, the persistence timer, the seeker's blind tolerance - which
-		/// were all built assuming a missile could snap around and were
-		/// therefore doing very little.
-		public const float SteeringConeHalfAngle = 45f;
-
-		/// <summary>
-		/// Turns towards whatever the seeker decided to aim at, which is the
-		/// target itself while the seeker has it and a dead-reckoned guess
-		/// while it does not.
-		/// </summary>
-		/// <summary>
-		/// Where the seeker's picture says this missile should be going, before
-		/// the steering cone is applied to it.
-		/// </summary>
-		/// <remarks>
-		/// Purely a question about direction now. It used to end by rotating the
-		/// transform as well, which is what made the nose the thing that decided
-		/// where the missile went; the rotation now happens once per frame in
-		/// <see cref="Fly"/>, after the sideways thrusters have had their say, so
-		/// the nose follows the velocity rather than leading it.
-		/// </remarks>
-		private Vector3 SeekDirection()
+        /// <summary>
+        /// How far off its own nose a missile may be told to point, in degrees.
+        /// </summary>
+        /// <remarks>
+        /// The single most important difference between this and the reference
+        /// game, and it is one line.
+        ///
+        /// A missile cannot be commanded to face more than forty five degrees
+        /// away from where it is already flying. It can still turn at whatever
+        /// rate TurnRate allows - that is unchanged - but the command itself is
+        /// capped, so turning hard enough puts the aim point outside the cone
+        /// and the missile flies an arc toward it instead of snapping onto it.
+        ///
+        /// That is the whole reason a missile is a counter to manoeuvring rather
+        /// than a counter to everything. A target that turns inside the arc
+        /// goes somewhere the missile cannot point at yet, the cone test fails
+        /// while it is swinging, and by the time the missile has come round the
+        /// target has turned again. Without the cap a missile puts its nose on
+        /// a target directly astern in a single frame and manoeuvring is worth
+        /// nothing at all.
+        ///
+        /// It also quietly makes a whole set of existing limits matter again -
+        /// the cone, the persistence timer, the seeker's blind tolerance - which
+        /// were all built assuming a missile could snap around and were
+        /// therefore doing very little.
+        public const float SteeringConeHalfAngle = 45f;
+        private float CurrentSteeringConeHalfAngle => SteeringConeHalfAngle * projectile.SteeringConeMultiplier;
+        /// <summary>
+        /// Turns towards whatever the seeker decided to aim at, which is the
+        /// target itself while the seeker has it and a dead-reckoned guess
+        /// while it does not.
+        /// </summary>
+        /// <summary>
+        /// Where the seeker's picture says this missile should be going, before
+        /// the steering cone is applied to it.
+        /// </summary>
+        /// <remarks>
+        /// Purely a question about direction now. It used to end by rotating the
+        /// transform as well, which is what made the nose the thing that decided
+        /// where the missile went; the rotation now happens once per frame in
+        /// <see cref="Fly"/>, after the sideways thrusters have had their say, so
+        /// the nose follows the velocity rather than leading it.
+        /// </remarks>
+        private Vector3 SeekDirection()
 		{
-			Vector3 sourcePosition = transform.position;
-			bool locked = seeker != null && seeker.HasLock;
-			Vector3 target;
+            if (projectile.IsSwarmChild && Target == null)
+            {
+                if (hasLastTarget && Time.time >= timeWhenGuidanceActivates)
+                {
+                    Vector3 to = lastTargetPosition - transform.position;
+                    bool passed = to.magnitude < 50f && Vector3.Dot(to, RBody.linearVelocity) < 0f;
+                    if (to.magnitude > 10f && !passed) return to;
+                    hasLastTarget = false;   // arrived: fly straight until fuel runs out
+                }
+                return transform.forward;
+            }
+            Vector3 sourcePosition = transform.position;
+            bool locked = seeker != null && seeker.HasLock;
+            Vector3 target;
 			if (locked && Target != null)
 			{
 				// While locked this is the old behaviour exactly, aim point
@@ -773,8 +919,8 @@ namespace OpenFrontier.IP.Engine
 				// before Init has run, in which case going straight is right.
 				target = seeker != null ? seeker.AimPoint : sourcePosition + transform.forward * 100f;
 			}
-			Vector3 targetVelocity = seeker != null ? seeker.AimVelocity : Vector3.zero;
-			Vector3 aim;
+            Vector3 targetVelocity = seeker != null ? seeker.AimVelocity : Vector3.zero;
+            Vector3 aim;
 			// Always solve for the interception point, and fall back on the ship's
 			// present position only when there is no solution to find.
 			//
@@ -853,7 +999,7 @@ namespace OpenFrontier.IP.Engine
 			return Vector3.RotateTowards(
 				travelling,
 				commanded.normalized,
-				SteeringConeHalfAngle * Mathf.Deg2Rad,
+                CurrentSteeringConeHalfAngle * Mathf.Deg2Rad,
 				1f);
 		}
 
@@ -877,8 +1023,8 @@ namespace OpenFrontier.IP.Engine
 			// set off a missile alarm, exactly as it did not before it had a
 			// seeker.
 			Unit current = null;
-			if (ProjectileClass.IsHoming && seeker != null && seeker.HasEverLocked && Target != null)
-			{
+            if (projectile.IsHoming && seeker != null && seeker.HasEverLocked && Target != null)
+            {
 				current = Target;
 			}
 			if (current != oldTarget)
