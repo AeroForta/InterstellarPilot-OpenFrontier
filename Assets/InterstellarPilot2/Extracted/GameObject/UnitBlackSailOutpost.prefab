@@ -468,7 +468,7 @@ MonoBehaviour:
   ComponentBaysRoot: {fileID: 4372920208702427}
   constructionProgress: 1
   constructionState: 0
-  CargoCapacity: 1000
+  CargoCapacity: 4000
   pilotPerson: {fileID: 0}
   ScanRange: 1
   shipName: 
