@@ -48,7 +48,7 @@ MonoBehaviour:
   ShortIconName: MII
   IconSpriteNameOverride: laser_m2
   AllowBuy: 1
-  BaseCost: 86000
+  BaseCost: 8600
   ComponentBayType: {fileID: 114724804207875695, guid: f9c8cf3ec4717984f9478dc6d7a3c9ef, type: 3}
   ComponentPrefab: {fileID: 0}
   ComponentType: {fileID: 114724804207875695, guid: 6ab32a6823fe3434fbaf5cf2290cf04b, type: 3}

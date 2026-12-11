@@ -25,9 +25,13 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 			return capacitorComponent;
 		}
 
-		protected override int CalculateCost()
-		{
-			return Mathf.CeilToInt((100f + Mathf.Pow(Capacity - 300f, 1.32f)) / 25f) * 25;
-		}
-	}
+        protected override int CalculateCost()
+        {
+            int cost = Mathf.CeilToInt(
+                (100f + Mathf.Pow(Capacity - 300f, 1.32f)) / 25f
+            ) * 25;
+
+            return Mathf.FloorToInt(cost / 10f);
+        }
+    }
 }

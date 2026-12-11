@@ -13,7 +13,7 @@ namespace OpenFrontier.IP.Engine
 			{
 				num = sellerFaction.GetMarkedUpPriceAfterOpinionChange(TradeType.Sell, actualCost, buyerFaction);
 			}
-			return Maths.RoundUpToInt(num, 25);
+			return Maths.RoundUpToInt(num, 1);
 		}
 
 		public static int GetComponentClassBuyCost(EngineASX engine, ComponentClass componentClass, Faction sellerFaction, Faction buyerFaction)
@@ -24,7 +24,7 @@ namespace OpenFrontier.IP.Engine
 			{
 				num = buyerFaction.GetMarkedUpPriceAfterOpinionChange(TradeType.Buy, actualCost, sellerFaction);
 			}
-			return Maths.RoundUpToInt(num, 25);
+			return Maths.RoundUpToInt(num, 1);
 		}
 
 		public static int GetComponentBuyCost(EngineASX engine, ComponentBase component, Faction sellerFaction, Faction buyerFaction)
@@ -35,7 +35,7 @@ namespace OpenFrontier.IP.Engine
 			{
 				num2 = buyerFaction.GetMarkedUpPriceAfterOpinionChange(TradeType.Buy, num, sellerFaction);
 			}
-			return Maths.RoundUpToInt(num2, 25);
+			return Maths.RoundUpToInt(num2, 1);
 		}
 
 		public static int AdjustComponentPrice(int price)
@@ -53,7 +53,7 @@ namespace OpenFrontier.IP.Engine
 			{
 				return 0;
 			}
-			return Maths.RoundUpToInt((float)price * engineEconomySettings.EquipmentCostMultiplier, 25);
+			return Maths.RoundUpToInt((float)price * engineEconomySettings.EquipmentCostMultiplier, 1);
 		}
 	}
 }

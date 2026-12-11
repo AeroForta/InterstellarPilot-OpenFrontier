@@ -1,0 +1,186 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &1
+MonoBehaviour:
+  m_ObjectHideFlags: 53
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::CargoClassPriceScannerDefaults
+  Values:
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/equipment/CargoClass45mmAP.prefab||0
+    BasePrice: 10
+    Volume: 0.02
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/equipment/CargoClass72mmAP.prefab||0
+    BasePrice: 20
+    Volume: 0.05
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/equipment/CargoClass95mmAP.prefab||0
+    BasePrice: 40
+    Volume: 0.1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/missiles/CargoClassLS1TestMissile.prefab||0
+    BasePrice: 40
+    Volume: 0.6
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/equipment/CargoClass72mmHE.prefab||0
+    BasePrice: 50
+    Volume: 0.1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/equipment/CargoClass128mmAP.prefab||0
+    BasePrice: 75
+    Volume: 0.15
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/special/CargoClassSpaceSuits.prefab||0
+    BasePrice: 80
+    Volume: 2
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/Scrap Metal.prefab||0
+    BasePrice: 80
+    Volume: 0.2
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/Scrap Electronics.prefab||0
+    BasePrice: 90
+    Volume: 0.2
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/equipment/CargoClassECM I.prefab||0
+    BasePrice: 120
+    Volume: 0.4
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/Ice.prefab||0
+    BasePrice: 150
+    Volume: 1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/Iron Ore.prefab||0
+    BasePrice: 160
+    Volume: 1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/equipment/CargoClassECM II.prefab||0
+    BasePrice: 195
+    Volume: 0.4
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/mines/CargoClassSonarPulseI.prefab||0
+    BasePrice: 225
+    Volume: 1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/Pharmaceuticals.prefab||0
+    BasePrice: 250
+    Volume: 1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/missiles/CargoClassLancerMissile.prefab||0
+    BasePrice: 250
+    Volume: 0.6
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/Copper Ore.prefab||0
+    BasePrice: 250
+    Volume: 1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/mines/CargoClassMineI.prefab||0
+    BasePrice: 250
+    Volume: 0.6
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/Purified Water.prefab||0
+    BasePrice: 300
+    Volume: 1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/Gold Ore.prefab||0
+    BasePrice: 320
+    Volume: 1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/Nanochips.prefab||0
+    BasePrice: 320
+    Volume: 1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/Advanced Alloys.prefab||0
+    BasePrice: 350
+    Volume: 1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/mines/CargoClassMineII.prefab||0
+    BasePrice: 360
+    Volume: 1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/missiles/CargoClassSmallRockets.prefab||0
+    BasePrice: 360
+    Volume: 1.2
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/Chemicals.prefab||0
+    BasePrice: 370
+    Volume: 1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/Diamond.prefab||0
+    BasePrice: 430
+    Volume: 1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/Produce.prefab||0
+    BasePrice: 450
+    Volume: 1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/Food Grains.prefab||0
+    BasePrice: 450
+    Volume: 1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/missiles/CargoClassAchillesMissile.prefab||0
+    BasePrice: 500
+    Volume: 1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/Medipacks.prefab||0
+    BasePrice: 550
+    Volume: 1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/Pindolan Ale.prefab||0
+    BasePrice: 575
+    Volume: 1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/Organic Rations.prefab||0
+    BasePrice: 650
+    Volume: 1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/Hover Bikes.prefab||0
+    BasePrice: 670
+    Volume: 1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/Fine Jewellery.prefab||0
+    BasePrice: 670
+    Volume: 1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/missiles/CargoClassInterceptorMissile.prefab||0
+    BasePrice: 700
+    Volume: 1.2
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/Hypersleep Pods.prefab||0
+    BasePrice: 720
+    Volume: 1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/Plasma Rifles.prefab||0
+    BasePrice: 780
+    Volume: 1
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/Rocket Fuel.prefab||0
+    BasePrice: 800
+    Volume: 0.5
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/Impulse.prefab||0
+    BasePrice: 980
+    Volume: 0.5
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/special/CargoClassEV1Androids.prefab||0
+    BasePrice: 1300
+    Volume: 2
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/deployables/Storage Locker Parts.prefab||0
+    BasePrice: 12000
+    Volume: 10
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/deployables/Laser III Turret Parts.prefab||0
+    BasePrice: 25000
+    Volume: 15
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/deployables/Laser V Turret Parts.prefab||0
+    BasePrice: 60000
+    Volume: 25
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/deployables/Military Outpost Parts.prefab||0
+    BasePrice: 300000
+    Volume: 50
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/deployables/Repair Shop Parts.prefab||0
+    BasePrice: 350000
+    Volume: 55
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/deployables/Hypersleep Pod Factory Parts.prefab||0
+    BasePrice: 1000000
+    Volume: 80
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/deployables/Hospital Parts.prefab||0
+    BasePrice: 1000000
+    Volume: 80
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/deployables/Orbital Farm Parts.prefab||0
+    BasePrice: 1000000
+    Volume: 80
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/deployables/Ration Factory Parts.prefab||0
+    BasePrice: 1000000
+    Volume: 80
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/deployables/Brewery Parts.prefab||0
+    BasePrice: 1000000
+    Volume: 80
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/deployables/Jewellery Factory Parts.prefab||0
+    BasePrice: 1250000
+    Volume: 80
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/deployables/CargoClassArmsFactoryParts.prefab||0
+    BasePrice: 1250000
+    Volume: 80
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/deployables/Vehicle Plant Parts.prefab||0
+    BasePrice: 1250000
+    Volume: 80
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/deployables/Refinery Parts.prefab||0
+    BasePrice: 2000000
+    Volume: 90
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/deployables/CargoClassAdvShipyardParts.prefab||0
+    BasePrice: 2500000
+    Volume: 50
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/deployables/Shipyard Parts.prefab||0
+    BasePrice: 2500000
+    Volume: 50
+  - Key: Assets/InterstellarPilot2/Resources/prefabs/worlddata/cargoclasses/deployables/Trade Station Parts.prefab||0
+    BasePrice: 2500000
+    Volume: 100

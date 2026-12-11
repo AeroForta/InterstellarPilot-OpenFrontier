@@ -65,7 +65,7 @@ MonoBehaviour:
   CombatRating: 0
   RequiredProduct: {fileID: 0}
   AIMaxAttackDist: 400
-  BaseCost: 50000
+  BaseCost: 25000
   CanFireAt: 1
   className: 
   ShortClassName: 
@@ -89,8 +89,8 @@ MonoBehaviour:
   Manufacturer: {fileID: 114724804207875695, guid: 08fd886dca80aec4e84309bdcc3832f2, type: 3}
   maxHealth: 12000
   RepairCostMultiplier: 1
-  RpCost: 350
-  SaleCost: 124250
+  RpCost: 175
+  SaleCost: 62125
   TurnAcceleration: 18
   turnRate: 18
   UniqueID: 8001

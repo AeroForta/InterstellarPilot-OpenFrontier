@@ -48,7 +48,7 @@ MonoBehaviour:
   ShortIconName: 
   IconSpriteNameOverride: 
   AllowBuy: 1
-  BaseCost: 30000
+  BaseCost: 15000
   ComponentBayType: {fileID: 114724804207875695, guid: a2e724462f1833d419c02ba6f54c9f2e, type: 3}
   ComponentPrefab: {fileID: 0}
   ComponentType: {fileID: 114724804207875695, guid: fae0aa117b3dbea41b92d47f9622e956, type: 3}

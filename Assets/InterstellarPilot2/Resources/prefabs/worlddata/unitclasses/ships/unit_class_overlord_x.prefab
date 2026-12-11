@@ -92,7 +92,7 @@ MonoBehaviour:
   Manufacturer: {fileID: 114724804207875695, guid: 526147f0cdbccd9439f8b0a7318f24de, type: 3}
   maxHealth: 40000
   RepairCostMultiplier: 1
-  RpCost: 800
+  RpCost: 400
   SaleCost: 715250
   TurnAcceleration: 18
   turnRate: 18

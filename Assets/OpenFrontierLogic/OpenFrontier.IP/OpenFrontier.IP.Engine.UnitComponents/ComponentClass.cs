@@ -14,7 +14,7 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 		[Tooltip("Names a specific icon sprite instead of the one derived from the component type.")]
 		public string IconSpriteNameOverride;
 
-		public const int CostRounding = 25;
+		public const int CostRounding = 1;
 
 		[Tooltip("Whether this part can be bought at a station. Untick to make it something only the game can fit.")]
 		public bool AllowBuy = true;

@@ -2,11 +2,11 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!1 &1709254077376921
 GameObject:
-  serializedVersion: 6
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
   m_Component:
   - component: {fileID: 4730242686860875}
   - component: {fileID: 114724804207875695}
@@ -24,13 +24,13 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1709254077376921}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 210.08403, y: 173.6989, z: 215.43802}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: -0, z: -0}
 --- !u!114 &114724804207875695
 MonoBehaviour:
@@ -42,24 +42,29 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ced411a1744914f92ca28910537dba42, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   RechargePriority: 0
-  ShortIconName:
-  IconSpriteNameOverride:
+  ShortIconName: 
+  IconSpriteNameOverride: 
   AllowBuy: 1
   BaseCost: -1
-  ComponentBayType: {fileID: 114724804207875695, guid: 6935746f12845ca46b1c965aa7cd7680, type: 2}
+  ComponentBayType: {fileID: 114724804207875695, guid: 6935746f12845ca46b1c965aa7cd7680, type: 3}
   ComponentPrefab: {fileID: 0}
-  ComponentType: {fileID: 114724804207875695, guid: 1fd0e48c2f739484ea63ae460e02c1ff, type: 2}
-  Description:
+  ComponentType: {fileID: 114724804207875695, guid: 1fd0e48c2f739484ea63ae460e02c1ff, type: 3}
+  Description: 
   EnergyChargeRate: 0
   IgnoreFiringArc: 0
   Manufacturer: {fileID: 0}
   MaxHealthPoints: 50
+  Mass: 0
   MaxHullType: 16
   MinHullType: 8
   Name: RS-1
   RepairCostFactor: 1
   UniqueId: 50008
+  Class: 0
+  Quality: 0
+  Category: 0
   PowerGenRate: 52
+  HeatEfficiency: 1

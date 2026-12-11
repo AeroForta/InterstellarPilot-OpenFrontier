@@ -48,7 +48,7 @@ MonoBehaviour:
   ShortIconName: TR
   IconSpriteNameOverride: tractor_icon
   AllowBuy: 1
-  BaseCost: 6500
+  BaseCost: 650
   ComponentBayType: {fileID: 114724804207875695, guid: b4140893bf297774fb9c4ef848146249, type: 3}
   ComponentPrefab: {fileID: 0}
   ComponentType: {fileID: 114724804207875695, guid: b763876e4490630439018ca61f2a77a0, type: 3}

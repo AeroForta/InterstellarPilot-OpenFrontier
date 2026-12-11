@@ -2,11 +2,11 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!1 &1709254077376921
 GameObject:
-  serializedVersion: 6
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
   m_Component:
   - component: {fileID: 4730242686860875}
   - component: {fileID: 114724804207875695}
@@ -25,13 +25,13 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1709254077376921}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 46.38317, y: -42.396122, z: 20.265797}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: -0, z: -0}
 --- !u!114 &114724804207875695
 MonoBehaviour:
@@ -43,8 +43,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ad91520bcddc1f797ae6dcb3ac55fb7d, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   RelativeShipSaleCost: 0.04494382
   CaptureLikelihood: 0.05
   ShipPurposes:
@@ -59,7 +59,7 @@ MonoBehaviour:
   Legal: 1
   AICreditsReserve: 0
   StationPurpose: 0
-  DisplayData: {fileID: 114724804207875695, guid: f1331e674b6f24c42975198f46b95661, type: 2}
+  DisplayData: {fileID: 114724804207875695, guid: f1331e674b6f24c42975198f46b95661, type: 3}
   CanTradeAtOwnStation: 0
   PurposeWarship: 1
   PurposeTrader: 1
@@ -72,12 +72,12 @@ MonoBehaviour:
   CombatRating: 0.59058267
   RequiredProduct: {fileID: 0}
   AIMaxAttackDist: 250
-  BaseCost: 2500
+  BaseCost: 250
   CanFireAt: 1
   className: X
-  ShortClassName:
+  ShortClassName: 
   Description: Stealth capability
-  ShortDescription:
+  ShortDescription: 
   Drag: 0.5
   ExcludeFromDeliverShipMission: 0
   GenerateMissions: 0
@@ -93,17 +93,17 @@ MonoBehaviour:
   ExcludeFromGodModeSpawn: 0
   AllowBuildByPlayer: 1
   SeedInSandbox: 1
-  Manufacturer: {fileID: 114724804207875695, guid: 3ac51d2691ecd9640b665dc1f4b71358, type: 2}
+  Manufacturer: {fileID: 114724804207875695, guid: 3ac51d2691ecd9640b665dc1f4b71358, type: 3}
   maxHealth: 250
   RepairCostMultiplier: 0.7
-  RpCost: 100
-  SaleCost: 50500
+  RpCost: 50
+  SaleCost: 5050
   TurnAcceleration: 60
   turnRate: 60
   UniqueID: 36200
-  UnitPrefab: {fileID: 114589667821646929, guid: bc93cf302da68f1438b221f93e7037d1, type: 2}
+  UnitPrefab: {fileID: 114589667821646929, guid: bc93cf302da68f1438b221f93e7037d1, type: 3}
   ConstructionRateMultiplier: 1
-  UnitSeries: {fileID: 114724804207875695, guid: dd1e877e923c66c4fb4a561f2e062e36, type: 2}
+  UnitSeries: {fileID: 114724804207875695, guid: dd1e877e923c66c4fb4a561f2e062e36, type: 3}
   UnitType: 1
   PlanetClass: {fileID: 0}
 --- !u!114 &114618682377417806
@@ -116,6 +116,6 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a97019955d343518775fc74fb1a18a8a, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  CargoLoadout: {fileID: 114724804207875695, guid: be31c0cca446dd44784cfb7aef69032a, type: 2}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  CargoLoadout: {fileID: 114724804207875695, guid: be31c0cca446dd44784cfb7aef69032a, type: 3}

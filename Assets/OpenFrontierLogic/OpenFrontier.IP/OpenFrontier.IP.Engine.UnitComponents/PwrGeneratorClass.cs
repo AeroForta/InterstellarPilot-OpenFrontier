@@ -28,15 +28,17 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 			return pwrGeneratorComponent;
 		}
 
-		protected override int CalculateCost()
-		{
-			float num = PowerGenRate / 2f;
-			int num2 = Mathf.CeilToInt((500f + Mathf.Pow(num - -10f, 2.82f)) / 25f) * 25;
-			if (num2 > 100000000)
-			{
-				return 100000000;
-			}
-			return num2;
-		}
-	}
+        protected override int CalculateCost()
+        {
+            float num = PowerGenRate / 2f;
+            int num2 = Mathf.CeilToInt((500f + Mathf.Pow(num - -10f, 2.82f)) / 25f) * 25;
+
+            if (num2 > 100000000)
+            {
+                num2 = 100000000;
+            }
+
+            return Mathf.FloorToInt(num2 / 10f);
+        }
+    }
 }
