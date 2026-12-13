@@ -123,7 +123,7 @@ MonoBehaviour:
   MiningDamageMultiplier: 0.0025
   MoveSpeed: 600
   ParentExplosionToTarget: 1
-  ProjectilePrefab: {fileID: 1709254077376921, guid: 6b2cdf349746e3d419a8f3e8b94ec8ca, type: 3}
+  ProjectilePrefab: {fileID: 1709254077376921, guid: f384b48d53af22442babea7202b0ad57, type: 3}
   RotateTowardsTarget: 1
   SetDamageUsingEnergyCost: 1
   ShieldDamageType: 0
