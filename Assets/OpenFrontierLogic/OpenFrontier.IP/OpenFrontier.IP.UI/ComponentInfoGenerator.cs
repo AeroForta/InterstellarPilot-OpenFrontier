@@ -66,7 +66,8 @@ namespace OpenFrontier.IP.UI
 			{
 				PassengerModuleClass passengerModuleClass = (PassengerModuleClass)Item;
 				AddStat("Capacity", passengerModuleClass.PassengerCapacity);
-			}
+                AddStat("Type", passengerModuleClass.PassengerType.ToString());
+            }
 			else if (Item is CapacitorClass)
 			{
 				CapacitorClass capacitorClass = (CapacitorClass)Item;

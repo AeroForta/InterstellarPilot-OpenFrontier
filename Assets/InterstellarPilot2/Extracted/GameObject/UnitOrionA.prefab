@@ -636,7 +636,7 @@ MonoBehaviour:
   constructionState: 0
   CargoCapacity: 68
   pilotPerson: {fileID: 0}
-  ScanRange: 50
+  ScanRange: 5000
   shipName: 
 --- !u!114 &114336590748365959
 MonoBehaviour:

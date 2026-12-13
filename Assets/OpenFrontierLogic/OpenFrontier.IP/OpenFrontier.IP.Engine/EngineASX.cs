@@ -1551,13 +1551,13 @@ namespace OpenFrontier.IP.Engine
 
 		public void InitialisePools()
 		{
-			Pooler.CreatePool("Prefabs/WorldData/Projectiles", 3);
-			Pooler.CreatePool("Prefabs/WorldData/Lasers", 3);
-			Pooler.CreatePool("Prefabs/WorldData/Particles", 3);
-			Pooler.CreatePool("Prefabs/WorldData/AudioSources", 3);
-			Pooler.CreatePool("Prefabs/WorldData/AnimatedUnitExplosions", 3);
-			Pooler.CreatePool("Prefabs/WorldData/Debris", 3);
-			Pooler.CreatePool("Prefabs/WorldData/TrailRenderers", 3);
+			Pooler.CreatePool("Prefabs/WorldData/Projectiles", 250);
+			Pooler.CreatePool("Prefabs/WorldData/Lasers", 20);
+			Pooler.CreatePool("Prefabs/WorldData/Particles", 20);
+			Pooler.CreatePool("Prefabs/WorldData/AudioSources", 20);
+			Pooler.CreatePool("Prefabs/WorldData/AnimatedUnitExplosions", 20);
+			Pooler.CreatePool("Prefabs/WorldData/Debris", 20);
+			Pooler.CreatePool("Prefabs/WorldData/TrailRenderers", 20);
 		}
 
 		public void LoadWorldData()
@@ -4843,32 +4843,62 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		private void UnloadPassengersFromPlayerUnit(Unit playerUnit, Unit dock)
-		{
-			int num = 0;
-			int num2 = 0;
-			PassengerGroup[] array = playerUnit.Components.PassengerGroups.ToArray();
-			foreach (PassengerGroup passengerGroup in array)
-			{
-				if (passengerGroup.Destination == dock)
-				{
-					num2 += passengerGroup.PassengerCount;
-					int? cachedRevenueOrCalculate = passengerGroup.GetCachedRevenueOrCalculate();
-					if (cachedRevenueOrCalculate.HasValue)
-					{
-						num += cachedRevenueOrCalculate.Value;
-					}
-					passengerGroup.DeliverPassengers();
-				}
-			}
-			if (num2 > 0)
-			{
-				UIController.Instance.QuickMsg.AddMessage($"{num2} passengers removed");
-				RegisterTaxedPlayerTrade(dock, num, FactionTransactionType.PassengerFare, null, null, num2);
-			}
-		}
 
-		public void OnUnitScanned(Unit scannedShip, Unit scanningShip)
+        private void UnloadPassengersFromPlayerUnit(Unit playerUnit, Unit dock)
+        {
+            int num = 0;
+            int num2 = 0;
+
+            PassengerGroup[] array = playerUnit.Components.PassengerGroups.ToArray();
+
+            foreach (PassengerGroup passengerGroup in array)
+            {
+                if (passengerGroup.Destination == dock)
+                {
+                    num2 += passengerGroup.PassengerCount;
+
+                    int? cachedRevenueOrCalculate =
+                        passengerGroup.GetCachedRevenueOrCalculate();
+
+                    if (cachedRevenueOrCalculate.HasValue)
+                    {
+                        int multiplier = 1;
+
+                        if (playerUnit.Components.PassengerModule != null)
+                        {
+                            PassengerModuleClass.Type passengerType =
+                                playerUnit.Components.PassengerModule
+                                    .PassengerModuleClass.PassengerType;
+
+                            multiplier = PassengerFareCalculator.GetPassengerTypeMultiplier(
+                                passengerType,
+                                GameController.Instance.GameSettings.PassengerFareSettings);
+                        }
+
+                        num += cachedRevenueOrCalculate.Value * multiplier;
+                    }
+
+                    passengerGroup.DeliverPassengers();
+                }
+            }
+
+            if (num2 > 0)
+            {
+                UIController.Instance.QuickMsg.AddMessage(
+                    $"{num2} passengers removed");
+
+                RegisterTaxedPlayerTrade(
+                    dock,
+                    num,
+                    FactionTransactionType.PassengerFare,
+                    null,
+                    null,
+                    num2);
+            }
+        }
+
+
+        public void OnUnitScanned(Unit scannedShip, Unit scanningShip)
 		{
 			if (scannedShip.Faction != null)
 			{

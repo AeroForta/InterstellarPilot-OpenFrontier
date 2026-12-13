@@ -2,11 +2,11 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!1 &1709254077376921
 GameObject:
-  serializedVersion: 6
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
   m_Component:
   - component: {fileID: 4730242686860875}
   - component: {fileID: 114724804207875695}
@@ -30,13 +30,13 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1709254077376921}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: -0, z: -0}
 --- !u!114 &114724804207875695
 MonoBehaviour:
@@ -48,10 +48,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 31364a87781d1d98b6ee3057585af9b2, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  ClassName:
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ClassName: 
   Mass: 0.6
+  RadarCrossSection: 0
   Seed: -1
   CollisionCollider: {fileID: 135703437598541787}
   Radius: 5
@@ -61,9 +62,10 @@ MonoBehaviour:
   hasInit: 0
   RpProvision: 0
   uniqueId: -1
-  unitClass: {fileID: 114724804207875695, guid: 74c674b19ca746d4e84b98e7418ce4d3, type: 2}
-  UnitName:
-  UnitShortName:
+  unitClass: {fileID: 114724804207875695, guid: 74c674b19ca746d4e84b98e7418ce4d3, type: 3}
+  UnitName: 
+  UnitShortName: 
+  CountermeasureCloud: {fileID: 0}
 --- !u!114 &114618682377417806
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -74,26 +76,34 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0fa2a66f696cc15c86d3a1a112ea8174, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   ComponentBaysRoot: {fileID: 0}
   constructionProgress: 1
   constructionState: 0
   CargoCapacity: 100
   pilotPerson: {fileID: 0}
-  ScanRange: 50
-  shipName:
+  ScanRange: 5000
+  shipName: 
 --- !u!135 &135703437598541787
 SphereCollider:
-  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1709254077376921}
   m_Material: {fileID: 13400000, guid: c81e4a3a011954a418b9bea92b9e9c1b, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
   m_IsTrigger: 1
+  m_ProvidesContacts: 0
   m_Enabled: 1
+  serializedVersion: 3
   m_Radius: 2.66
   m_Center: {x: 0.05642557, y: 0.0012676719, z: -0.25}
 --- !u!114 &114884547391421755
@@ -106,8 +116,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a5805dfbddd8c30c45176b627271a0ac, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!114 &114099118695303065
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -118,8 +128,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 810c6574c040a31d084cf68eb4a7fa75, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!114 &114243736805655561
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -130,8 +140,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 64f956f3df18e7dc448a416b38c3d6c7, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   AllowDestruction: 1
   IsInvulnerable: 0
   currentHealth: -1
@@ -145,5 +155,5 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 810c6574c040a31d084cf68eb4a7fa75, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 

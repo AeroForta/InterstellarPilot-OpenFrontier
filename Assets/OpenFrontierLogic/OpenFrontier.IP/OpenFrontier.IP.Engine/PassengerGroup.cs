@@ -1,3 +1,4 @@
+using OpenFrontier.IP.Engine.UnitComponents;
 using UnityEngine;
 
 namespace OpenFrontier.IP.Engine
@@ -122,8 +123,8 @@ namespace OpenFrontier.IP.Engine
 				passengerCount = value;
 			}
 		}
-
-		public bool IsWaitingForPickup
+        public PassengerModuleClass.Type PassengerType { get; set; }
+        public bool IsWaitingForPickup
 		{
 			get
 			{
@@ -220,7 +221,7 @@ namespace OpenFrontier.IP.Engine
 					return null;
 				}
 			}
-			return PassengerFareCalculator.CalculateFare(source, destination, passengerCount, GameController.Instance.GameSettings.PassengerFareSettings);
+			return PassengerFareCalculator.CalculateFare(source, destination, passengerCount, PassengerType, GameController.Instance.GameSettings.PassengerFareSettings);
 		}
 
 		public void SafeDestroy()

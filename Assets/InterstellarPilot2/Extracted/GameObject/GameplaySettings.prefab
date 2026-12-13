@@ -2,11 +2,11 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!1 &1709254077376921
 GameObject:
-  serializedVersion: 6
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
   m_Component:
   - component: {fileID: 4730242686860875}
   - component: {fileID: 114724804207875695}
@@ -24,13 +24,13 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1709254077376921}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: -0, z: -0}
 --- !u!114 &114724804207875695
 MonoBehaviour:
@@ -42,8 +42,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3bc5644525c8fe50cd83e912c05f23dd, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   CombatEfficiencyChangePerKill: 0.05
   VirtueChangeRateMultiplier: 0.4
   ProbabilityOfFactionAIUpgradingStation: 0.05
@@ -55,15 +55,15 @@ MonoBehaviour:
   CanDetectCloakedUnits: 1
   CanTargetCloakedUnits: 1
   NotifyPlayerTargettedByCloakedShip: 1
-  NotifyPlayerTargettedMaxDistanceToTriggerInCombat: 1200
+  NotifyPlayerTargettedMaxDistanceToTriggerInCombat: 1500
   CargoLifetime: 1800
   CargoOreLifetime: 600
   CargoPlayerEjectedLifetime: 600
   CargoBaseHealth: 50
   CargoHealthPerVolumeUnit: 3
   CargoMaxHealth: 600
-  GlobalDamageMultiplier: 0.5
-  GlobalHullDamageMultiplier: 0.6
+  GlobalDamageMultiplier: 1
+  GlobalHullDamageMultiplier: 1
   ProbabilityOfBanditsRandomAttack: 0.05
   ProbabilityOfEmpireRandomAttack: 0.8
   MinAsteroidHealth: 200

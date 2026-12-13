@@ -48,6 +48,7 @@ MonoBehaviour:
   AITradeSearchProfitabilityFudge: 1
   WorldSeedQuantityFudge: 1
   IsOre: 0
+  IsLeakProtected: 1
   IsReserved: 0
   BasePrice: 50
   ClassName: Achilles Missile

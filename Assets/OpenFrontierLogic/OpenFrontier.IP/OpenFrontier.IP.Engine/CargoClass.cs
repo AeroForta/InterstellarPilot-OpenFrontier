@@ -13,7 +13,10 @@ namespace OpenFrontier.IP.Engine
 
 		public bool IsOre;
 
-		public bool IsReserved;
+        [Tooltip("Prevents this cargo from being selected for cargo leakage.")]
+        public bool IsLeakProtected;
+
+        public bool IsReserved;
 
 		public int BasePrice;
 

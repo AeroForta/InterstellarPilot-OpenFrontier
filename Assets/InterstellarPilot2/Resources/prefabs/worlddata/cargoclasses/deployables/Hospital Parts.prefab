@@ -50,6 +50,7 @@ MonoBehaviour:
   AITradeSearchProfitabilityFudge: 1
   WorldSeedQuantityFudge: 1
   IsOre: 0
+  IsLeakProtected: 1
   IsReserved: 1
   BasePrice: 1000000
   ClassName: Hospital Parts

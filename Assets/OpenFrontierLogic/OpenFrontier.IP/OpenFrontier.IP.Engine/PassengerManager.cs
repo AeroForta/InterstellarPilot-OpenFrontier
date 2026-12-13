@@ -59,12 +59,12 @@ namespace OpenFrontier.IP.Engine
 			passengerGroup.Source = passengerGroup.CurrentUnit;
 			passengerGroup.Destination = destination;
 			passengerGroup.ExpiryTime = (initialSeed ? (unit.Engine.ScenarioElapsedTime + (double)(unit.Engine.GameSettings.PassengersGroupExpireTime * Random.value)) : (unit.Engine.ScenarioElapsedTime + (double)unit.Engine.GameSettings.PassengersGroupExpireTime));
-			int num = 1;
-			if (Random.Range(0, 2) == 0)
-			{
-				num = Random.Range(2, 10);
-			}
-			passengerGroup.PassengerCount = num;
+            int num = Random.Range(
+				GameController.Instance.GameSettings.PassengerGroupSettings.MinimumPassengersPerGroup,
+				GameController.Instance.GameSettings.PassengerGroupSettings.MaximumPassengersPerGroup + 1
+			);
+
+            passengerGroup.PassengerCount = num;
 			passengerGroup.CacheRevenue();
 			return num;
 		}

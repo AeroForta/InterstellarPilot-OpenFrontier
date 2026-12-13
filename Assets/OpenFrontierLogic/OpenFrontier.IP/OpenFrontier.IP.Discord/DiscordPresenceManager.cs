@@ -697,12 +697,55 @@ namespace OpenFrontier.IP.Discord
 			}
 		}
 
-		/// <summary>
-		/// Builds the rotation: every card the current game state can
-		/// fill in, in reading order. Cards with no data are skipped,
-		/// so a player in the menu simply cycles a single card.
-		/// </summary>
-		private void BuildPresenceCards(bool inMenu, EngineASX engine, Unit ship,
+
+        private void AddPassengerModuleCard(Unit ship)
+        {
+            if (ship == null || !ship.IsValidAndNotDestroyed || ship.Components == null)
+            {
+                return;
+            }
+
+            PassengerModuleComponent passengerModule = ship.Components.PassengerModule;
+
+            if (passengerModule == null || passengerModule.PassengerModuleClass == null)
+            {
+                return;
+            }
+
+            PassengerModuleClass moduleClass = passengerModule.PassengerModuleClass;
+
+            string moduleName = moduleClass.GetFriendlyName();
+
+            if (string.IsNullOrEmpty(moduleName))
+            {
+                moduleName = moduleClass.gameObject.name;
+            }
+
+            int currentPassengers = 0;
+
+            foreach (PassengerGroup passengerGroup in ship.Components.PassengerGroups)
+            {
+                currentPassengers += passengerGroup.PassengerCount;
+            }
+
+            string passengerType = moduleClass.PassengerType.ToString();
+
+            string capacity = currentPassengers.ToString("N0") + " / " +
+                              moduleClass.PassengerCapacity.ToString("N0");
+
+            presenceCards.Add(new PresenceCard(
+                "Passenger Transport",
+                moduleName + " - " + passengerType + " - " + capacity + " passengers"
+            ));
+        }
+
+
+        /// <summary>
+        /// Builds the rotation: every card the current game state can
+        /// fill in, in reading order. Cards with no data are skipped,
+        /// so a player in the menu simply cycles a single card.
+        /// </summary>
+        private void BuildPresenceCards(bool inMenu, EngineASX engine, Unit ship,
 			Faction player, Sector sector, string scenarioTitle)
 		{
 			presenceCards.Clear();
@@ -718,9 +761,11 @@ namespace OpenFrontier.IP.Discord
 			// What the player is carrying. (The unit itself is the
 			// small image and its tooltip - the text never names it.)
 			AddCargoCards(ship);
+            // Passenger accommodation.
+            AddPassengerModuleCard(ship);
 
-			// Where you are, and how friendly the neighbourhood is.
-			if (sector != null)
+            // Where you are, and how friendly the neighbourhood is.
+            if (sector != null)
 			{
 				var location = new List<string>();
 				if (!string.IsNullOrEmpty(scenarioTitle))

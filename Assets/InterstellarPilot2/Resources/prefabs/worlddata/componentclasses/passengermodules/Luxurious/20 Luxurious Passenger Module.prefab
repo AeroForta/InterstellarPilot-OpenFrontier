@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1043146135505936
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4155563566699156}
+  - component: {fileID: 114890447931916367}
+  m_Layer: 0
+  m_Name: 20 Luxurious Passenger Module
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4155563566699156
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1043146135505936}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -0, z: -0}
+--- !u!114 &114890447931916367
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1043146135505936}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6812fe1a489abc5b2469373a6a7b7c00, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  RechargePriority: 0
+  ShortIconName: 
+  IconSpriteNameOverride: 
+  AllowBuy: 1
+  BaseCost: 14000
+  ComponentBayType: {fileID: 114724804207875695, guid: 96f39325c1c4e6c4c93106b8f25a4ddc, type: 3}
+  ComponentPrefab: {fileID: 0}
+  ComponentType: {fileID: 114724804207875695, guid: 7b1178ff451caab4d947cfe42fc53429, type: 3}
+  Description: Luxurious grade passenger module. Provides the highest level of comfort and luxury during the journey. Require the larger ship size per passenger, but offers the most exclusive and indulgent experience, with personalized services, gourmet meals, and lavish accommodations. Equivalent to a personal apartment or suite on a luxury ship, with all the amenities and services one could desire. For 20 humanoid life-forms
+  EnergyChargeRate: 0
+  IgnoreFiringArc: 0
+  Manufacturer: {fileID: 0}
+  MaxHealthPoints: 50
+  Mass: 0
+  MaxHullType: 64
+  MinHullType: 16
+  Name: 20 Luxurious Passenger Module
+  RepairCostFactor: 1
+  UniqueId: 94020
+  Class: 0
+  Quality: 0
+  Category: 0
+  PassengerCapacity: 20
+  PassengerType: 4
