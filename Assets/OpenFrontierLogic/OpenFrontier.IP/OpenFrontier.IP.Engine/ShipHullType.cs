@@ -6,14 +6,20 @@ namespace OpenFrontier.IP.Engine
 	public enum ShipHullType
 	{
 		None = 0,
-		Any = 0xFFFF,
 		Scout = 1,
 		Fighter = 2,
 		Frigate = 4,
 		Destroyer = 8,
-		Cruiser = 0x10,
-		Battleship = 0x20,
-		Station = 0x40,
-		Other = 0x80
+		Cruiser = 16,
+		Battleship = 32,
+        BattleCruiser = 64,
+        Dreadnought = 128,
+        Station = 256,
+		Other = 512
 	}
+    public static class ShipHullExtensions
+    {
+        public const ShipHullType Any = (ShipHullType)0xFFFF;
+        // Or: public const ShipHullType Any = ~ShipHullType.None;
+    }
 }

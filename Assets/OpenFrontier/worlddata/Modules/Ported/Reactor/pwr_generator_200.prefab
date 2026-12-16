@@ -57,7 +57,7 @@ MonoBehaviour:
   IgnoreFiringArc: 1
   Manufacturer: {fileID: 0}
   MaxHealthPoints: 50
-  MaxHullType: 64
+  MaxHullType: 256
   MinHullType: 16
   Name: MiniGen I
   RepairCostFactor: 1

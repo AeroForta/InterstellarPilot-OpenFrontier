@@ -57,7 +57,7 @@ MonoBehaviour:
   IgnoreFiringArc: 0
   Manufacturer: {fileID: 0}
   MaxHealthPoints: 110
-  MaxHullType: 64
+  MaxHullType: 256
   MinHullType: 0
   Name: Class 8 Thermal Vent
   RepairCostFactor: 1

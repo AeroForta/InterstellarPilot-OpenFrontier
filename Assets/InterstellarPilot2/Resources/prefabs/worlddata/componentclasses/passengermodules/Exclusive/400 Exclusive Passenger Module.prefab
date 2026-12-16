@@ -58,7 +58,7 @@ MonoBehaviour:
   Manufacturer: {fileID: 0}
   MaxHealthPoints: 50
   Mass: 0
-  MaxHullType: 64
+  MaxHullType: 256
   MinHullType: 32
   Name: 400 Exclusive Passenger Module
   RepairCostFactor: 1

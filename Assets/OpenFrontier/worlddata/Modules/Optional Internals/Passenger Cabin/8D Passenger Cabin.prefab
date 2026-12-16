@@ -58,7 +58,7 @@ MonoBehaviour:
   Manufacturer: {fileID: 0}
   MaxHealthPoints: 50
   Mass: 160
-  MaxHullType: 64
+  MaxHullType: 256
   MinHullType: 0
   Name: 8D Passenger Cabin
   RepairCostFactor: 1

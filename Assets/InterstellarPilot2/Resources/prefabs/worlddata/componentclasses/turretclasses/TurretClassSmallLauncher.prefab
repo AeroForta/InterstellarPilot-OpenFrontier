@@ -59,7 +59,7 @@ MonoBehaviour:
   Manufacturer: {fileID: 0}
   MaxHealthPoints: 50
   Mass: 0
-  MaxHullType: 64
+  MaxHullType: 256
   MinHullType: 1
   Name: Small Launcher
   RepairCostFactor: 1

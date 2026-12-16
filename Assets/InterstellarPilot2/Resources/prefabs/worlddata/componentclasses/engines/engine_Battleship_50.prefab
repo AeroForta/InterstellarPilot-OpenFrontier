@@ -58,7 +58,7 @@ MonoBehaviour:
   Manufacturer: {fileID: 0}
   MaxHealthPoints: 50
   Mass: 0
-  MaxHullType: 32
+  MaxHullType: 128
   MinHullType: 32
   Name: Sunspire 25K
   RepairCostFactor: 1

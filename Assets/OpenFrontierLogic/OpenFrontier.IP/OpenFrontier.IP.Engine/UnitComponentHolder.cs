@@ -517,7 +517,9 @@ namespace OpenFrontier.IP.Engine
                 ShipHullType.Destroyer => 10f,
                 ShipHullType.Cruiser => 20f,
                 ShipHullType.Battleship => 20f,
-				ShipHullType.Station => 10f,
+                ShipHullType.BattleCruiser => 25f,
+                ShipHullType.Dreadnought => 30f,
+                ShipHullType.Station => 10f,
                 _ => 1f
             };
         }
@@ -530,6 +532,8 @@ namespace OpenFrontier.IP.Engine
                 ShipHullType.Destroyer => 15.625f,
                 ShipHullType.Cruiser => 42.875f,
                 ShipHullType.Battleship => 42.875f,
+                ShipHullType.BattleCruiser => 42.875f,
+                ShipHullType.Dreadnought => 64f,
                 ShipHullType.Station => 64f,
                 _ => 1f
             };
@@ -547,6 +551,8 @@ namespace OpenFrontier.IP.Engine
                 ShipHullType.Destroyer => 10f,
                 ShipHullType.Cruiser => 20f,
                 ShipHullType.Battleship => 20f,
+                ShipHullType.BattleCruiser => 25f,
+                ShipHullType.Dreadnought => 30f,
                 _ => 1f
             };
         }
@@ -1775,8 +1781,10 @@ namespace OpenFrontier.IP.Engine
 				ShipHullType.Frigate => 0.12f, 
 				ShipHullType.Destroyer => 0.16f, 
 				ShipHullType.Cruiser => 0.2f, 
-				ShipHullType.Battleship => 0.24f, 
-				_ => 1f, 
+				ShipHullType.Battleship => 0.24f,
+                ShipHullType.BattleCruiser => 0.28f,
+                ShipHullType.Dreadnought => 0.32f,
+                _ => 1f, 
 			};
 		}
 

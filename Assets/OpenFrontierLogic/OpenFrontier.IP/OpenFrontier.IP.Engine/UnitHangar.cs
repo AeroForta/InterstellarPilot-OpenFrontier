@@ -22,7 +22,7 @@ namespace OpenFrontier.IP.Engine
 
 		private static List<UnitHangarBay> bayCache = new List<UnitHangarBay>();
 
-		private ShipHullType largestDockableHullType = ShipHullType.Battleship;
+		private ShipHullType largestDockableHullType = ShipHullType.Dreadnought;
 
 		public UnitComponentHolder UnitComponents
 		{

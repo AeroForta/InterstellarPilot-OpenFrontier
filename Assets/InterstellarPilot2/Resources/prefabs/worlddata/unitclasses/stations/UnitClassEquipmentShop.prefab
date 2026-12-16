@@ -78,7 +78,7 @@ MonoBehaviour:
   GenerateMissions: 1
   HasRepairFacilities: 1
   RepairFacilitiesCostMultiplier: 1
-  HullType: 64
+  HullType: 256
   ShipType: 0
   IsArmed: 1
   IsCivilian: 0

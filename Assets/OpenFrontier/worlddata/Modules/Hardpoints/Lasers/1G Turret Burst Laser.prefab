@@ -57,7 +57,7 @@ MonoBehaviour:
   IgnoreFiringArc: 0
   Manufacturer: {fileID: 0}
   MaxHealthPoints: 40
-  MaxHullType: 64
+  MaxHullType: 256
   MinHullType: 0
   Name: 1G Turret Burst Laser
   RepairCostFactor: 1
