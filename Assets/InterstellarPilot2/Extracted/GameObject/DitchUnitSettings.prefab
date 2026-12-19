@@ -44,8 +44,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a09b08313ba310e13aa16acc87dbf71, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  MaxHullThreshold: 0.3
-  ProbabilityMultiplier: 0.38
+  MaxHullThreshold: 0.15
+  ProbabilityMultiplier: 0.1
   ProbabilityOfKill: 0.5
   PlayerNpcCanDitchShip: 0
   TimeOfPersistingDitchedShip: 20000

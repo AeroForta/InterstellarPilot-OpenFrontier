@@ -53,7 +53,7 @@ MonoBehaviour:
   ComponentPrefab: {fileID: 0}
   ComponentType: {fileID: 114724804207875695, guid: 87d8a80425a9a1846a9ad45e0a82ede6, type: 3}
   Description: Next gen plasma pulse weaponry, capable hold concentrated energy over longer distance and pack more punch
-  EnergyChargeRate: 202.145
+  EnergyChargeRate: 56.7
   IgnoreFiringArc: 0
   Manufacturer: {fileID: 0}
   MaxHealthPoints: 50
@@ -78,7 +78,7 @@ MonoBehaviour:
   AIMinTimeBeforeFire: 5
   AIPointDefenseEffectiveness: 1
   DefaultTurretGroup: 0
-  EnergyCost: 2500
+  EnergyCost: 850
   EnergyCostPerSecond: 0
   EnergyToDamageConversion: 1.3
   FireAudioPrefab: {fileID: 1709254077376921, guid: 1388c89dcb1ba0840aa800e19c20df71, type: 3}
