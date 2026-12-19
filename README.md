@@ -1,3 +1,5 @@
+# This branch is for personal taste, use the main branch for the official builds.
+
 # InterstellarPilot: Open Frontier
 
 **InterstellarPilot: Open Frontier** is an open-source project dedicated to preserving and modernizing [InterstellarPilot 2](https://store.steampowered.com/app/2199580/Interstellar_Pilot_2/), a beloved mobile game originally developed by Pixelfactor.
