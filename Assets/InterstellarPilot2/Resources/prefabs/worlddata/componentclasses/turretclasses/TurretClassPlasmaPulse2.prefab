@@ -59,7 +59,7 @@ MonoBehaviour:
   MaxHealthPoints: 50
   Mass: 0
   MaxHullType: 256
-  MinHullType: 4
+  MinHullType: 2
   Name: Plasma Pulse II
   RepairCostFactor: 1
   UniqueId: 71300

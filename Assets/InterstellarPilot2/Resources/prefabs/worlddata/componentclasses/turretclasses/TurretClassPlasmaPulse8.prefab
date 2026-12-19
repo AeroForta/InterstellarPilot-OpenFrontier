@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1709254077376921
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4730242686860875}
+  - component: {fileID: 114724804207875695}
+  m_Layer: 0
+  m_Name: TurretClassPlasmaPulse8
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &4730242686860875
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1709254077376921}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -3.5027914, y: 95.43573, z: -82.20643}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -0, z: -0}
+--- !u!114 &114724804207875695
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1709254077376921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17e556ca05fe0fc5c4575dd165512db7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  RechargePriority: -1
+  ShortIconName: VIII
+  IconSpriteNameOverride: plasma_8
+  AllowBuy: 1
+  BaseCost: 95000
+  ComponentBayType: {fileID: 114724804207875695, guid: 579e0819b5f0f3240b84437c6071f828, type: 3}
+  ComponentPrefab: {fileID: 0}
+  ComponentType: {fileID: 114724804207875695, guid: 87d8a80425a9a1846a9ad45e0a82ede6, type: 3}
+  Description: An experimental prototype of plasma based weaponry, meant for the largest ship to instantly obliterate almost anything
+  EnergyChargeRate: 986.86
+  IgnoreFiringArc: 0
+  Manufacturer: {fileID: 0}
+  MaxHealthPoints: 50
+  Mass: 0
+  MaxHullType: 256
+  MinHullType: 128
+  Name: Plasma Pulse VIII
+  RepairCostFactor: 1
+  UniqueId: 71405
+  Class: 0
+  Quality: 0
+  Category: 0
+  IsPointDefence: 0
+  ManualCombatRating: -1
+  ManualDamagePerSecond: -1
+  CalculatedDamagePerSecond: 986.86
+  CalculatedCombatRating: 986.86
+  UsesAmmo: 0
+  AIConventionalWeapon: 1
+  AiFireProbabilityPower: 0.5
+  AIMaxTimeBeforeFire: 240
+  AIMinTimeBeforeFire: 5
+  AIPointDefenseEffectiveness: 1
+  DefaultTurretGroup: 0
+  EnergyCost: 14800
+  EnergyCostPerSecond: 0
+  EnergyToDamageConversion: 1.3
+  FireAudioPrefab: {fileID: 1709254077376921, guid: 515d772f8a28fe24596ebaffbd360aaa, type: 3}
+  FireChargeAudioPrefab: {fileID: 0}
+  FireLoopAudioSource: {fileID: 0}
+  FirePrewarmTime: 1
+  InaccuracyPower: 6
+  MaxFiringRange: 4000
+  InaccuracyMultiplier: 1
+  MinAppliedDamage: 0.8
+  MinFiringRange: 5
+  RequiresTarget: 1
+  RestrictAIUsage: 0
+  AutoTurretFireCooldown: 0
+  ShieldDamageType: 0
+  TurretPrefab: {fileID: 0}
+  CompatibleProjectiles:
+  - {fileID: 114724804207875695, guid: 96c43c3d13fc9e74f8d09fc639f429c8, type: 3}
+  ProjectileTurretType: 0
+  UseSubTargetPositions: 0

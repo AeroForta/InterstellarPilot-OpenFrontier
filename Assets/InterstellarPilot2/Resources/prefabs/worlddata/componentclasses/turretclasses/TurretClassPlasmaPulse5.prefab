@@ -59,7 +59,7 @@ MonoBehaviour:
   MaxHealthPoints: 50
   Mass: 0
   MaxHullType: 256
-  MinHullType: 8
+  MinHullType: 16
   Name: Plasma Pulse V
   RepairCostFactor: 1
   UniqueId: 71402
@@ -69,8 +69,8 @@ MonoBehaviour:
   IsPointDefence: 0
   ManualCombatRating: -1
   ManualDamagePerSecond: -1
-  CalculatedDamagePerSecond: 34.60067
-  CalculatedCombatRating: 34.60067
+  CalculatedDamagePerSecond: 113.355
+  CalculatedCombatRating: 113.355
   UsesAmmo: 0
   AIConventionalWeapon: 1
   AiFireProbabilityPower: 0.5

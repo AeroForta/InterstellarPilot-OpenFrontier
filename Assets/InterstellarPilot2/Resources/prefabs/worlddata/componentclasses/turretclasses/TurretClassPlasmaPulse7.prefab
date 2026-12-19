@@ -52,14 +52,14 @@ MonoBehaviour:
   ComponentBayType: {fileID: 114724804207875695, guid: 579e0819b5f0f3240b84437c6071f828, type: 3}
   ComponentPrefab: {fileID: 0}
   ComponentType: {fileID: 114724804207875695, guid: 87d8a80425a9a1846a9ad45e0a82ede6, type: 3}
-  Description: An extremely experimental and devastating prototype of plasma based weaponry, consume enormous amount of energy, meant for instant destruction for even the largest ship
+  Description: An heavy duty and devastating plasma based weaponry, consume enormous amount of energy, destruction is almost always guaranteed against most ship
   EnergyChargeRate: 426.75
   IgnoreFiringArc: 0
   Manufacturer: {fileID: 0}
   MaxHealthPoints: 50
   Mass: 0
   MaxHullType: 256
-  MinHullType: 8
+  MinHullType: 64
   Name: Plasma Pulse VII
   RepairCostFactor: 1
   UniqueId: 71404
@@ -69,8 +69,8 @@ MonoBehaviour:
   IsPointDefence: 0
   ManualCombatRating: -1
   ManualDamagePerSecond: -1
-  CalculatedDamagePerSecond: 34.60067
-  CalculatedCombatRating: 34.60067
+  CalculatedDamagePerSecond: 426.75
+  CalculatedCombatRating: 426.75
   UsesAmmo: 0
   AIConventionalWeapon: 1
   AiFireProbabilityPower: 0.5

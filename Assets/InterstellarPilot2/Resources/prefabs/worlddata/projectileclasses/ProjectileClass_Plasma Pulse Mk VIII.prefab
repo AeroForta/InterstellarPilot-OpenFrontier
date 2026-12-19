@@ -1,0 +1,147 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1709254077376921
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4730242686860875}
+  - component: {fileID: 114724804207875695}
+  m_Layer: 0
+  m_Name: ProjectileClass_Plasma Pulse Mk VIII
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4730242686860875
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1709254077376921}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -7.636985, y: 5.0332284, z: -52.005474}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -0, z: -0}
+--- !u!114 &114724804207875695
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1709254077376921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b6b4adad8116709bc780106eed9f715, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  EffectiveFiringRangeStationery: 10000
+  EffectiveFiringRangeAgainstMobile: 10000
+  IsWeapon: 1
+  Name: Plasma Pulse Mk VIII
+  IsConventionalWeapon: 1
+  AmmoClass: {fileID: 0}
+  AmmoRequirement: 1
+  BurstRounds: 1
+  BurstTimeBetweenRounds: 0.2
+  CollisionEnabled: 1
+  CreateExplosionWhenExpired: 0
+  Damage: -1
+  DamageFuzziness: 0.1
+  DefaultAmmoComplement: 3
+  DestroyOnCollide: 0
+  DestroyOnCollideDelayTime: 0
+  ExplosionClass: {fileID: 114724804207875695, guid: 817a3932763b94647917e41b31564de5, type: 3}
+  HomingAquiredTargetThreshold: 0.5
+  HomingCanLoseTarget: 1
+  HomingLostTargetDotThreshold: 0.25
+  HybridHoming: 0
+  HybridRelinkDelayMin: 3
+  HybridRelinkDelayMax: 5
+  HybridOwnerArc: 60
+  IsSwarmer: 0
+  SwarmChildCount: 10
+  SwarmSpreadAngle: 70
+  SwarmSparesFriendlies: 1
+  SwarmChildCollisionDelay: 0.5
+  SwarmDetonateFraction: 0.33333334
+  SwarmChildScale: 0.3
+  SwarmChildDamageMultiplier: 0.1
+  SwarmChildExplosionMultiplier: 0.1
+  SwarmParentExplosionMultiplier: 1
+  SwarmParentExplosionRadiusMultiplier: 2
+  SwarmChildKickSpeed: 20
+  SwarmChildKickSpeedRatio: 0.5
+  SwarmChildInheritVelocity: 0.3
+  SwarmChildHomingStrength: 2.5
+  SwarmChildSteeringConeMultiplier: 1.6666666
+  SwarmChildTurnRateMultiplier: 1.5
+  SwarmChildGuidanceDelay: 0.7
+  IsCluster: 0
+  ClusterDetonateFraction: 0.33333334
+  ClusterParentExplosionMultiplier: 0.5
+  ClusterInheritVelocity: 0.3
+  ClusterSplitOnImpact: 1
+  ClusterSparesFriendlies: 1
+  ClusterChildCount: 6
+  ClusterChildSpeed: 60
+  ClusterChildLifetime: 1
+  ClusterChildScale: 0.5
+  ClusterChildDamageMultiplier: 0.25
+  ClusterChildExplosionMultiplier: 0.25
+  ClusterGrandchildCount: 8
+  ClusterGrandchildSpeed: 40
+  ClusterGrandchildLifetime: 0.8
+  ClusterGrandchildScale: 0.3
+  ClusterGrandchildDamageMultiplier: 0.1
+  ClusterGrandchildExplosionMultiplier: 0.1
+  prevSwarmer: 0
+  prevCluster: 0
+  IsHoming: 0
+  SeekerConeAngle: 0
+  SeekerReacquireAngle: 0
+  SeekerLockPersistence: 0
+  SeekerBlindDrift: 0
+  SeekerCheckInterval: 0
+  SeekerLauncherArc: 0
+  IrEngineHeatThreshold: 0
+  SignatureFrontFactor: 1
+  RadarSignatureThreshold: 0
+  RadarMaxRange: 0
+  IsMine: 0
+  GuidanceType: 0
+  MaxMoveRange: 7000
+  MiningDamageMultiplier: 0.0025
+  MoveSpeed: 1800
+  ParentExplosionToTarget: 1
+  ProjectilePrefab: {fileID: 1709254077376921, guid: caeda817ef10768488ec184d36ed6aa9, type: 3}
+  RotateTowardsTarget: 1
+  SetDamageUsingEnergyCost: 1
+  ShieldDamageType: 0
+  ThrustPower: 1
+  MinThrust: 0.2
+  TimedDestruction: 0
+  TimedExplosionInaccuracy: 30
+  TurnRate: 90
+  LateralThrustPower: 1
+  SelfDestructDelay: 0
+  TangibleDelay: 0
+  TangibleRangeFromLauncher: 50
+  SteeringCommitAngle: 10
+  SteeringCommitTime: 2
+  InheritParentVelocity: 0
+  InheritParentVelocityMultiplier: 1
+  InaccuracyMultiplier: 0.5
+  MissileIntelligentGuidance: 1
+  MinTimeBeforeGuidanceActivation: 1
+  MaxTimeBeforeGuidanceActivation: 2
+  MaxDuration: 0
