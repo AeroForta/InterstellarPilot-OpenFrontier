@@ -554,6 +554,10 @@ namespace OpenFrontier.IP.Engine.Factions
 
 		public virtual bool RequestStealCargo(Faction ownerFaction, CargoOwnership cargoOwnership)
 		{
+			if (cargoOwnership == CargoOwnership.OwnedByOther && ownerFaction != null && faction.IsAlliedTo(ownerFaction))
+			{
+				return false;
+			}
 			if (cargoOwnership == CargoOwnership.OwnedByHostile)
 			{
 				return true;
@@ -615,6 +619,10 @@ namespace OpenFrontier.IP.Engine.Factions
 				if (fleet != null && scanned.UnitType == UnitType.Cargo && scanned.CargoComponent != null && scanned.CargoComponent.Quantity > 0 && (fleet.FleetStrategy == FactionStrategy.Scavenge || CanOverrideFleetOrder(fleet, GetPriorityToCollectCargo(scanned.CargoComponent))))
 				{
 					CargoOwnership cargoOwnership = CollectCargoHelper.CalculateCargoOwnership(scanned.CargoComponent, faction);
+					if (!CargoLootGate.MayCollect(faction, scanned, cargoOwnership, fleet))
+					{
+						return;
+					}
 					if ((cargoOwnership == CargoOwnership.OwnedByHostile || cargoOwnership == CargoOwnership.OwnedByOther) && !RequestStealCargo(scanned.Faction, cargoOwnership))
 					{
 						return;
@@ -3605,7 +3613,8 @@ namespace OpenFrontier.IP.Engine.Factions
 			scavengeOrder.MaxJumpDistance = -1;
 			scavengeOrder.CollectOwnerMode = GetCollectCargoOwnerMode();
 			scavengeOrder.CompletionMode = FleetOrderCompletionMode.Destroy;
-			scavengeOrder.MaxDuration = UnityEngine.Random.Range(120f, 180f);
+			// A faction that cannot loot other people's fights has little to find, so re-plan sooner instead of roaming for minutes.
+			scavengeOrder.MaxDuration = (CargoLootGate.CanLootBattleSpoilsAsBystander(faction) ? UnityEngine.Random.Range(120f, 180f) : UnityEngine.Random.Range(40f, 70f));
 			scavengeOrder.Priority = 0.3f;
 			fleet.EnqueueOrder(scavengeOrder);
 			OnFleetOrdered(fleet);

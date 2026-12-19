@@ -26,6 +26,12 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 	{
 		private readonly HeaderReader headerReader = new HeaderReader();
 
+		// The first save format that stores who may collect a cargo item. Must match the EngineIO.SaveVersion that introduced it.
+		private static readonly Version CargoClaimSaveVersion = new Version(2, 0, 44);
+
+		// Set from the header at the start of Read, so version-dependent fields can be read the right way.
+		private Version savedVersion;
+
 		private Dictionary<int, ModelUnit> unitsById = new Dictionary<int, ModelUnit>(512);
 
 		private Dictionary<int, ModelSector> sectorsById = new Dictionary<int, ModelSector>(64);
@@ -56,6 +62,7 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 		{
 			SavedGame savedGame = new SavedGame();
 			savedGame.Header = (ModelHeader)headerReader.Read(reader);
+			savedVersion = savedGame.Header.Version;
 			PrintStatus("Loaded header", reader);
 			reader.ReadString();
 			savedGame.Sectors.AddRange(ReadSectors(reader));
@@ -1962,13 +1969,34 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 
 		private ModelUnitCargoData ReadUnitCargoData(BinaryReader reader)
 		{
-			return new ModelUnitCargoData
+			ModelUnitCargoData modelUnitCargoData = new ModelUnitCargoData
 			{
 				CargoClass = (ModelCargoClass)reader.ReadInt32(),
 				Quantity = reader.ReadInt32(),
 				Expires = reader.ReadBoolean(),
 				SpawnTime = reader.ReadDouble()
 			};
+			// Saves written before 2.0.44 stop here; their cargo stays unclassified (Origin 0).
+			if (savedVersion != null && savedVersion >= CargoClaimSaveVersion)
+			{
+				modelUnitCargoData.Origin = reader.ReadByte();
+				if (modelUnitCargoData.Origin == 1 || modelUnitCargoData.Origin == 3)
+				{
+					modelUnitCargoData.VictimFactionId = reader.ReadInt32();
+					modelUnitCargoData.KillerFactionId = reader.ReadInt32();
+					modelUnitCargoData.ExclusiveFactionId = reader.ReadInt32();
+					int assistCount = reader.ReadInt32();
+					if (assistCount > 0)
+					{
+						modelUnitCargoData.AssistFactionIds = new List<int>(assistCount);
+						for (int i = 0; i < assistCount; i++)
+						{
+							modelUnitCargoData.AssistFactionIds.Add(reader.ReadInt32());
+						}
+					}
+				}
+			}
+			return modelUnitCargoData;
 		}
 
 		private IEnumerable<ModelFaction> ReadFactions(BinaryReader reader)

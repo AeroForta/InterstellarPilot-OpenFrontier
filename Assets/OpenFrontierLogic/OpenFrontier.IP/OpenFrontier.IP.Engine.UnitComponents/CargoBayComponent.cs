@@ -356,7 +356,7 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 			}
 		}
 
-		public void EjectCargo(CargoClass cargoClass, int quantity, bool playAudio = true)
+		public void EjectCargo(CargoClass cargoClass, int quantity, bool playAudio = true, LootProvenance provenance = null)
 		{
 			quantity = Mathf.Min(GetCountOf(cargoClass), quantity);
 			if (quantity > 0)
@@ -364,7 +364,7 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 				AddToCargoIfFits(cargoClass, -quantity);
 				if (!Unit.IsDocked)
 				{
-					CreateEjectedCargoItem(cargoClass, quantity);
+					CreateEjectedCargoItem(cargoClass, quantity, provenance);
 				}
 			}
 			if (playAudio && Unit.IsInActiveSector)
@@ -382,7 +382,7 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 			}
 		}
 
-		private Cargo CreateEjectedCargoItem(CargoClass cargoClass, int quantity)
+		private Cargo CreateEjectedCargoItem(CargoClass cargoClass, int quantity, LootProvenance provenance = null)
 		{
 			Vector3 vector = Unit.transform.TransformDirection(Vector3.back);
 			float num = 2f;
@@ -406,7 +406,22 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 			IL_0096:
 			sectorPosition += vector * (Unit.UnitClass.ShieldRingRadius * 1.2f) + Maths.RandomXZDirection() * Random.value * num;
 			Cargo cargo = Unit.CreateCargoItem(cargoClass, quantity, sectorPosition);
-			cargo.Unit.Faction = Unit.Faction;
+			if (provenance != null)
+			{
+				// Cargo shaken loose by damage is battle spoils: unowned, so collecting it is never theft, and claimed by the fight's participants.
+				cargo.Origin = CargoOrigin.Battle;
+				cargo.Provenance = provenance;
+			}
+			else
+			{
+				cargo.Unit.Faction = Unit.Faction;
+				if (!ReferenceEquals(Unit.Faction, null) && Unit.Faction.IsAPlayersFaction)
+				{
+					// A player's own eject follows the same rules: only that player's faction may pick it up.
+					cargo.Origin = CargoOrigin.Ejected;
+					cargo.Provenance = LootProvenance.ExclusiveTo(Unit.Faction.UniqueId);
+				}
+			}
 			if (num2 != 0)
 			{
 				ApplyForcesIfActive(cargo, vector);

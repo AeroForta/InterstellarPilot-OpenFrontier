@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using OpenFrontier.IP.Engine.Factions;
 using UnityEngine;
 
 namespace OpenFrontier.IP.Engine.CargoLeakage
@@ -10,21 +11,23 @@ namespace OpenFrontier.IP.Engine.CargoLeakage
 
 		public CargoLeakageSettings CargoLeakageSettings => EngineASX.Instance.GameSettings.CargoLeakageSettings;
 
-		public List<CargoBayItem> LeakCargo(Unit damagedUnit, float damage)
+		public List<CargoBayItem> LeakCargo(Unit damagedUnit, float damage, Faction attackerFaction = null)
 		{
 			List<CargoBayItem> cargoItemsToLeak = GetCargoItemsToLeak(damagedUnit, damage);
 			if (cargoItemsToLeak != null && cargoItemsToLeak.Count > 0)
 			{
-				LeakCargoItems(damagedUnit, damage, cargoItemsToLeak);
+				LeakCargoItems(damagedUnit, damage, cargoItemsToLeak, attackerFaction);
 			}
 			return null;
 		}
 
-		private void LeakCargoItems(Unit damagedUnit, float damage, List<CargoBayItem> itemsToLeak)
+		private void LeakCargoItems(Unit damagedUnit, float damage, List<CargoBayItem> itemsToLeak, Faction attackerFaction)
 		{
+			// Looked up only when something actually leaks, and reused while the same attacker keeps hitting.
+			LootProvenance provenance = ((damagedUnit.Destructable != null) ? damagedUnit.Destructable.GetLeakProvenance(attackerFaction) : null);
 			foreach (CargoBayItem item in itemsToLeak)
 			{
-				damagedUnit.CargoBayComponent.EjectCargo(item.CargoClass, item.Quantity, playAudio: false);
+				damagedUnit.CargoBayComponent.EjectCargo(item.CargoClass, item.Quantity, playAudio: false, provenance: provenance);
 			}
 		}
 

@@ -58,6 +58,11 @@ MonoBehaviour:
   NotifyPlayerTargettedMaxDistanceToTriggerInCombat: 1500
   CargoLifetime: 1800
   CargoOreLifetime: 600
+  MinedOreProtectionSeconds: 300
+  TerribleVirtueThreshold: 0.3
+  KillerExclusiveSeconds: 60
+  ScavengerFactionsLootBattleSpoils: 1
+  BystanderLootDelaySeconds: 120
   CargoPlayerEjectedLifetime: 600
   CargoBaseHealth: 50
   CargoHealthPerVolumeUnit: 3

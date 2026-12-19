@@ -20,6 +20,12 @@ namespace OpenFrontier.IP.Engine
 
 		public bool Expires = true;
 
+		[System.NonSerialized]
+		public CargoOrigin Origin;
+
+		[System.NonSerialized]
+		public LootProvenance Provenance;
+
 		private double spawnTime;
 
 		public int Quantity = 1;

@@ -1768,8 +1768,21 @@ namespace OpenFrontier.IP.Engine.SaveGame
 					CargoClass = GetModelCargoClass(unit.CargoComponent.CargoClass),
 					Quantity = unit.CargoComponent.Quantity,
 					Expires = unit.CargoComponent.Expires,
-					SpawnTime = unit.CargoComponent.SpawnTime
+					SpawnTime = unit.CargoComponent.SpawnTime,
+					Origin = (byte)unit.CargoComponent.Origin
 				};
+				LootProvenance claim = unit.CargoComponent.Provenance;
+				if (claim != null)
+				{
+					modelUnit.CargoData.VictimFactionId = claim.VictimFactionId;
+					modelUnit.CargoData.KillerFactionId = claim.KillerFactionId;
+					modelUnit.CargoData.ExclusiveFactionId = claim.ExclusiveFactionId;
+					if (claim.Assists.Count > 0)
+					{
+						modelUnit.CargoData.AssistFactionIds = new List<int>(claim.Assists.Count);
+						claim.Assists.CopyTo(modelUnit.CargoData.AssistFactionIds);
+					}
+				}
 			}
 			if (unit.DebrisComponent != null)
 			{

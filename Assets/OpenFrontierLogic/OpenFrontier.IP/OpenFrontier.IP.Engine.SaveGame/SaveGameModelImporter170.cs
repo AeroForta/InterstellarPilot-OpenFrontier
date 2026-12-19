@@ -3358,6 +3358,25 @@ namespace OpenFrontier.IP.Engine.SaveGame
 			cargo.Quantity = modelUnitCargoData.Quantity;
 			cargo.Expires = modelUnitCargoData.Expires;
 			cargo.SpawnTime = modelUnitCargoData.SpawnTime;
+			// Anything outside the known origins (a damaged file) is treated as unclassified.
+			cargo.Origin = ((modelUnitCargoData.Origin <= 3) ? ((CargoOrigin)modelUnitCargoData.Origin) : CargoOrigin.Unknown);
+			if (cargo.Origin == CargoOrigin.Battle || cargo.Origin == CargoOrigin.Ejected)
+			{
+				LootProvenance lootProvenance = new LootProvenance
+				{
+					VictimFactionId = modelUnitCargoData.VictimFactionId,
+					KillerFactionId = modelUnitCargoData.KillerFactionId,
+					ExclusiveFactionId = modelUnitCargoData.ExclusiveFactionId
+				};
+				if (modelUnitCargoData.AssistFactionIds != null)
+				{
+					for (int i = 0; i < modelUnitCargoData.AssistFactionIds.Count; i++)
+					{
+						lootProvenance.Assists.Add(modelUnitCargoData.AssistFactionIds[i]);
+					}
+				}
+				cargo.Provenance = lootProvenance;
+			}
 			cargo.SetHealthBasedOnVolume();
 		}
 

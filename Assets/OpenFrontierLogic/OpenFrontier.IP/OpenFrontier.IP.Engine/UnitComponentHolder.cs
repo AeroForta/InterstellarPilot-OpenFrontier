@@ -2218,7 +2218,8 @@ namespace OpenFrontier.IP.Engine
 				if (num2 > 0)
 				{
 					Cargo cargo = unit.CreateLootItem(cargo2.Key, num2);
-					if (engine.GameSettings.RetainLootOwnership)
+					// Spoils claimed by the fight's participants stay unowned; otherwise taking them would count as stealing from the dead ship's faction.
+					if (engine.GameSettings.RetainLootOwnership && cargo.Origin != CargoOrigin.Battle)
 					{
 						cargo.Unit.Faction = unit.Faction;
 					}

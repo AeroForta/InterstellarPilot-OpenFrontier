@@ -129,13 +129,21 @@ namespace OpenFrontier.IP.Engine.Npcs
 			{
 				vector = Npc.CurrentUnit.RBody.linearVelocity;
 			}
+			Fleet npcFleet = Npc.Fleet;
 			int num = Physics.OverlapSphereNonAlloc(tractorTurretComponent.transform.position + vector * 1.5f, tractorTurretComponent.TurretClass.MaxFiringRange, EngineASX.ColliderCache, GameController.Instance.CargoLayer, QueryTriggerInteraction.Collide);
 			for (int i = 0; i < num; i++)
 			{
 				Unit component = EngineASX.ColliderCache[i].GetComponent<Unit>();
 				if (component != null && component.IsValidAndNotDestroyed && component.CargoComponent != null && component.Tractorer == null)
 				{
-					cargoTargetQueue.Enqueue(component.CargoComponent);
+					Cargo scanCargo = component.CargoComponent;
+					// Cargo the gate would refuse never joins the queue: no per-frame scoring and no ownership lookup for it.
+					// Unclassified cargo (Origin Unknown) skips the check entirely, and ownership is only looked up for mined ore.
+					if (scanCargo.Origin != CargoOrigin.Unknown && !CargoLootGate.MayCollect(Npc.Faction, scanCargo, npcFleet))
+					{
+						continue;
+					}
+					cargoTargetQueue.Enqueue(scanCargo);
 				}
 			}
 		}

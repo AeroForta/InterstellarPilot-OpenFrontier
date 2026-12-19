@@ -46,6 +46,21 @@ namespace OpenFrontier.IP.Engine.Settings
 		[Tooltip("Seconds before unclaimed ore cargo despawns. Shorter than CargoLifetime because ore is meant to be picked up promptly. Also on ScenarioElapsedTime. 600 is 10 minutes.")]
 		public float CargoOreLifetime = 600f;
 
+		[Tooltip("Seconds that ore mined by a faction is reserved for that faction. During this window AI factions other than the miner's own (and not terrible-virtue) will not collect it. 0 reserves it for its whole life. Measured on ScenarioElapsedTime.")]
+		public float MinedOreProtectionSeconds = 300f;
+
+		[Tooltip("Factions with virtue below this are opportunists. They may take any classified cargo whoever owns it: reserved mined ore at once, and battle spoils, a player's kill or a player's eject after BystanderLootDelaySeconds. Honest factions never can. The existing any-ownership cutoff elsewhere is 0.38. Trader spawn types have a minimum virtue of 0.3, so they are never opportunists at 0.3.")]
+		public float TerribleVirtueThreshold = 0.3f;
+
+		[Tooltip("Battle spoils (ship and station loot, scrap, cargo shaken loose by damage) are unowned and claimed by the fight's participants. The faction that made the kill gets this many seconds of exclusive first claim. 0 disables the head start.")]
+		public float KillerExclusiveSeconds = 20f;
+
+		[Tooltip("If true, scavenger fleets (fleet strategy Scavenge; a pilot with no fleet uses its faction's type) may loot battle spoils of a fight they were not part of, after BystanderLootDelaySeconds, at any virtue. Scavenging is a role: the same faction's transport, miner, passenger and escort fleets are not scavengers. They respect a player's exclusive claim.")]
+		public bool ScavengerFactionsLootBattleSpoils = true;
+
+		[Tooltip("Seconds a faction that took no part in a fight (a scavenger, or a terrible-virtue faction) waits before taking its battle spoils or a player's ejected cargo. Never shorter than KillerExclusiveSeconds, so the fight's participants always get first claim.")]
+		public float BystanderLootDelaySeconds = 30f;
+
 		[Tooltip("UNUSED - nothing reads this setting. Left in place in case the ejected-cargo rule was meant to be wired up.")]
 		public double CargoPlayerEjectedLifetime = 600.0;
 

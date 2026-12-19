@@ -120,6 +120,10 @@ namespace OpenFrontier.IP.Engine
 					if (damageSource != null)
 					{
 						component.Faction = damageSource.Faction;
+						if (damageSource.Faction != null)
+						{
+							cargo.Origin = CargoOrigin.Mined;
+						}
 					}
 					cargo.Quantity = GetRandomYieldQuantity();
 					return cargo;

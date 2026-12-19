@@ -2747,6 +2747,11 @@ namespace OpenFrontier.IP.Engine
 			{
 				return float.MinValue;
 			}
+			// A pilot in a fleet is gated inside Fleet.ScoreCargoToCollect below, so only a loner needs it here.
+			if (fleet == null && !CargoLootGate.MayCollect(Faction, cargoUnit, cargoOwnership))
+			{
+				return float.MinValue;
+			}
 			float num = 0f;
 			if (fleet != null)
 			{

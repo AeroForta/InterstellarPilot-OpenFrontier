@@ -662,6 +662,11 @@ namespace OpenFrontier.IP.Engine
 
 		public float ScoreCargoToCollect(NpcPilot aIUnitController, Unit cargoUnit, CargoClass cargoClass, int availableQuantity, CargoOwnership cargoOwnership)
 		{
+			// First, so that an order which answers MaxValue (specific-cargo trade orders) cannot bypass it.
+			if (!CargoLootGate.MayCollect(faction, cargoUnit, cargoOwnership, this))
+			{
+				return float.MinValue;
+			}
 			if (activeOrder != null)
 			{
 				float num = activeOrder.ScoreCargoToCollect(aIUnitController, cargoUnit, cargoClass, availableQuantity, cargoOwnership);

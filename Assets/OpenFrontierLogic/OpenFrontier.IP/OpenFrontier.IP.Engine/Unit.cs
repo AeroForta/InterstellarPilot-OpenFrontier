@@ -972,6 +972,10 @@ namespace OpenFrontier.IP.Engine
 			return Mathf.Clamp((int)(Maths.WrapValue(GetYBearing(transform.InverseTransformPoint(worldPosition)) + 30f, 0f, 360f) / 60f), 0, 5);
 		}
 
+		/// <summary>Who was in the fight that destroyed this unit. Set at kill time, read when its loot spawns later.</summary>
+		[System.NonSerialized]
+		public LootProvenance DeathProvenance;
+
 		public void GenerateLoot()
 		{
 			if (!(unitClass != null))
@@ -1033,6 +1037,21 @@ namespace OpenFrontier.IP.Engine
 			Vector3 vector = Maths.RandomXZDirection();
 			Vector3 sectorPosition = SectorPosition + vector * num;
 			Cargo cargo = CreateCargoItem(cargoClass, quantity, sectorPosition);
+			// Every spoils item of a destroyed unit comes through here (loot table, dropped bay cargo, skirmish loot).
+			// A unit removed without being killed has no DeathProvenance and keeps the legacy rules.
+			if (cargo != null && DeathProvenance != null)
+			{
+				cargo.Origin = CargoOrigin.Battle;
+				cargo.Provenance = DeathProvenance;
+			}
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+			// Every destroyed ship or station passes through DestructableUnit.KillNestedUnit, which sets the claim for owned ones.
+			// Reaching here without one means the claim was set too late or not at all, and the loot will follow the old rules.
+			if (cargo != null && DeathProvenance == null && faction != null && this.IsStationOrShip())
+			{
+				Debug.LogWarning("Loot of " + name + " spawned with no death claim although the unit has an owner. Cargo loot gate is not protecting it.", this);
+			}
+#endif
 			GameObject gameObject = cargo.gameObject;
 			if (IsActiveInEngine && gameObject.GetComponent<Rigidbody>() != null)
 			{

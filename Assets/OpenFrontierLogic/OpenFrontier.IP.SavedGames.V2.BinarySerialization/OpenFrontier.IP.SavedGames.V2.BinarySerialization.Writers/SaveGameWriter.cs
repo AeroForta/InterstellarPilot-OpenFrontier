@@ -1476,6 +1476,20 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Writers
 			writer.Write(unitCargoData.Quantity);
 			writer.Write(unitCargoData.Expires);
 			writer.Write(unitCargoData.SpawnTime);
+			// Save format 2.0.44 onwards: who may collect this item.
+			writer.Write(unitCargoData.Origin);
+			if (unitCargoData.Origin == 1 || unitCargoData.Origin == 3)
+			{
+				writer.Write(unitCargoData.VictimFactionId);
+				writer.Write(unitCargoData.KillerFactionId);
+				writer.Write(unitCargoData.ExclusiveFactionId);
+				int assistCount = ((unitCargoData.AssistFactionIds != null) ? unitCargoData.AssistFactionIds.Count : 0);
+				writer.Write(assistCount);
+				for (int i = 0; i < assistCount; i++)
+				{
+					writer.Write(unitCargoData.AssistFactionIds[i]);
+				}
+			}
 		}
 
 		private void WriteFactions(BinaryWriter writer, IList<ModelFaction> factions)

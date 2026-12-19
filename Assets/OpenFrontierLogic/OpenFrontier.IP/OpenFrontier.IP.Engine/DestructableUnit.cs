@@ -164,6 +164,7 @@ namespace OpenFrontier.IP.Engine
 				float damage = damageType.Damage;
 				damage *= instance.GameSettings.GameplaySettings.GlobalDamageMultiplier;
 				instance.HandleUnitAttacked(unit, sourceFaction, sourceUnit, damage, damageDirectType);
+				RecordDamager(sourceFaction, damage);
 				if (unit.UnitType != UnitType.Projectile)
 				{
 					if (unit.IsOwnedByPlayer)
@@ -236,7 +237,7 @@ namespace OpenFrontier.IP.Engine
 			float damage = Mathf.Min(hullDamage, currentHealth);
 			if (components != null)
 			{
-				EngineASX.Instance.CargoLeakageController.LeakCargo(unit, damage);
+				EngineASX.Instance.CargoLeakageController.LeakCargo(unit, damage, sourceFaction);
 			}
 			ApplyHullDamageAndKillWhenDestroyed(hullDamage, sourceFaction, sourceUnit, damageDirectType, componentDamageMultiplier);
 			if (unit.IsActiveInEngine && !isDestroyed)
@@ -356,6 +357,13 @@ namespace OpenFrontier.IP.Engine
 				}
 				LogWrapper.Log("Killing " + unit.GetEditorName() + ": Attacker: " + text + " AttackingFaction: " + text2, this, msgVerboseLevel);
 			}
+			// This must come BEFORE IsDestroyed = true. That setter registers the unit and raises UnitDestroyed at once,
+			// and WorldBase.OnUnitDestroyed spawns the loot (scrap, loot table, dropped cargo) inside it.
+			// A ship or station with no owner (abandoned, or its faction retired) leaves unclaimed loot, as before.
+			if (unit.IsStationOrShip() && unit.Faction != null)
+			{
+				unit.DeathProvenance = BuildKillProvenance(attackerFaction);
+			}
 			IsDestroyed = true;
 			killData.KilledUnits.Add(new KilledUnit
 			{
@@ -437,6 +445,100 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
+		/// <summary>
+		/// Who has hurt this ship or station, and the provenance reused by its cargo leaks. Created the first time an
+		/// outside faction damages a ship or station, so every other destructable (asteroids and the like) pays one reference.
+		/// </summary>
+		private sealed class LootTracker
+		{
+			public FactionIdSet Damagers;
+
+			public int LastDamagerId = -1;
+
+			public LootProvenance LeakProvenance;
+
+			public int LeakKillerId;
+
+			public int LeakVictimId;
+		}
+
+		private LootTracker lootTracker;
+
+		private void RecordDamager(Faction sourceFaction, float damage)
+		{
+			// Cheapest tests first; no UnityEngine.Object == on the per-hit path (Faction is a MonoBehaviour).
+			if (damage <= 0f || ReferenceEquals(sourceFaction, null))
+			{
+				return;
+			}
+			if (!unit.IsStationOrShip() || ReferenceEquals(sourceFaction, unit.Faction))
+			{
+				return;
+			}
+			int uniqueId = sourceFaction.UniqueId;
+			if (uniqueId < 0)
+			{
+				return;
+			}
+			if (lootTracker == null)
+			{
+				lootTracker = new LootTracker();
+			}
+			lootTracker.LastDamagerId = uniqueId;
+			if (lootTracker.Damagers.Add(uniqueId))
+			{
+				lootTracker.LeakProvenance = null;
+			}
+		}
+
+		/// <summary>Who is in this unit's fight: itself, the faction delivering the blow, and everyone who hurt it before.</summary>
+		public LootProvenance BuildProvenance(Faction killerFaction)
+		{
+			return new LootProvenance
+			{
+				VictimFactionId = ((unit.Faction != null) ? unit.Faction.UniqueId : (-1)),
+				KillerFactionId = ((killerFaction != null) ? killerFaction.UniqueId : (-1)),
+				Assists = ((lootTracker != null) ? lootTracker.Damagers.Snapshot() : default(FactionIdSet))
+			};
+		}
+
+		/// <summary>
+		/// The claim on the loot of a unit that has just been killed. A player faction's kill is the player's loot,
+		/// whoever else was in the fight. With no attacker recorded (a late missile, an explosion) the last faction
+		/// that hurt it is treated as the killer for the head start, but never as an exclusive player kill.
+		/// </summary>
+		public LootProvenance BuildKillProvenance(Faction attackerFaction)
+		{
+			LootProvenance lootProvenance = BuildProvenance(attackerFaction);
+			if (lootProvenance.KillerFactionId < 0 && lootTracker != null)
+			{
+				lootProvenance.KillerFactionId = lootTracker.LastDamagerId;
+			}
+			if (!ReferenceEquals(attackerFaction, null) && attackerFaction.IsAPlayersFaction)
+			{
+				lootProvenance.ExclusiveFactionId = attackerFaction.UniqueId;
+			}
+			return lootProvenance;
+		}
+
+		/// <summary>Provenance for cargo shaken loose by a hit. Cached per attacker until the damager list changes.</summary>
+		public LootProvenance GetLeakProvenance(Faction attackerFaction)
+		{
+			if (lootTracker == null)
+			{
+				lootTracker = new LootTracker();
+			}
+			int killerId = ((attackerFaction != null) ? attackerFaction.UniqueId : (-1));
+			int victimId = ((unit.Faction != null) ? unit.Faction.UniqueId : (-1));
+			if (lootTracker.LeakProvenance == null || lootTracker.LeakKillerId != killerId || lootTracker.LeakVictimId != victimId)
+			{
+				lootTracker.LeakProvenance = BuildProvenance(attackerFaction);
+				lootTracker.LeakKillerId = killerId;
+				lootTracker.LeakVictimId = victimId;
+			}
+			return lootTracker.LeakProvenance;
+		}
+
 		public void Respawn()
 		{
 			if (LogWrapper.LogMsgs)
@@ -444,6 +546,12 @@ namespace OpenFrontier.IP.Engine
 				Debug.Log($"{this}: Respawning", this);
 			}
 			IsDestroyed = false;
+			if (lootTracker != null)
+			{
+				lootTracker.Damagers.Clear();
+				lootTracker.LeakProvenance = null;
+			}
+			unit.DeathProvenance = null;
 			RestoreHealth();
 			UnitComponentHolder components = unit.Components;
 			if (components != null)
