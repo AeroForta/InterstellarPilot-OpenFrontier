@@ -1152,6 +1152,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4195931274935818}
   - component: {fileID: 114197515695889172}
+  - component: {fileID: 114000000000000001}
   m_Layer: 10
   m_Name: MissileLockAudioController
   m_TagString: Untagged
@@ -6637,7 +6638,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   CustomWaypointPrefab: {fileID: 114724804207875695, guid: bcb3c415fa9b28b45b276af764cfba57, type: 2}
   MissionWaypointPrefab: {fileID: 114724804207875695, guid: 2dfe99aaead02ec468f9d6c20044c2fc, type: 2}
---- !u!114 &1
+--- !u!114 &114000000000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
