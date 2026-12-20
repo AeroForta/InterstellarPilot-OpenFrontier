@@ -64,6 +64,10 @@ MonoBehaviour:
   HomingAquiredTargetThreshold: 0.5
   HomingCanLoseTarget: 1
   HomingLostTargetDotThreshold: 0.25
+  HybridHoming: 0
+  HybridRelinkDelayMin: 3
+  HybridRelinkDelayMax: 5
+  HybridOwnerArc: 60
   IsSwarmer: 0
   SwarmChildCount: 10
   SwarmSpreadAngle: 70
@@ -114,7 +118,7 @@ MonoBehaviour:
   RadarSignatureThreshold: 0
   RadarMaxRange: 0
   IsMine: 0
-  GuidanceType: 0
+  GuidanceType: 3
   MaxMoveRange: 4000
   MiningDamageMultiplier: 0.1
   MoveSpeed: 160

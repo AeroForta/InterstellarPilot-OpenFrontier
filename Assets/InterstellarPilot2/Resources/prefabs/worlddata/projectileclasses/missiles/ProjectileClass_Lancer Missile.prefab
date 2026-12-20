@@ -118,7 +118,7 @@ MonoBehaviour:
   RadarSignatureThreshold: 0
   RadarMaxRange: 0
   IsMine: 0
-  GuidanceType: 1
+  GuidanceType: 3
   MaxMoveRange: 12000
   MiningDamageMultiplier: 0.1
   MoveSpeed: 0

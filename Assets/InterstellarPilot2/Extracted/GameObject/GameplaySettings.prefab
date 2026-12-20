@@ -60,9 +60,9 @@ MonoBehaviour:
   CargoOreLifetime: 600
   MinedOreProtectionSeconds: 300
   TerribleVirtueThreshold: 0.3
-  KillerExclusiveSeconds: 60
+  KillerExclusiveSeconds: 120
   ScavengerFactionsLootBattleSpoils: 1
-  BystanderLootDelaySeconds: 120
+  BystanderLootDelaySeconds: 240
   CargoPlayerEjectedLifetime: 600
   CargoBaseHealth: 50
   CargoHealthPerVolumeUnit: 3

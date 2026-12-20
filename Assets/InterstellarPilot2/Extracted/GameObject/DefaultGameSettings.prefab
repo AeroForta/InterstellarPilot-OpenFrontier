@@ -1010,7 +1010,7 @@ MonoBehaviour:
   TractorMaxForceApplyDist: 125
   TractorMinForceApplyDist: 80
   UnaffordableColor: {r: 1, g: 0.53876233, b: 0.18431371, a: 1}
-  UndockDistance: 60
+  UndockDistance: 240
   UnitCollisionDamageFactor: 0.75
   UnitCollisionDamageForceThreshold: 5
   UnitCollisionEngineCooldownThreshold: 0
