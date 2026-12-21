@@ -183,7 +183,7 @@ namespace OpenFrontier.IP.Engine.WorldPopulation
 			return num;
 		}
 
-		public static StationBuild GetNewStationBuild(EngineASX engine, Faction faction, int? availableCredits, StationPurpose? stationPurposeFilter, bool considerShipRatio, int maxBuildDistanceFromHomeSector)
+		public static StationBuild GetNewStationBuild(EngineASX engine, Faction faction, long? availableCredits, StationPurpose? stationPurposeFilter, bool considerShipRatio, int maxBuildDistanceFromHomeSector)
 		{
 			stationBuildCache.Clear();
 			GetPossibleStationsToBuild(engine, faction, stationPurposeFilter, availableCredits, stationBuildCache, considerShipRatio, maxBuildDistanceFromHomeSector);
@@ -514,7 +514,7 @@ namespace OpenFrontier.IP.Engine.WorldPopulation
 			return Mathf.RoundToInt((1f - faction.AISettings.OffensiveStance) * faction.AISettings.PreferenceToBuildTurrets * (float)num);
 		}
 
-		public static bool CanFactionHaveStation(Faction faction, UnitClass unitClass, int? availableCredits, bool considerShipRatio)
+		public static bool CanFactionHaveStation(Faction faction, UnitClass unitClass, long? availableCredits, bool considerShipRatio)
 		{
 			if (faction.IsPlayerFaction)
 			{
@@ -572,7 +572,7 @@ namespace OpenFrontier.IP.Engine.WorldPopulation
 			return true;
 		}
 
-		private static void GetPossibleStationsToBuild(EngineASX engine, Faction faction, StationPurpose? stationPurposeFilter, int? availableCredits, PriorityQueue<StationBuild, float> stationPriorityQueue, bool considerShipRatio, int maxBuildDistanceFromHomeSector)
+		private static void GetPossibleStationsToBuild(EngineASX engine, Faction faction, StationPurpose? stationPurposeFilter, long? availableCredits, PriorityQueue<StationBuild, float> stationPriorityQueue, bool considerShipRatio, int maxBuildDistanceFromHomeSector)
 		{
 			foreach (UnitClass item in engine.UnitClasses.Where((UnitClass e) => CanBuildStation(engine, stationPurposeFilter, e)))
 			{

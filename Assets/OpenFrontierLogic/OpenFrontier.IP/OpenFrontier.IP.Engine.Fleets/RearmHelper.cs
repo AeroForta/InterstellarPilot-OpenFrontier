@@ -75,17 +75,17 @@ namespace OpenFrontier.IP.Engine.Fleets
 			}
 		}
 
-		public static int? GetCostToRearmUnit(Unit unit, Unit currentRearmLocation, RearmItem item)
+		public static long? GetCostToRearmUnit(Unit unit, Unit currentRearmLocation, RearmItem item)
 		{
 			if (currentRearmLocation.Components.CargoTrader.GetSellPrice(item.CargoClass, unit.Faction, item.RequiredQuantity, out var pricePerUnit))
 			{
-				return pricePerUnit * item.RequiredQuantity;
+				return (long)pricePerUnit * (long)item.RequiredQuantity;
 			}
 			Debug.LogError("Equipment dealer did not give a price for rearm. This is not expected", currentRearmLocation);
 			return null;
 		}
 
-		public static void PerformRearmAndApplyTransaction(Unit unit, Unit currentRearmLocation, RearmItem rearmItem, int cost, ICreditsSource creditsSource)
+		public static void PerformRearmAndApplyTransaction(Unit unit, Unit currentRearmLocation, RearmItem rearmItem, long cost, ICreditsSource creditsSource)
 		{
 			_ = unit.CargoBayComponent.IsOverloaded;
 			unit.CargoBayComponent.AddToCargo(rearmItem.CargoClass, rearmItem.RequiredQuantity, ignoreCapacity: true);

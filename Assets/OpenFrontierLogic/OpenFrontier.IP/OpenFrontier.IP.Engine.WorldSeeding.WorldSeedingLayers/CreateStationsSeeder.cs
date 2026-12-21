@@ -36,7 +36,7 @@ namespace OpenFrontier.IP.Engine.WorldSeeding.WorldSeedingLayers
 				{
 					continue;
 				}
-				int num = Mathf.RoundToInt((float)faction.Credits * GetMaxCreditsSpendOnStationsMultiplier(faction, settings));
+				long num = Maths.ScaleRound(faction.Credits, GetMaxCreditsSpendOnStationsMultiplier(faction, settings));
 				for (WorldStationSeeder.StationBuild nextStationBuild = faction.FactionAI.StationBuilder.GetNextStationBuild(num - faction.CreditsReserve, considerShipRatio: false); nextStationBuild != null; nextStationBuild = faction.FactionAI.StationBuilder.GetNextStationBuild(num - faction.CreditsReserve, considerShipRatio: false))
 				{
 					faction.FactionAI.SetLastBuiltUnitTimeToCurrent();

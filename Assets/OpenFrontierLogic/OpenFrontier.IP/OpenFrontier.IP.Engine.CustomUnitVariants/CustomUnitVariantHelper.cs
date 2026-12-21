@@ -9,7 +9,7 @@ namespace OpenFrontier.IP.Engine.CustomUnitVariants
 {
 	public static class CustomUnitVariantHelper
 	{
-		public static int CalculateMoneyValue(CustomUnitVariant customUnitVariant)
+		public static long CalculateMoneyValue(CustomUnitVariant customUnitVariant)
 		{
 			if (customUnitVariant == null)
 			{
@@ -22,7 +22,7 @@ namespace OpenFrontier.IP.Engine.CustomUnitVariants
 				return 0;
 			}
 			EngineEconomySettings economySettings = EngineASX.Instance.EconomySettings;
-			int num = customUnitVariant.UnitClass.SaleCost;
+			long num = customUnitVariant.UnitClass.SaleCost;
 			ComponentBay[] componentsInChildren = customUnitVariant.UnitClass.UnitPrefab.GetComponentsInChildren<ComponentBay>();
 			foreach (ComponentBay componentBay in componentsInChildren)
 			{
@@ -36,20 +36,20 @@ namespace OpenFrontier.IP.Engine.CustomUnitVariants
 			{
 				foreach (UnitCargoLoadoutItem item in component.CargoLoadout.Items)
 				{
-					num -= item.CargoClass.BasePrice * item.Quantity;
+					num -= (long)item.CargoClass.BasePrice * (long)item.Quantity;
 				}
 			}
 			num += GetDefaultComponentsMoneyValue(customUnitVariant, economySettings);
 			foreach (CargoBayItem cargoItem in customUnitVariant.CargoItems)
 			{
-				num += cargoItem.CargoClass.BasePrice * cargoItem.Quantity;
+				num += (long)cargoItem.CargoClass.BasePrice * (long)cargoItem.Quantity;
 			}
 			return num;
 		}
 
-		public static int GetDefaultComponentsMoneyValue(CustomUnitVariant customUnitVariant, EngineEconomySettings economySettings)
+		public static long GetDefaultComponentsMoneyValue(CustomUnitVariant customUnitVariant, EngineEconomySettings economySettings)
 		{
-			int num = 0;
+			long num = 0L;
 			ComponentBay[] componentsInChildren = customUnitVariant.UnitClass.UnitPrefab.GetComponentsInChildren<ComponentBay>();
 			foreach (ComponentBay bay in componentsInChildren)
 			{

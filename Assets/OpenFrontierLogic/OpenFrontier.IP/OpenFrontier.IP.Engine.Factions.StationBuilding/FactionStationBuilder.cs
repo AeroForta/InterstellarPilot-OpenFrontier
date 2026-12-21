@@ -37,7 +37,7 @@ namespace OpenFrontier.IP.Engine.Factions.StationBuilding
 			}
 		}
 
-		public WorldStationSeeder.StationBuild GetNextStationBuild(int? availableCredits, bool considerShipRatio)
+		public WorldStationSeeder.StationBuild GetNextStationBuild(long? availableCredits, bool considerShipRatio)
 		{
 			if (factionAI.FactionTypeInfo != null)
 			{

@@ -38,7 +38,7 @@ namespace OpenFrontier.IP.Multiplayer
 		public int FactionId;
 
 		/// <summary>The faction's credits, in whole units.</summary>
-		public int Credits;
+		public long Credits;
 
 		/// <summary>
 		/// The player's current ship, whose hold this describes.
@@ -60,7 +60,7 @@ namespace OpenFrontier.IP.Multiplayer
 		{
 			int count = Math.Min(Count, MaxStacks);
 
-			using (MemoryStream stream = new MemoryStream(12 + (count * StackBytes)))
+			using (MemoryStream stream = new MemoryStream(20 + (count * StackBytes)))
 			using (BinaryWriter writer = new BinaryWriter(stream))
 			{
 				writer.Write(FactionId);
@@ -96,7 +96,7 @@ namespace OpenFrontier.IP.Multiplayer
 				using (BinaryReader reader = new BinaryReader(stream))
 				{
 					int factionId = reader.ReadInt32();
-					int credits = reader.ReadInt32();
+					long credits = reader.ReadInt64();
 					int shipId = reader.ReadInt32();
 					int count = reader.ReadInt32();
 
@@ -108,10 +108,10 @@ namespace OpenFrontier.IP.Multiplayer
 						return false;
 					}
 
-					if (stream.Length < 16L + ((long)count * StackBytes))
+					if (stream.Length < 20L + ((long)count * StackBytes))
 					{
 						error = "Payload holds " + stream.Length
-							+ " bytes, short of the " + (16L + ((long)count * StackBytes))
+							+ " bytes, short of the " + (20L + ((long)count * StackBytes))
 							+ " that " + count + " cargo stacks need.";
 						return false;
 					}

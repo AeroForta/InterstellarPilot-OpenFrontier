@@ -7,9 +7,9 @@ namespace OpenFrontier.IP.Engine
 {
 	public static class RepairHelper
 	{
-		public static int GetAllComponentsRepairCost(Faction repairerFaction, Faction repairedFaction, Unit repairingUnit, Unit unit)
+		public static long GetAllComponentsRepairCost(Faction repairerFaction, Faction repairedFaction, Unit repairingUnit, Unit unit)
 		{
-			int num = 0;
+			long num = 0L;
 			if (unit.Components != null)
 			{
 				foreach (ComponentBase unitComponent in unit.Components.UnitComponents)
@@ -83,17 +83,17 @@ namespace OpenFrontier.IP.Engine
 			return ApplyMarkup(repairerFaction, repairedFaction, num);
 		}
 
-		public static int GetCostToRepairAllDamage(Faction repairerFaction, Faction repairedFaction, Unit repairingUnit, Unit repairedUnit)
+		public static long GetCostToRepairAllDamage(Faction repairerFaction, Faction repairedFaction, Unit repairingUnit, Unit repairedUnit)
 		{
 			int costToRechargeShield = GetCostToRechargeShield(repairerFaction, repairedFaction, repairingUnit, repairedUnit);
-			int allComponentsRepairCost = GetAllComponentsRepairCost(repairerFaction, repairedFaction, repairingUnit, repairedUnit);
+			long allComponentsRepairCost = GetAllComponentsRepairCost(repairerFaction, repairedFaction, repairingUnit, repairedUnit);
 			int hullRepairCost = GetHullRepairCost(repairerFaction, repairedFaction, repairingUnit, repairedUnit);
-			return costToRechargeShield + allComponentsRepairCost + hullRepairCost;
+			return (long)costToRechargeShield + allComponentsRepairCost + (long)hullRepairCost;
 		}
 
 		public static void RepairAll(Faction repairerFaction, Faction repairedFaction, Unit repairedUnit, Unit location)
 		{
-			int costToRepairAllDamage = GetCostToRepairAllDamage(repairerFaction, repairedFaction, location, repairedUnit);
+			long costToRepairAllDamage = GetCostToRepairAllDamage(repairerFaction, repairedFaction, location, repairedUnit);
 			repairedUnit.Destructable.RestoreHealth();
 			foreach (ComponentBase unitComponent in repairedUnit.Components.UnitComponents)
 			{

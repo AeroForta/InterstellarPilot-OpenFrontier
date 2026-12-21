@@ -67,9 +67,9 @@ namespace OpenFrontier.IP.UI.Screens.Test
 			});
 		}
 
-		private void ApplyToFaction(TestCreditsOperation operation, int creditsValue, Faction faction)
+		private void ApplyToFaction(TestCreditsOperation operation, long creditsValue, Faction faction)
 		{
-			int credits = faction.Credits;
+			long credits = faction.Credits;
 			switch (operation)
 			{
 			case TestCreditsOperation.Add:
@@ -80,15 +80,15 @@ namespace OpenFrontier.IP.UI.Screens.Test
 				break;
 			case TestCreditsOperation.Set:
 			{
-				int creditsValue2 = creditsValue - faction.Credits;
+				long creditsValue2 = creditsValue - faction.Credits;
 				faction.ApplyTransaction(creditsValue2, FactionTransactionType.Gift);
 				break;
 			}
 			}
-			int num = faction.Credits - credits;
+			long num = faction.Credits - credits;
 			if (num != 0)
 			{
-				UIController.Instance.ShowMessageBox(string.Format("{0:N0} credits {1} faction {2}", Mathf.Abs(num), (num > 0) ? "added to" : "removed from", faction.GetLongNameElseShort()));
+				UIController.Instance.ShowMessageBox(string.Format("{0:N0} credits {1} faction {2}", System.Math.Abs(num), (num > 0) ? "added to" : "removed from", faction.GetLongNameElseShort()));
 			}
 		}
 

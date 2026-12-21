@@ -8,9 +8,9 @@ namespace OpenFrontier.IP.Engine.Factions
 
 		public FactionTransactionType TransactionType { get; set; }
 
-		public int Value { get; set; }
+		public long Value { get; set; }
 
-		public int CurrentBalance { get; set; }
+		public long CurrentBalance { get; set; }
 
 		public Unit Location { get; set; }
 

@@ -19,9 +19,9 @@ namespace OpenFrontier.IP.Engine
 			return count;
 		}
 
-		public static int AbandonedCargoValue(this EngineASX engine)
+		public static long AbandonedCargoValue(this EngineASX engine)
 		{
-			int value = 0;
+			long value = 0L;
 			EngineASX.Instance.EnumerateUnits((Unit unit) =>
 			{
 				if (unit != null && unit.IsValidAndNotDestroyed && unit.UnitType == UnitType.Cargo && unit.Faction == null)
@@ -58,9 +58,9 @@ namespace OpenFrontier.IP.Engine
 			return count;
 		}
 
-		public static int AbandonedShipValue(this EngineASX engine)
+		public static long AbandonedShipValue(this EngineASX engine)
 		{
-			int value = 0;
+			long value = 0L;
 			EngineASX.Instance.EnumerateUnits((Unit unit) =>
 			{
 				if (unit != null && unit.IsValidAndNotDestroyed && unit.UnitType == UnitType.Ship && unit.Faction == null)

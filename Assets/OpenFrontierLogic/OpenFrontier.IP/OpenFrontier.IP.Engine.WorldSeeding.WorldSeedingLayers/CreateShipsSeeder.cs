@@ -199,7 +199,7 @@ namespace OpenFrontier.IP.Engine.WorldSeeding.WorldSeedingLayers
 
 		public void BuildShipsForFixedCountFactions(FactionShipBuilder factionShipBuilder, List<ShipBuildLocationItem> buildLocations)
 		{
-			int creditsPerShip = (factionShipBuilder.Faction.Credits - factionShipBuilder.Faction.CreditsReserve) / factionShipBuilder.FactionAI.AISettings.FixedShipCount;
+			long creditsPerShip = (factionShipBuilder.Faction.Credits - factionShipBuilder.Faction.CreditsReserve) / factionShipBuilder.FactionAI.AISettings.FixedShipCount;
 			List<ShipBuildLocationItem> list = buildLocations.Where((ShipBuildLocationItem e) => e.UnitClass.SaleCost <= creditsPerShip).ToList();
 			for (int num = 0; num < factionShipBuilder.FactionAI.AISettings.FixedShipCount; num++)
 			{

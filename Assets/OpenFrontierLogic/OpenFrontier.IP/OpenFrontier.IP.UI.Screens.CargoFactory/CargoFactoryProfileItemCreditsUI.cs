@@ -31,12 +31,12 @@ namespace OpenFrontier.IP.UI.Screens.CargoFactory
 			}
 		}
 
-		private int CalculateRevenueCredits()
+		private long CalculateRevenueCredits()
 		{
-			int num = 0;
+			long num = 0L;
 			foreach (CargoFactoryProfileItemInput input in cargoFactoryProfileItem.Inputs)
 			{
-				int num2 = input.CalculateConsumerRevenue(EngineASX.Instance.EconomySettings, cargoFactoryProfileItem.RevenueMultiplier);
+				long num2 = input.CalculateConsumerRevenue(EngineASX.Instance.EconomySettings, cargoFactoryProfileItem.RevenueMultiplier);
 				num += num2;
 			}
 			return num;

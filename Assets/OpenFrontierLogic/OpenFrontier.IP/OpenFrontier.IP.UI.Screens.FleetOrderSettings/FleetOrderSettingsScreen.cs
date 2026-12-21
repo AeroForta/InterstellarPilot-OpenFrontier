@@ -165,7 +165,7 @@ namespace OpenFrontier.IP.UI.Screens.FleetOrderSettings
 			});
 		}
 
-		private int TotalAvailableCredits()
+		private long TotalAvailableCredits()
 		{
 			return FleetOrder.Credits + EngineASX.Instance.LocalFaction.Credits;
 		}
@@ -175,14 +175,14 @@ namespace OpenFrontier.IP.UI.Screens.FleetOrderSettings
 			ShowEditAvailableCredits();
 		}
 
-		private void Screen_EnterNumberConfirmed(EnterNumberScreen handler, bool enteredValue, int? newValue)
+		private void Screen_EnterNumberConfirmed(EnterNumberScreen handler, bool enteredValue, long? newValue)
 		{
 			if (enteredValue)
 			{
 				if (newValue.Value > 0)
 				{
 					FleetOrder.SetAsRestrictedCreditsSpend(Fleet);
-					int value = newValue.Value;
+					long value = newValue.Value;
 					ApplyChangeFleetOrderAvailableCredits(value);
 					RefreshAvailableSpendLabel();
 					RefreshEditAvailableSpendButton();
@@ -194,9 +194,9 @@ namespace OpenFrontier.IP.UI.Screens.FleetOrderSettings
 			}
 		}
 
-		private void ApplyChangeFleetOrderAvailableCredits(int newCredits)
+		private void ApplyChangeFleetOrderAvailableCredits(long newCredits)
 		{
-			int creditsValue = -(newCredits - FleetOrder.Credits);
+			long creditsValue = -(newCredits - FleetOrder.Credits);
 			FleetOrder.Credits = newCredits;
 			EngineASX.Instance.LocalFaction.ApplyTransaction(creditsValue, FactionTransactionType.FleetTransfer, null, Fleet.LeaderUnit);
 		}

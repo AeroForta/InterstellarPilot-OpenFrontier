@@ -32,7 +32,7 @@ namespace OpenFrontier.IP.Engine
 
 		private bool isFinished;
 
-		public int MissionRewardCredits;
+		public long MissionRewardCredits;
 
 		public List<MissionObjective> Objectives = new List<MissionObjective>();
 

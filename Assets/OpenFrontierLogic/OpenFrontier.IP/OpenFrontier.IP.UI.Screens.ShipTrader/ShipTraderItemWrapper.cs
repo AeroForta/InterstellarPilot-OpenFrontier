@@ -80,7 +80,7 @@ namespace OpenFrontier.IP.UI.Screens.ShipTrader
 		{
 			if (CustomUnitVariant != null)
 			{
-				return ShipBuyScreen.GetItemSaleCostPerUnit(EngineASX.Instance, CustomUnitVariantHelper.CalculateMoneyValue(CustomUnitVariant), sellerFaction, buyerFaction);
+				return ShipBuyScreen.GetItemSaleCostPerUnit(EngineASX.Instance, Maths.ClampToInt(CustomUnitVariantHelper.CalculateMoneyValue(CustomUnitVariant)), sellerFaction, buyerFaction);
 			}
 			return ShipBuyScreen.GetItemSaleCostPerUnit(EngineASX.Instance, UnitClass.UnitPrefab, sellerFaction, buyerFaction);
 		}

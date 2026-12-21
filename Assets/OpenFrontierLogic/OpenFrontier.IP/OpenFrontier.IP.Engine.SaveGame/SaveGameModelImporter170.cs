@@ -2747,7 +2747,7 @@ namespace OpenFrontier.IP.Engine.SaveGame
 			foreach (ModelFactionBountyBoardItem item in modelFactionBountyBoard.Items)
 			{
 				Person personById = engine.GetPersonById(item.TargetPerson?.Id ?? (-1));
-				int reward = item.Reward;
+				long reward = item.Reward;
 				Unit unitByid = engine.GetUnitByid(item.LastKnownTargetUnit?.Id ?? (-1));
 				Sector sectorById = engine.GetSectorById(item.LastKnownTargetSector?.Id ?? (-1));
 				Vector3? lastKnownSectorPosition = item.LastKnownTargetPosition?.ToVector3();
@@ -2832,8 +2832,8 @@ namespace OpenFrontier.IP.Engine.SaveGame
 			passengerGroup.Destination = engine.GetUnitByid(modelPassengerGroup.DestinationUnit?.Id ?? (-1));
 			passengerGroup.PassengerCount = modelPassengerGroup.PassengerCount;
 			passengerGroup.ExpiryTime = modelPassengerGroup.ExpiryTime;
-			int revenue = modelPassengerGroup.Revenue;
-			passengerGroup.CachedRevenue = ((revenue >= 0) ? new int?(revenue) : ((int?)null));
+			long revenue = modelPassengerGroup.Revenue;
+			passengerGroup.CachedRevenue = ((revenue >= 0) ? new long?(revenue) : ((long?)null));
 		}
 
 		private void ImportJobs()

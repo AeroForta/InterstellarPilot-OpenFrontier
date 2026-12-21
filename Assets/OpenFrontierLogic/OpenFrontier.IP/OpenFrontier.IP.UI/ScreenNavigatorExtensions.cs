@@ -1070,7 +1070,7 @@ namespace OpenFrontier.IP.UI
 			resultConcrete.Refresh();
 		}
 
-		public static void ShowEnterNumberScreen(this ScreenNavigator uiController, int? initialValue, EnterNumberScreen.EnterNumberConfirmedHandler callback, string prompt = "Enter value", Action<EnterNumberScreen> setupAction = null)
+		public static void ShowEnterNumberScreen(this ScreenNavigator uiController, long? initialValue, EnterNumberScreen.EnterNumberConfirmedHandler callback, string prompt = "Enter value", Action<EnterNumberScreen> setupAction = null)
 		{
 			ScreenNavigationRequest<EnterNumberScreen> screenNavigationRequest = new ScreenNavigationRequest<EnterNumberScreen>();
 			uiController.NavigateToScreen(screenNavigationRequest);

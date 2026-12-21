@@ -6,7 +6,7 @@ namespace OpenFrontier.IP.Engine
 	{
 		public bool AllowCreditBeepAudio;
 
-		private int animatedValue = -1;
+		private long animatedValue = -1L;
 
 		public float CreditsAnimMaxLerp = 0.2f;
 
@@ -26,7 +26,7 @@ namespace OpenFrontier.IP.Engine
 
 		public float TimeBetweenCreditLabelAnimUpdate = 0.05f;
 
-		public int AnimatedValue => animatedValue;
+		public long AnimatedValue => animatedValue;
 
 		private void Start()
 		{
@@ -47,14 +47,14 @@ namespace OpenFrontier.IP.Engine
 			{
 				return;
 			}
-			int num = 0;
+			long num = 0L;
 			if (localPlayer.Faction != null)
 			{
 				num = localPlayer.Faction.Credits;
 			}
 			if (isAnimatingPlayerCredits)
 			{
-				int num2 = num - animatedValue;
+				long num2 = num - animatedValue;
 				if (num2 == 0)
 				{
 					StopCreditsAnimation(num);
@@ -65,8 +65,8 @@ namespace OpenFrontier.IP.Engine
 					{
 						return;
 					}
-					int num3 = Mathf.Abs(num2);
-					int num4 = Mathf.CeilToInt((float)num3 * Random.Range(CreditsAnimMinLerp, CreditsAnimMaxLerp));
+					long num3 = System.Math.Abs(num2);
+					long num4 = (long)System.Math.Ceiling((double)num3 * (double)Random.Range(CreditsAnimMinLerp, CreditsAnimMaxLerp));
 					if (num4 < CreditsAnimMinMovement)
 					{
 						num4 = CreditsAnimMinMovement;
@@ -75,7 +75,7 @@ namespace OpenFrontier.IP.Engine
 					{
 						num4 = num3;
 					}
-					num4 *= (int)Mathf.Sign(num2);
+					num4 *= ((num2 < 0) ? (-1L) : 1L);
 					if (AllowCreditBeepAudio)
 					{
 						if (num4 > 0)
@@ -97,7 +97,7 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		private void StopCreditsAnimation(int playerCredits)
+		private void StopCreditsAnimation(long playerCredits)
 		{
 			AllowCreditBeepAudio = false;
 			isAnimatingPlayerCredits = false;

@@ -222,7 +222,7 @@ namespace OpenFrontier.IP.UI.Screens.UnitContextMenu
 			{
 				return;
 			}
-			int totalCost = 0;
+			long totalCost = 0L;
 			foreach (FactionBountyItem item in bounties)
 			{
 				if (item.IsValid)
@@ -251,7 +251,7 @@ namespace OpenFrontier.IP.UI.Screens.UnitContextMenu
 			}
 		}
 
-		private void OnPayOffBountyItems(List<FactionBountyItem> bounties, int totalCost)
+		private void OnPayOffBountyItems(List<FactionBountyItem> bounties, long totalCost)
 		{
 			EngineASX.Instance.CreditsAnimation.AllowCreditBeepAudio = true;
 			FactionBountyItem[] array = bounties.ToArray();

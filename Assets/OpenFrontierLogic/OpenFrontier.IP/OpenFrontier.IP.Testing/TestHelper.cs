@@ -127,13 +127,13 @@ namespace OpenFrontier.IP.Testing
 			}
 		}
 
-		public static void SetCredits(int credits)
+		public static void SetCredits(long credits)
 		{
 			EngineASX instance = EngineASX.Instance;
 			if (instance != null && instance.LocalPlayer != null)
 			{
-				int credits2 = instance.LocalFaction.Credits;
-				int num = Mathf.Clamp(credits - credits2, -credits2, int.MaxValue);
+				long credits2 = instance.LocalFaction.Credits;
+				long num = System.Math.Max(credits - credits2, -credits2);
 				if (num != 0)
 				{
 					instance.AddCreditsToPlayerFactionWithMsg(num, FactionTransactionType.Gift);

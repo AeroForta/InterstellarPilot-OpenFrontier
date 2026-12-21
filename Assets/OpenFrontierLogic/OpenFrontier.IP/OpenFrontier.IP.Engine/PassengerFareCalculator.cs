@@ -32,7 +32,7 @@ namespace OpenFrontier.IP.Engine
             }
         }
 
-        public static int CalculateFare(
+        public static long CalculateFare(
             Unit source,
             Unit destination,
             int passengerCount,
@@ -79,7 +79,7 @@ namespace OpenFrontier.IP.Engine
             float t = Mathf.Pow(Random.value, settings.RandomMultiplierPower);
             float num4 = Mathf.Lerp(1f, settings.MaxRandomMultiplier, t);
 
-            return Maths.RoundToInt(num * num4, settings.Rounding);
+            return Maths.RoundToLong((double)num * (double)num4, settings.Rounding);
         }
     }
 }

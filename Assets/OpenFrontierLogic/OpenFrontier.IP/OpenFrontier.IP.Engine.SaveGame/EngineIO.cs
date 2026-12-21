@@ -10,7 +10,7 @@ namespace OpenFrontier.IP.Engine.SaveGame
 {
 	public static class EngineIO
 	{
-		public static Version SaveVersion = new Version(2, 0, 44);
+		public static Version SaveVersion = new Version(2, 0, 45);
 
 		public static Version MinCompatibleSaveVersion = new Version(1, 7, 21);
 
@@ -207,7 +207,7 @@ namespace OpenFrontier.IP.Engine.SaveGame
 
 		private static ISaveGameReader GetBackwardsCompatibleReader(Version version)
 		{
-			// 2.0.43 and 2.0.44 differ only in the cargo claim fields, which the current reader gates on the header version.
+			// 2.0.43, 2.0.44 and 2.0.45 differ only in the cargo claim fields (2.0.44) and 64-bit credit amounts (2.0.45), which the current reader gates on the header version.
 			if (version >= new Version(2, 0, 43))
 			{
 				return new SaveGameReader();

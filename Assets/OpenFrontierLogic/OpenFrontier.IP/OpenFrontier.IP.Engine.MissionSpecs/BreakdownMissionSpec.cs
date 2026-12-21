@@ -21,12 +21,12 @@ namespace OpenFrontier.IP.Engine.MissionSpecs
 			return base.IsValid();
 		}
 
-		public override int CalculateProfitCredits(float profitability)
+		public override long CalculateProfitCredits(float profitability)
 		{
 			return CalculateReward(profitability);
 		}
 
-		public override int CalculateRewardCredits(float profitability)
+		public override long CalculateRewardCredits(float profitability)
 		{
 			return CalculateReward(profitability);
 		}
@@ -97,13 +97,13 @@ namespace OpenFrontier.IP.Engine.MissionSpecs
 			return WorldHelper.SpawnUnitAndInstallComponents(BreakdownUnitClass.UnitPrefab, sector);
 		}
 
-		private int CalculateReward(float profitability)
+		private long CalculateReward(float profitability)
 		{
 			BreakdownMissionSpecSettings breakdownMissionSpecSettings = GameController.Instance.GameSettings.MissionSpecSettings.BreakdownMissionSpecSettings;
 			float num = CalculateDistanceToBreakdownUnit();
 			float num2 = (breakdownMissionSpecSettings.BaseReward + num * breakdownMissionSpecSettings.RewardPerMetreTravelled) * (1f + breakdownMissionSpecSettings.RewardMultiplierPerMass * BreakdownUnitClass.UnitPrefab.Mass);
 			float num3 = Mathf.Lerp(1f, GameController.Instance.GameSettings.MissionSettings.MissionsMaxRewardRandomness, profitability);
-			return Mathf.CeilToInt(num2 * num3);
+			return (long)System.Math.Ceiling((double)num2 * (double)num3);
 		}
 
 		private float CalculateDistanceToBreakdownUnit()

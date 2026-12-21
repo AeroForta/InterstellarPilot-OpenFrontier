@@ -8,9 +8,9 @@ namespace OpenFrontier.IP.SavedGames.V2.Model.Factions
 
 		public FactionTransactionTaxType TaxType { get; set; }
 
-		public int Value { get; set; }
+		public long Value { get; set; }
 
-		public int CurrentBalance { get; set; }
+		public long CurrentBalance { get; set; }
 
 		public ModelUnit LocationUnit { get; set; }
 

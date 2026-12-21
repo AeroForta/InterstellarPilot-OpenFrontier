@@ -37,7 +37,7 @@ namespace OpenFrontier.IP.Multiplayer
 		/// <summary>What was last sent to one player.</summary>
 		private sealed class Sent
 		{
-			public int Credits = int.MinValue;
+			public long Credits = long.MinValue;
 
 			/// <summary>Fingerprint of the hold, as "classId:quantity" pairs.</summary>
 			public string Cargo;

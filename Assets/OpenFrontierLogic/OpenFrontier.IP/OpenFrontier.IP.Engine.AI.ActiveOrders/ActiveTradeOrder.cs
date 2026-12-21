@@ -184,7 +184,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 				{
 					if (buyPrice > 0)
 					{
-						return Credits / buyPrice.Value;
+						return (int)System.Math.Min(Credits / buyPrice.Value, (long)int.MaxValue);
 					}
 					return int.MaxValue;
 				}
@@ -217,7 +217,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			{
 				return;
 			}
-			int num2 = -buyPrice.Value * num;
+			long num2 = -(long)buyPrice.Value * num;
 			if (fleet.Faction != buyLocation.Unit.Faction)
 			{
 				fleet.Faction.RegisterNormalTradeWithFaction(buyLocation.Unit, buyLocation.Unit.Faction, num2, FactionTransactionType.Trade, tradeRoute.CargoClass, null, num, CreditsSource);
@@ -281,7 +281,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			{
 				int pricePerUnit = 0;
 				cargoTrader.GetBuyPrice(cargoClass, ourFaction, quantity, out pricePerUnit);
-				int num = pricePerUnit * quantity;
+				long num = (long)pricePerUnit * quantity;
 				if (ourFaction != cargoTrader.Unit.Faction)
 				{
 					ourFaction.RegisterNormalTradeWithFaction(cargoTrader.Unit, cargoTrader.Unit.Faction, num, FactionTransactionType.Trade, cargoClass, null, quantity, creditsSource);

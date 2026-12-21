@@ -153,14 +153,14 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			RepairState = ActiveRepairFleetOrderState.None;
 		}
 
-		private int GetCostToRepairUnit(Unit unit, Unit repairingUnit)
+		private long GetCostToRepairUnit(Unit unit, Unit repairingUnit)
 		{
 			return RepairHelper.GetCostToRepairAllDamage(currentRepairLocation.Faction, fleet.Faction, repairingUnit, unit);
 		}
 
 		private bool HasEnoughCreditsToRepairUnit(Unit unit, Unit repairingUnit)
 		{
-			int costToRepairUnit = GetCostToRepairUnit(unit, repairingUnit);
+			long costToRepairUnit = GetCostToRepairUnit(unit, repairingUnit);
 			return IsAffordableConsideringReserve(costToRepairUnit);
 		}
 

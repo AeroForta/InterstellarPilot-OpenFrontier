@@ -2790,14 +2790,14 @@ namespace OpenFrontier.IP.Engine
 				{
 					return 10000f + (float)availableQuantity;
 				}
-				int num2 = cargoClass.BasePrice * availableQuantity;
+				long num2 = (long)cargoClass.BasePrice * (long)availableQuantity;
 				if (!person.IsLocalFaction() && !((float)num2 > Mathf.Lerp(10000f, 0f, person.Greed)))
 				{
 					return 0f;
 				}
 				return (float)num2 * 0.1f;
 			}
-			int num3 = cargoClass.BasePrice * availableQuantity;
+			long num3 = (long)cargoClass.BasePrice * (long)availableQuantity;
 			if (!person.IsLocalFaction() && !((float)num3 > Mathf.Lerp(1000f, 0f, person.Greed)))
 			{
 				return 0f;

@@ -147,7 +147,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 		{
 			if (dockUnit != null)
 			{
-				int? cachedRevenueOrCalculate = passengerGroup.GetCachedRevenueOrCalculate();
+				long? cachedRevenueOrCalculate = passengerGroup.GetCachedRevenueOrCalculate();
 				if (cachedRevenueOrCalculate.HasValue)
 				{
 					ourFaction.RegisterTaxedTradeWithFaction(dockUnit, dockUnit.Faction, cachedRevenueOrCalculate.Value, FactionTransactionType.PassengerFare, null, null, passengerGroup.PassengerCount);

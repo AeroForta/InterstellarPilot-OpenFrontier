@@ -21,12 +21,12 @@ namespace OpenFrontier.IP.Engine.MissionSpecs
 			return false;
 		}
 
-		public override int CalculateProfitCredits(float profitability)
+		public override long CalculateProfitCredits(float profitability)
 		{
 			return CalculatePlayerReward(profitability);
 		}
 
-		public override int CalculateRewardCredits(float profitability)
+		public override long CalculateRewardCredits(float profitability)
 		{
 			return CalculatePlayerReward(profitability);
 		}
@@ -54,10 +54,10 @@ namespace OpenFrontier.IP.Engine.MissionSpecs
 			return component;
 		}
 
-		private int CalculatePlayerReward(float profitability)
+		private long CalculatePlayerReward(float profitability)
 		{
 			float num = Mathf.Lerp(1f, GameController.Instance.GameSettings.MissionSettings.MissionsMaxRewardRandomness, profitability);
-			return Mathf.RoundToInt((float)UnitClass.SaleCost * GameController.Instance.GameSettings.MissionsDeliverShipPercentage * num) + GameController.Instance.GameSettings.MissionsDeliverShipBaseIncome;
+			return (long)System.Math.Round((double)UnitClass.SaleCost * (double)GameController.Instance.GameSettings.MissionsDeliverShipPercentage * (double)num) + (long)GameController.Instance.GameSettings.MissionsDeliverShipBaseIncome;
 		}
 
 		private void ProvideIntel(DeliverShipMission mission)

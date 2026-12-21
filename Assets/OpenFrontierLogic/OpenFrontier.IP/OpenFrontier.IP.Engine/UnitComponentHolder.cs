@@ -1942,9 +1942,9 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		public int GetCurrentComponentsMoneyValue(bool ignoreDamage)
+		public long GetCurrentComponentsMoneyValue(bool ignoreDamage)
 		{
-			int num = 0;
+			long num = 0L;
 			foreach (ComponentBase unitComponent in unitComponents)
 			{
 				num = ((!ignoreDamage) ? (num + unitComponent.CalculateMoneyValue()) : (num + unitComponent.ComponentClass.GetActualCost()));
@@ -2629,7 +2629,7 @@ namespace OpenFrontier.IP.Engine
 			if (unit.Faction != null)
 			{
 				float num = ((unit.UnitType == UnitType.Station) ? GameController.Instance.GameSettings.GameplaySettings.DismantledStationRefundPercent : GameController.Instance.GameSettings.GameplaySettings.DismantledShipRefundPercent);
-				int num2 = Mathf.RoundToInt((float)unit.CalculateCurrentMoneyValue() * num);
+				long num2 = Maths.ScaleRound(unit.CalculateCurrentMoneyValue(), num);
 				if (num2 > 0)
 				{
 					unit.Faction.ApplyTransaction(num2, FactionTransactionType.UnitDismantled, null, null, null, UnitClass);

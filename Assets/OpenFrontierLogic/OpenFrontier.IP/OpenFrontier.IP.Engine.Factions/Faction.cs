@@ -142,7 +142,7 @@ namespace OpenFrontier.IP.Engine.Factions
 		public bool DynamicFactionAttitudes;
 
 		[SerializeField]
-		private int credits = 10000;
+		private long credits = 10000L;
 
 		private Dictionary<int, FactionAttitude> relationMap = new Dictionary<int, FactionAttitude>(10);
 
@@ -339,7 +339,7 @@ namespace OpenFrontier.IP.Engine.Factions
 
 		public List<MissionSpec> MissionSpecs => missionSpecs;
 
-		public int Credits
+		public long Credits
 		{
 			get
 			{
@@ -348,7 +348,7 @@ namespace OpenFrontier.IP.Engine.Factions
 			set
 			{
 				_ = 0;
-				credits = Mathf.Clamp(value, 0, 1999999999);
+				credits = ((value < 0) ? 0 : ((value > FactionConstants.MaxCredits) ? FactionConstants.MaxCredits : value));
 			}
 		}
 
@@ -917,9 +917,9 @@ namespace OpenFrontier.IP.Engine.Factions
 			return false;
 		}
 
-		public bool IsAffordableConsideringReserve(int creditsCost)
+		public bool IsAffordableConsideringReserve(long creditsCost)
 		{
-			int num = 0;
+			long num = 0L;
 			if (factionAi != null && AISettings != null && AISettings.IgnoreStationCreditsReserve)
 			{
 				num = CreditsReserve;
@@ -927,7 +927,7 @@ namespace OpenFrontier.IP.Engine.Factions
 			return Credits - num >= creditsCost;
 		}
 
-		public bool IsAffordable(int creditsCost)
+		public bool IsAffordable(long creditsCost)
 		{
 			return Credits >= creditsCost;
 		}
@@ -1774,7 +1774,7 @@ namespace OpenFrontier.IP.Engine.Factions
 			return false;
 		}
 
-		public void RegisterNormalTradeWithFaction(Unit tradeStation, Faction otherFaction, float tradeValueToUs, FactionTransactionType transactionType, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, int? relatedCount = null, ICreditsSource creditsSource = null)
+		public void RegisterNormalTradeWithFaction(Unit tradeStation, Faction otherFaction, long tradeValueToUs, FactionTransactionType transactionType, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, int? relatedCount = null, ICreditsSource creditsSource = null)
 		{
 			if (creditsSource == null)
 			{
@@ -1782,33 +1782,33 @@ namespace OpenFrontier.IP.Engine.Factions
 			}
 			if (engine.World.AITradePurchaseRequiresCredits || IsPlayerFaction)
 			{
-				ApplyTransaction((int)tradeValueToUs, transactionType, otherFaction, tradeStation, relatedCargoClass, relatedUnitClass, FactionTransactionTaxType.None, relatedCount, creditsSource);
+				ApplyTransaction(tradeValueToUs, transactionType, otherFaction, tradeStation, relatedCargoClass, relatedUnitClass, FactionTransactionTaxType.None, relatedCount, creditsSource);
 			}
 			if (otherFaction != null && this != otherFaction)
 			{
 				if ((engine.World.AITradePurchaseRequiresCredits || otherFaction.IsPlayerFaction) && (relatedCargoClass == null || (!relatedCargoClass.IsDeployable && !relatedCargoClass.IsEquipment)))
 				{
-					otherFaction.ApplyTransaction(-(int)tradeValueToUs, transactionType, this, tradeStation, relatedCargoClass, relatedUnitClass, FactionTransactionTaxType.None, relatedCount);
+					otherFaction.ApplyTransaction(-tradeValueToUs, transactionType, this, tradeStation, relatedCargoClass, relatedUnitClass, FactionTransactionTaxType.None, relatedCount);
 				}
-				otherFaction.ApplyTradeValueToAttitudes(this, Mathf.Abs(tradeValueToUs));
+				otherFaction.ApplyTradeValueToAttitudes(this, (float)System.Math.Abs(tradeValueToUs));
 			}
-			GiveTaxToControllingFaction(tradeStation, Mathf.Abs(tradeValueToUs), transactionType, relatedCargoClass, relatedUnitClass, relatedCount);
+			GiveTaxToControllingFaction(tradeStation, System.Math.Abs(tradeValueToUs), transactionType, relatedCargoClass, relatedUnitClass, relatedCount);
 		}
 
-		public void RegisterTaxedTradeWithFaction(Unit tradeStation, Faction otherFaction, float tradeValueToUs, FactionTransactionType transactionType, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, int? relatedCount = null)
+		public void RegisterTaxedTradeWithFaction(Unit tradeStation, Faction otherFaction, long tradeValueToUs, FactionTransactionType transactionType, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, int? relatedCount = null)
 		{
 			if (engine.World.AITradePurchaseRequiresCredits || IsPlayerFaction)
 			{
-				ApplyTransaction((int)tradeValueToUs, transactionType, otherFaction, tradeStation, relatedCargoClass, relatedUnitClass, FactionTransactionTaxType.None, relatedCount);
+				ApplyTransaction(tradeValueToUs, transactionType, otherFaction, tradeStation, relatedCargoClass, relatedUnitClass, FactionTransactionTaxType.None, relatedCount);
 			}
 			if (otherFaction != null && this != otherFaction)
 			{
-				otherFaction.ApplyTradeValueToAttitudes(this, Mathf.Abs(tradeValueToUs * GameController.Instance.GameSettings.FactionSettings.TaxedTradeValueMultiplierForOpinionChange));
+				otherFaction.ApplyTradeValueToAttitudes(this, (float)System.Math.Abs((double)tradeValueToUs * GameController.Instance.GameSettings.FactionSettings.TaxedTradeValueMultiplierForOpinionChange));
 			}
 			GiveTaxToControllingFaction(tradeStation, tradeValueToUs, transactionType, relatedCargoClass, relatedUnitClass, relatedCount);
 		}
 
-		private void GiveTaxToControllingFaction(Unit placeOfTrade, float tradeValueToUs, FactionTransactionType transactionType, CargoClass relatedCargoClass, UnitClass relatedUnitClass, int? relatedCount = null)
+		private void GiveTaxToControllingFaction(Unit placeOfTrade, long tradeValueToUs, FactionTransactionType transactionType, CargoClass relatedCargoClass, UnitClass relatedUnitClass, int? relatedCount = null)
 		{
 			if (!(placeOfTrade == null))
 			{
@@ -1837,12 +1837,12 @@ namespace OpenFrontier.IP.Engine.Factions
 			};
 		}
 
-		public void ProvideTaxFromTransaction(float transactionValue, float taxRate, Faction otherFaction, Unit tradeLocation, FactionTransactionTaxType taxType, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, int? relatedCount = null)
+		public void ProvideTaxFromTransaction(long transactionValue, float taxRate, Faction otherFaction, Unit tradeLocation, FactionTransactionTaxType taxType, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, int? relatedCount = null)
 		{
-			float num = Mathf.Abs(transactionValue) * taxRate;
-			if ((int)num > 0)
+			long num = Maths.ScaleTruncate(System.Math.Abs(transactionValue), taxRate);
+			if (num > 0)
 			{
-				ApplyTransaction((int)num, FactionTransactionType.Tax, otherFaction, tradeLocation, relatedCargoClass, relatedUnitClass, taxType, relatedCount);
+				ApplyTransaction(num, FactionTransactionType.Tax, otherFaction, tradeLocation, relatedCargoClass, relatedUnitClass, taxType, relatedCount);
 			}
 		}
 
@@ -2150,7 +2150,7 @@ namespace OpenFrontier.IP.Engine.Factions
 			return GetUnitsByType(unitType)?.Count ?? 0;
 		}
 
-		public void HandleCargoStolen(Faction thievingFaction, Unit theivingUnit, int cargoValue)
+		public void HandleCargoStolen(Faction thievingFaction, Unit theivingUnit, long cargoValue)
 		{
 			if (factionAi != null)
 			{
@@ -2227,7 +2227,7 @@ namespace OpenFrontier.IP.Engine.Factions
 			}
 		}
 
-		public void ApplyTransaction(int creditsValue, FactionTransactionType transactionType, Faction otherFaction = null, Unit location = null, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, FactionTransactionTaxType taxType = FactionTransactionTaxType.None, int? relatedCount = null, ICreditsSource creditsSource = null)
+		public void ApplyTransaction(long creditsValue, FactionTransactionType transactionType, Faction otherFaction = null, Unit location = null, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, FactionTransactionTaxType taxType = FactionTransactionTaxType.None, int? relatedCount = null, ICreditsSource creditsSource = null)
 		{
 			if (creditsSource == null)
 			{
@@ -2305,10 +2305,10 @@ namespace OpenFrontier.IP.Engine.Factions
 				}
 				else
 				{
-					Stats.TotalExpenditure += Mathf.Abs(creditsValue);
+					Stats.TotalExpenditure += System.Math.Abs(creditsValue);
 					if (transactionType == FactionTransactionType.EquipmentPurchase && location != null && location.UnitType == UnitType.Station)
 					{
-						Stats.TotalExpenditureOnStationUpgrades += Mathf.Abs(creditsValue);
+						Stats.TotalExpenditureOnStationUpgrades += System.Math.Abs(creditsValue);
 					}
 				}
 			}

@@ -49,7 +49,7 @@ namespace OpenFrontier.IP.UI
 				int price = 0;
 				if (GetBuyPrice(playerUnit.Faction, dockUnit, cargoClass, 1, out price))
 				{
-					int b = ((price > 0) ? (playerUnit.Faction.Credits / price) : int.MaxValue);
+					int b = ((price > 0) ? (int)System.Math.Min(playerUnit.Faction.Credits / price, (long)int.MaxValue) : int.MaxValue);
 					return Mathf.Min(num, b);
 				}
 			}
@@ -92,7 +92,7 @@ namespace OpenFrontier.IP.UI
 				int price = 0;
 				if (GetSellPrice(playerUnit.Faction, dockUnit, cargoClass, maxSellable, out price))
 				{
-					int num = price * maxSellable;
+					long num = (long)price * maxSellable;
 					DoTransferToPlayerAndExchangeCredits(playerUnit, dockUnit, cargoClass, -maxSellable, -num);
 					return true;
 				}
@@ -108,7 +108,7 @@ namespace OpenFrontier.IP.UI
 				int price = 0;
 				if (GetBuyPrice(playerUnit.Faction, dockUnit, cargoClass, maxBuyable, out price))
 				{
-					int costToPlayer = maxBuyable * price;
+					long costToPlayer = (long)maxBuyable * price;
 					DoTransferToPlayerAndExchangeCredits(playerUnit, dockUnit, cargoClass, maxBuyable, costToPlayer);
 					return true;
 				}
@@ -116,7 +116,7 @@ namespace OpenFrontier.IP.UI
 			return false;
 		}
 
-		public static void DoTransferToPlayerAndExchangeCredits(Unit playerUnit, Unit dockUnit, CargoClass cargoClass, int quantity, int costToPlayer)
+		public static void DoTransferToPlayerAndExchangeCredits(Unit playerUnit, Unit dockUnit, CargoClass cargoClass, int quantity, long costToPlayer)
 		{
 			DoTransferToPlayer(playerUnit, dockUnit, cargoClass, quantity);
 			if (costToPlayer != 0)

@@ -43,9 +43,9 @@ namespace OpenFrontier.IP.Engine.Comms.FactionDynamicComms.Options.Cargo
 			return "Ok";
 		}
 
-		private int CostOfTrade()
+		private long CostOfTrade()
 		{
-			return Item.Price * Item.Quantity;
+			return (long)Item.Price * (long)Item.Quantity;
 		}
 
 		private string GetConfirmMessage()
@@ -78,7 +78,7 @@ namespace OpenFrontier.IP.Engine.Comms.FactionDynamicComms.Options.Cargo
 		private void DoTransfer()
 		{
 			int num = ((AITradeType == TradeType.Sell) ? Item.Quantity : (-Item.Quantity));
-			int num2 = -num * Item.Price;
+			long num2 = -(long)num * (long)Item.Price;
 			EngineASX.Instance.TransferToPlayerCargoWithMsg(Item.CargoClass, num, ignoreCapacity: false);
 			EngineASX.Instance.AddCreditsToPlayerFactionWithMsg(num2, FactionTransactionType.Trade, DynamicCommsHandler.OwnerFaction, null, Item.CargoClass);
 			DynamicCommsHandler.OwnerPilot.CurrentUnit.CargoBayComponent.AddToCargo(Item.CargoClass, -num, ignoreCapacity: false);

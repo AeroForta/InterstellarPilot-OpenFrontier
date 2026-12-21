@@ -57,7 +57,7 @@ namespace OpenFrontier.IP.UI.Screens.Hypersleep
 
 		public float TimeBetweenSectorMapRebuild = 2f;
 
-		private int oldCredits = -1;
+		private long oldCredits = -1L;
 
 		public bool IsSectorMapEnabled => SectorMapRoot.gameObject.activeSelf;
 

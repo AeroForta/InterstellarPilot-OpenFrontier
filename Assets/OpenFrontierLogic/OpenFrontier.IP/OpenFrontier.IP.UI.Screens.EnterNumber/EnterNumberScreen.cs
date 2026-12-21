@@ -4,7 +4,7 @@ namespace OpenFrontier.IP.UI.Screens.EnterNumber
 {
 	public class EnterNumberScreen : ScreenBase
 	{
-		public delegate void EnterNumberConfirmedHandler(EnterNumberScreen handler, bool enteredValue, int? newValue);
+		public delegate void EnterNumberConfirmedHandler(EnterNumberScreen handler, bool enteredValue, long? newValue);
 
 		public InputField InputField;
 
@@ -12,9 +12,9 @@ namespace OpenFrontier.IP.UI.Screens.EnterNumber
 
 		public Button CancelButton;
 
-		public int Min = int.MinValue;
+		public long Min = int.MinValue;
 
-		public int Max = int.MaxValue;
+		public long Max = int.MaxValue;
 
 		public Text PromptText;
 
@@ -40,7 +40,7 @@ namespace OpenFrontier.IP.UI.Screens.EnterNumber
 
 		private bool ValidateInput()
 		{
-			if (int.TryParse(InputField.text, out var result))
+			if (long.TryParse(InputField.text, out var result))
 			{
 				if (result < Min)
 				{
@@ -59,7 +59,7 @@ namespace OpenFrontier.IP.UI.Screens.EnterNumber
 		{
 			if (EnterNumberConfirmed != null)
 			{
-				EnterNumberConfirmed(this, enteredValue: true, int.Parse(InputField.text));
+				EnterNumberConfirmed(this, enteredValue: true, long.Parse(InputField.text));
 			}
 			NavigateBack();
 		}

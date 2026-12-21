@@ -68,7 +68,7 @@ namespace OpenFrontier.IP.Engine
 				}
 				text += $"Deaths: {pilot.Deaths:N0}";
 			}
-			int bountyValueOnPerson = EngineASX.Instance.GetBountyValueOnPerson(pilot);
+			long bountyValueOnPerson = EngineASX.Instance.GetBountyValueOnPerson(pilot);
 			if (bountyValueOnPerson > 0)
 			{
 				if (text.Length > 0)

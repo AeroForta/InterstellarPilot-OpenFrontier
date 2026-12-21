@@ -101,9 +101,9 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		public static int GetTotalBountyPlacedOnFaction(Faction targetFaction)
+		public static long GetTotalBountyPlacedOnFaction(Faction targetFaction)
 		{
-			int num = 0;
+			long num = 0L;
 			foreach (Person person in targetFaction.People)
 			{
 				List<FactionBountyItem> bountiesOnPerson = person.Engine.GetBountiesOnPerson(person);
@@ -122,9 +122,9 @@ namespace OpenFrontier.IP.Engine
 			return num;
 		}
 
-		public static int GetTotalBountyPlacedOnFactionByFaction(Faction targetFaction, Faction placingFaction)
+		public static long GetTotalBountyPlacedOnFactionByFaction(Faction targetFaction, Faction placingFaction)
 		{
-			int num = 0;
+			long num = 0L;
 			foreach (Person person in targetFaction.People)
 			{
 				List<FactionBountyItem> bountiesOnPerson = person.Engine.GetBountiesOnPerson(person);
@@ -143,9 +143,9 @@ namespace OpenFrontier.IP.Engine
 			return num;
 		}
 
-		public static int GetTotalBountyPlacedOnPersonByFaction(Person person, Faction faction)
+		public static long GetTotalBountyPlacedOnPersonByFaction(Person person, Faction faction)
 		{
-			int num = 0;
+			long num = 0L;
 			List<FactionBountyItem> bountiesOnPerson = person.Engine.GetBountiesOnPerson(person);
 			if (bountiesOnPerson != null && bountiesOnPerson.Count > 0)
 			{
@@ -220,18 +220,18 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		public static int RoundBountyToNearest(float bounty)
+		public static long RoundBountyToNearest(float bounty)
 		{
-			return (int)(bounty / 500f) * 500;
+			return (long)(bounty / 500f) * 500L;
 		}
 
 		public static FactionBountyItem AddBountyWithRounding(Faction source, FactionBountyBoard bountyBoard, Person person, float bounty, double timeOfSighting, bool updateLastKnownPosition)
 		{
-			int bounty2 = RoundBountyToNearest(bounty);
+			long bounty2 = RoundBountyToNearest(bounty);
 			return AddBounty(source, bountyBoard, person, bounty2, timeOfSighting, updateLastKnownPosition);
 		}
 
-		public static FactionBountyItem AddBounty(Faction sourceFaction, FactionBountyBoard bountyBoard, Person person, int bounty, double? timeOfSighting, bool updateLastKnownPosition)
+		public static FactionBountyItem AddBounty(Faction sourceFaction, FactionBountyBoard bountyBoard, Person person, long bounty, double? timeOfSighting, bool updateLastKnownPosition)
 		{
 			if (bountyBoard != null)
 			{
@@ -265,7 +265,7 @@ namespace OpenFrontier.IP.Engine
 		{
 			foreach (Person person in targetFaction.People)
 			{
-				int totalBountyPlacedOnPersonByFaction = GetTotalBountyPlacedOnPersonByFaction(person, bountyPlacingFaction);
+				long totalBountyPlacedOnPersonByFaction = GetTotalBountyPlacedOnPersonByFaction(person, bountyPlacingFaction);
 				if (totalBountyPlacedOnPersonByFaction > 0)
 				{
 					targetFaction.ApplyTransaction(-totalBountyPlacedOnPersonByFaction, FactionTransactionType.Bounty, bountyPlacingFaction);
@@ -277,7 +277,7 @@ namespace OpenFrontier.IP.Engine
 
 		public static void PayOffBountyPlacedByFactionOnPerson(EngineASX engine, Person targetPerson, Faction bountyPlacingFaction)
 		{
-			int totalBountyPlacedOnPersonByFaction = GetTotalBountyPlacedOnPersonByFaction(targetPerson, bountyPlacingFaction);
+			long totalBountyPlacedOnPersonByFaction = GetTotalBountyPlacedOnPersonByFaction(targetPerson, bountyPlacingFaction);
 			if (totalBountyPlacedOnPersonByFaction > 0)
 			{
 				if (bountyPlacingFaction.IsPlayerFaction)
@@ -295,7 +295,7 @@ namespace OpenFrontier.IP.Engine
 
 		public static void PayOffBountyItem(EngineASX engine, FactionBountyItem item, Faction payingFaction)
 		{
-			int bounty = item.Bounty;
+			long bounty = item.Bounty;
 			_ = item.Person;
 			if (bounty > 0)
 			{
@@ -309,7 +309,7 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		public static bool CanFactionPlaceBounty(Faction faction, int bountyValue)
+		public static bool CanFactionPlaceBounty(Faction faction, long bountyValue)
 		{
 			if (bountyValue >= faction.Engine.GameSettings.BountyMinCreditsPlaced && bountyValue <= faction.Credits)
 			{
@@ -318,7 +318,7 @@ namespace OpenFrontier.IP.Engine
 			return false;
 		}
 
-		public static void PlaceBountyWithNotifications(Faction sourceFaction, FactionBountyBoard bountyBoard, Person targetPerson, int bountyValue)
+		public static void PlaceBountyWithNotifications(Faction sourceFaction, FactionBountyBoard bountyBoard, Person targetPerson, long bountyValue)
 		{
 			sourceFaction.Credits -= bountyValue;
 			if (AddBounty(sourceFaction, bountyBoard, targetPerson, bountyValue, EngineASX.Instance.ScenarioElapsedTime, updateLastKnownPosition: true) != null)

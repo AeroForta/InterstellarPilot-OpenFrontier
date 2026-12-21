@@ -344,11 +344,11 @@ namespace OpenFrontier.IP.UI.Screens.UniverseSandboxSettings
 			UIController.Instance.ScreenNavigator.ShowEnterNumberScreen(seedSettings.WorldGeneratorSettings.SeedValue, EnterGenerationSeedValueConfirmed, "Enter seed value");
 		}
 
-		private void EnterGenerationSeedValueConfirmed(EnterNumberScreen sender, bool confirmed, int? newValue)
+		private void EnterGenerationSeedValueConfirmed(EnterNumberScreen sender, bool confirmed, long? newValue)
 		{
 			if (confirmed)
 			{
-				seedSettings.WorldGeneratorSettings.SeedValue = newValue.Value;
+				seedSettings.WorldGeneratorSettings.SeedValue = Maths.ClampToInt(newValue.Value);
 				UpdateSeedButtonText();
 				ApplySettingsAndCreateWorldBlueprint();
 			}

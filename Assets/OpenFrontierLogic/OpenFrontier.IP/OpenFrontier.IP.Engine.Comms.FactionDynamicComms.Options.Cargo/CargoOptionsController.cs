@@ -100,7 +100,7 @@ namespace OpenFrontier.IP.Engine.Comms.FactionDynamicComms.Options.Cargo
 					{
 						price = Mathf.CeilToInt((float)price * 1.8f);
 					}
-					int num = targetFactionAI.Faction.Credits / price;
+					int num = (int)System.Math.Min(targetFactionAI.Faction.Credits / price, (long)int.MaxValue);
 					int num2 = Mathf.Min(targetCargoBay.GetFreeSpaceFor(cargoClass), localCargoBay.GetCountOf(cargoClass), num);
 					if (resultingMaxQuantityToBuy.HasValue)
 					{
@@ -134,7 +134,7 @@ namespace OpenFrontier.IP.Engine.Comms.FactionDynamicComms.Options.Cargo
 				int price = 0;
 				if (FactionAICargoBuySellCheck.FactionWillSellItem(targetFactionAI, targetCargoBay.Unit, cargoClass, EngineASX.Instance.LocalFaction, out price, out maxQuantity))
 				{
-					int num = EngineASX.Instance.LocalFaction.Credits / price;
+					int num = (int)System.Math.Min(EngineASX.Instance.LocalFaction.Credits / price, (long)int.MaxValue);
 					int num2 = Mathf.Min(localCargoBay.GetFreeSpaceFor(cargoClass), targetCargoBay.GetCountOf(cargoClass), num);
 					if (maxQuantity.HasValue)
 					{

@@ -258,7 +258,7 @@ namespace OpenFrontier.IP.UI.Screens.CreateUnitVariant
 
 		private int CalculateCost()
 		{
-			return ShipBuyScreen.GetItemSaleCostPerUnit(EngineASX.Instance, CustomUnitVariantHelper.CalculateMoneyValue(CustomUnitVariant), null, null);
+			return ShipBuyScreen.GetItemSaleCostPerUnit(EngineASX.Instance, Maths.ClampToInt(CustomUnitVariantHelper.CalculateMoneyValue(CustomUnitVariant)), null, null);
 		}
 	}
 }

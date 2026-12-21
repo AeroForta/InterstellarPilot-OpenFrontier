@@ -40,7 +40,7 @@ namespace OpenFrontier.IP.UI
 
 		public Button MenuButton;
 
-		private int oldPlayerCredits = -1;
+		private long oldPlayerCredits = -1L;
 
 		public Button PauseButton;
 

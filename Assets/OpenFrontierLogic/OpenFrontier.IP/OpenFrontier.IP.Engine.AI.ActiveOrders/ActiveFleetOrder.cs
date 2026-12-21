@@ -128,7 +128,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 
 		public virtual bool IsComplete => false;
 
-		public int Credits
+		public long Credits
 		{
 			get
 			{
@@ -267,7 +267,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 
 		protected static float ScoreCargoToCollectBasedOnValue(CargoClass cargoClass, int availableQuantity)
 		{
-			return cargoClass.BasePrice * availableQuantity;
+			return (float)((long)cargoClass.BasePrice * (long)availableQuantity);
 		}
 
 		public void Init()
@@ -501,7 +501,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			return true;
 		}
 
-		public bool IsAffordableConsideringReserve(int cost)
+		public bool IsAffordableConsideringReserve(long cost)
 		{
 			if (fleetOrder.HasUnlimitedSpend)
 			{

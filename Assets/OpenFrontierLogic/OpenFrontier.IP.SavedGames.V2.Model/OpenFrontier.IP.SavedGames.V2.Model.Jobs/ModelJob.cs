@@ -8,9 +8,9 @@ namespace OpenFrontier.IP.SavedGames.V2.Model.Jobs
 
 		public double ExpiryTime { get; set; }
 
-		public int RewardCredits { get; set; }
+		public long RewardCredits { get; set; }
 
-		public int ProfitCredits { get; set; }
+		public long ProfitCredits { get; set; }
 
 		public ModelFaction Faction { get; set; }
 

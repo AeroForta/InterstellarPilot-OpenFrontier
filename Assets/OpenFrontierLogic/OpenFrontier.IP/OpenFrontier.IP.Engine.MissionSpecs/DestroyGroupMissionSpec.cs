@@ -13,7 +13,7 @@ namespace OpenFrontier.IP.Engine.MissionSpecs
 
 		public override JobType JobType => JobType.DestroyGroup;
 
-		public override int CalculateRewardCredits(float profitability)
+		public override long CalculateRewardCredits(float profitability)
 		{
 			DestroyGroupMissionSpecSettings destroyGroupMissionSpecSettings = GameController.Instance.GameSettings.MissionSpecSettings.DestroyGroupMissionSpecSettings;
 			float num = destroyGroupMissionSpecSettings.MinReward;
@@ -23,10 +23,10 @@ namespace OpenFrontier.IP.Engine.MissionSpecs
 			}
 			float num2 = Mathf.Lerp(1f, GameController.Instance.GameSettings.MissionSettings.MissionsMaxRewardRandomness, profitability);
 			num *= num2;
-			return Mathf.CeilToInt(num);
+			return (long)System.Math.Ceiling((double)num);
 		}
 
-		public override int CalculateProfitCredits(float profitability)
+		public override long CalculateProfitCredits(float profitability)
 		{
 			return CalculateRewardCredits(profitability);
 		}

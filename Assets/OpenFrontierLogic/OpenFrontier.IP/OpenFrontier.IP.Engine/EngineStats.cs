@@ -96,49 +96,49 @@ namespace OpenFrontier.IP.Engine
 		public void AddCargoProduced(CargoClass c, int quantity)
 		{
 			GetCargoStats(c.UniqueId).ProducedVolume += (float)quantity * c.Volume;
-			GetCargoStats(c.UniqueId).ProducedValue += quantity * c.BasePrice;
+			GetCargoStats(c.UniqueId).ProducedValue += (long)quantity * (long)c.BasePrice;
 			allCargoStats.ProducedVolume += (float)quantity * c.Volume;
-			allCargoStats.ProducedValue += quantity * c.BasePrice;
+			allCargoStats.ProducedValue += (long)quantity * (long)c.BasePrice;
 		}
 
 		public void AddCargoConsumed(CargoClass c, int quantity)
 		{
 			GetCargoStats(c.UniqueId).ConsumedVolume += (float)quantity * c.Volume;
-			GetCargoStats(c.UniqueId).ConsumedValue += quantity * c.BasePrice;
+			GetCargoStats(c.UniqueId).ConsumedValue += (long)quantity * (long)c.BasePrice;
 			allCargoStats.ConsumedVolume += (float)quantity * c.Volume;
-			allCargoStats.ConsumedValue += quantity * c.BasePrice;
+			allCargoStats.ConsumedValue += (long)quantity * (long)c.BasePrice;
 		}
 
 		public void AddCargoBoughtByAI(CargoClass c, int quantity)
 		{
 			GetCargoStats(c.UniqueId).BoughtByAIVolume += (float)quantity * c.Volume;
-			GetCargoStats(c.UniqueId).BoughtByAIValue += quantity * c.BasePrice;
+			GetCargoStats(c.UniqueId).BoughtByAIValue += (long)quantity * (long)c.BasePrice;
 			allCargoStats.BoughtByAIVolume += (float)quantity * c.Volume;
-			allCargoStats.BoughtByAIValue += quantity * c.BasePrice;
+			allCargoStats.BoughtByAIValue += (long)quantity * (long)c.BasePrice;
 		}
 
 		public void AddCargoSoldByAI(CargoClass c, int quantity)
 		{
 			GetCargoStats(c.UniqueId).SoldByAIVolume += (float)quantity * c.Volume;
-			GetCargoStats(c.UniqueId).SoldByAIValue += quantity * c.BasePrice;
+			GetCargoStats(c.UniqueId).SoldByAIValue += (long)quantity * (long)c.BasePrice;
 			allCargoStats.SoldByAIVolume += (float)quantity * c.Volume;
-			allCargoStats.SoldByAIValue += quantity * c.BasePrice;
+			allCargoStats.SoldByAIValue += (long)quantity * (long)c.BasePrice;
 		}
 
 		public void AddCargoMined(CargoClass c, int quantity)
 		{
 			GetCargoStats(c.UniqueId).MinedVolume += (float)quantity * c.Volume;
-			GetCargoStats(c.UniqueId).MinedValue += quantity * c.BasePrice;
+			GetCargoStats(c.UniqueId).MinedValue += (long)quantity * (long)c.BasePrice;
 			allCargoStats.MinedVolume += (float)quantity * c.Volume;
-			allCargoStats.MinedValue += quantity * c.BasePrice;
+			allCargoStats.MinedValue += (long)quantity * (long)c.BasePrice;
 		}
 
 		public void AddCargoTrimmed(CargoClass c, int quantity)
 		{
 			GetCargoStats(c.UniqueId).TrimmedVolume += (float)quantity * c.Volume;
-			GetCargoStats(c.UniqueId).TrimmedValue += quantity * c.BasePrice;
+			GetCargoStats(c.UniqueId).TrimmedValue += (long)quantity * (long)c.BasePrice;
 			allCargoStats.TrimmedVolume += (float)quantity * c.Volume;
-			allCargoStats.TrimmedValue += quantity * c.BasePrice;
+			allCargoStats.TrimmedValue += (long)quantity * (long)c.BasePrice;
 		}
 
 		public void AddDamageInflicted(float damage)

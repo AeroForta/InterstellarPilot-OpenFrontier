@@ -719,7 +719,7 @@ namespace OpenFrontier.IP.Engine
 
 		private float ScoreCargoCollectFromValue(CargoClass cargoClass, int availableQuantity)
 		{
-			if (!((float)(availableQuantity * cargoClass.BasePrice) > 3000f + (1f - faction.Greed) * 10000f))
+			if (!((float)((long)availableQuantity * (long)cargoClass.BasePrice) > 3000f + (1f - faction.Greed) * 10000f))
 			{
 				return 0f;
 			}
@@ -2737,7 +2737,7 @@ namespace OpenFrontier.IP.Engine
 					if (!npcPilot.IsCargoClassCompatible(cargo.Key))
 					{
 						incompatibleEquipmentLoad += cargo.Key.Volume * (float)cargo.Value;
-						incompatibleEquipmentValue += cargo.Key.BasePrice * cargo.Value;
+						incompatibleEquipmentValue += (float)((long)cargo.Key.BasePrice * (long)cargo.Value);
 					}
 					else
 					{

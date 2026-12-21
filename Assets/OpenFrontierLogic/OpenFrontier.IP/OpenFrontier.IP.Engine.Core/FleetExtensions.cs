@@ -189,7 +189,7 @@ namespace OpenFrontier.IP.Engine.Core
 					flag = true;
 					if (fleet.Faction != null)
 					{
-						int creditsValue = Mathf.RoundToInt((float)(cargoCountOf * cargoClass.BasePrice) * 0.8f);
+						long creditsValue = Maths.ScaleRound((long)cargoCountOf * (long)cargoClass.BasePrice, 0.8);
 						fleet.Faction.ApplyTransaction(creditsValue, FactionTransactionType.Trade, null, ship.Unit, cargoClass, null, FactionTransactionTaxType.None, cargoCountOf);
 					}
 					ship.CargoBayComponent.SetCount(cargoClass, 0);
@@ -220,7 +220,7 @@ namespace OpenFrontier.IP.Engine.Core
 						flag = true;
 						if (fleet.Faction != null)
 						{
-							int creditsValue = Mathf.RoundToInt((float)(cargo.Value * key.BasePrice) * 0.8f);
+							long creditsValue = Maths.ScaleRound((long)cargo.Value * (long)key.BasePrice, 0.8);
 							fleet.Faction.ApplyTransaction(creditsValue, FactionTransactionType.Trade, null, ship.Unit, key, null, FactionTransactionTaxType.None, cargo.Value);
 						}
 						list.Add(key);
@@ -256,7 +256,7 @@ namespace OpenFrontier.IP.Engine.Core
 						flag = true;
 						if (fleet.Faction != null)
 						{
-							int creditsValue = Mathf.RoundToInt((float)(cargo.Value * key.BasePrice) * 0.8f);
+							long creditsValue = Maths.ScaleRound((long)cargo.Value * (long)key.BasePrice, 0.8);
 							fleet.Faction.ApplyTransaction(creditsValue, FactionTransactionType.Trade, null, ship.Unit, key, null, FactionTransactionTaxType.None, cargo.Value);
 						}
 						list.Add(key);

@@ -14,6 +14,6 @@ namespace OpenFrontier.IP.SavedGames.V2.Model
 
 		public double ExpiryTime { get; set; }
 
-		public int Revenue { get; set; }
+		public long Revenue { get; set; }
 	}
 }

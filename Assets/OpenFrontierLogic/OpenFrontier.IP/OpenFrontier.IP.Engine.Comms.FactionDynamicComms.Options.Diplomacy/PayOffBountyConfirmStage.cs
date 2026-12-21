@@ -5,7 +5,7 @@ namespace OpenFrontier.IP.Engine.Comms.FactionDynamicComms.Options.Diplomacy
 {
 	public class PayOffBountyConfirmStage : DynamicCommsStage
 	{
-		private int bountyPlacedOnPlayerFaction;
+		private long bountyPlacedOnPlayerFaction;
 
 		public override void Show(ICommsController commsController)
 		{

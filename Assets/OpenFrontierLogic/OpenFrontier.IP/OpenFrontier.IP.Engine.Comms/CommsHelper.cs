@@ -63,7 +63,7 @@ namespace OpenFrontier.IP.Engine.Comms
 			return false;
 		}
 
-		public static string FormatMessageWithCreditsCost(string msg, int cost)
+		public static string FormatMessageWithCreditsCost(string msg, long cost)
 		{
 			return $"{msg} [Pay {TextFormattingHelper.FormatCredits(cost)} credits]";
 		}

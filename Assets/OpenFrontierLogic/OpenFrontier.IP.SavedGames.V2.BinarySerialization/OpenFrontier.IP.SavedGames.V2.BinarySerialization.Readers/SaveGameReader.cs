@@ -29,8 +29,21 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 		// The first save format that stores who may collect a cargo item. Must match the EngineIO.SaveVersion that introduced it.
 		private static readonly Version CargoClaimSaveVersion = new Version(2, 0, 44);
 
+		// The first save format that stores credit amounts as 64-bit values. Must match the EngineIO.SaveVersion that introduced it.
+		private static readonly Version CreditsLongSaveVersion = new Version(2, 0, 45);
+
 		// Set from the header at the start of Read, so version-dependent fields can be read the right way.
 		private Version savedVersion;
+
+		// Credit amounts are 64-bit from 2.0.45; older saves hold them as 32-bit.
+		private long ReadCredits(BinaryReader reader)
+		{
+			if (savedVersion != null && savedVersion >= CreditsLongSaveVersion)
+			{
+				return reader.ReadInt64();
+			}
+			return reader.ReadInt32();
+		}
 
 		private Dictionary<int, ModelUnit> unitsById = new Dictionary<int, ModelUnit>(512);
 
@@ -551,7 +564,7 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 			{
 				int key = reader.ReadInt32();
 				int num2 = reader.ReadInt32();
-				int availableCredits = reader.ReadInt32();
+				long availableCredits = ReadCredits(reader);
 				ModelFleet valueOrDefault = fleetsById.GetValueOrDefault(key);
 				if (valueOrDefault != null && num2 >= 0 && num2 < valueOrDefault.OrdersCollection.Orders.Count)
 				{
@@ -870,8 +883,8 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 			ModelFactionTransaction modelFactionTransaction = new ModelFactionTransaction
 			{
 				TransactionType = (FactionTransactionType)reader.ReadInt32(),
-				Value = reader.ReadInt32(),
-				CurrentBalance = reader.ReadInt32(),
+				Value = ReadCredits(reader),
+				CurrentBalance = ReadCredits(reader),
 				LocationUnit = reader.ReadUnit(unitsById),
 				OtherFaction = reader.ReadFaction(factionsById),
 				RelatedCargoClass = (ModelCargoClass)reader.ReadInt32(),
@@ -1103,7 +1116,7 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 			ModelFactionBountyBoardItem modelFactionBountyBoardItem = new ModelFactionBountyBoardItem
 			{
 				TargetPerson = reader.ReadPerson(peopleById),
-				Reward = reader.ReadInt32(),
+				Reward = ReadCredits(reader),
 				LastKnownTargetUnit = reader.ReadUnit(unitsById),
 				LastKnownTargetSector = reader.ReadSector(sectorsById),
 				LastKnownTargetPosition = reader.ReadNullableVec3()
@@ -1120,7 +1133,7 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 			for (int i = 0; i < num; i++)
 			{
 				JobType jobType = (JobType)reader.ReadInt32();
-				ModelJob modelJob = JobReader.Read(reader, jobType, sectorsById, factionsById, unitsById);
+				ModelJob modelJob = JobReader.Read(reader, jobType, sectorsById, factionsById, unitsById, savedVersion != null && savedVersion >= CreditsLongSaveVersion);
 				if (modelJob.Unit != null)
 				{
 					modelJob.Unit.Jobs.Add(modelJob);
@@ -1453,7 +1466,7 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 			modelPassengerGroup.DestinationUnit = unitsById.GetValueOrDefault(key3);
 			modelPassengerGroup.PassengerCount = reader.ReadInt32();
 			modelPassengerGroup.ExpiryTime = reader.ReadDouble();
-			modelPassengerGroup.Revenue = reader.ReadInt32();
+			modelPassengerGroup.Revenue = ReadCredits(reader);
 			return modelPassengerGroup;
 		}
 
@@ -2193,7 +2206,7 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 			modelFaction.CustomShortName = reader.ReadString();
 			modelFaction.HomeSector = reader.ReadSector(sectorsById);
 			modelFaction.HomeSectorPosition = reader.ReadNullableVec3();
-			modelFaction.Credits = reader.ReadInt32();
+			modelFaction.Credits = ReadCredits(reader);
 			modelFaction.Description = reader.ReadString();
 			modelFaction.IsCivilian = reader.ReadBoolean();
 			modelFaction.FactionType = (FactionType)reader.ReadInt32();
@@ -2321,7 +2334,7 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 			modelMission.CompletionOpinionChange = reader.ReadSingle();
 			modelMission.FailureOpinionChange = reader.ReadSingle();
 			modelMission.StartTime = reader.ReadDouble();
-			modelMission.RewardCredits = reader.ReadInt32();
+			modelMission.RewardCredits = ReadCredits(reader);
 			int num = reader.ReadInt32();
 			for (int i = 0; i < num; i++)
 			{

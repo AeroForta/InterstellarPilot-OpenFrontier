@@ -71,13 +71,13 @@ namespace OpenFrontier.IP.Engine.Missions
 
 		private void GiveCreditsForShipsSale(Unit deliveredShip)
 		{
-			int credits = CalculateShipRevenue(deliveredShip);
+			long credits = CalculateShipRevenue(deliveredShip);
 			Engine.AddCreditsToPlayerFactionWithMsg(credits, FactionTransactionType.ShipPurchase, Destination.Faction, Destination);
 		}
 
-		private static int CalculateShipRevenue(Unit deliveredShip)
+		private static long CalculateShipRevenue(Unit deliveredShip)
 		{
-			return Maths.RoundUpToInt((float)deliveredShip.CalculateCurrentMoneyValue() * (1f + EngineASX.Instance.EconomySettings.TraderMarkupUpper), EngineASX.Instance.EconomySettings.ShipSaleRounding);
+			return Maths.RoundUpToLong(Maths.ScaleRound(deliveredShip.CalculateCurrentMoneyValue(), 1.0 + (double)EngineASX.Instance.EconomySettings.TraderMarkupUpper), EngineASX.Instance.EconomySettings.ShipSaleRounding);
 		}
 
 		public override string GetMissionObjectiveText(MissionObjective objective)

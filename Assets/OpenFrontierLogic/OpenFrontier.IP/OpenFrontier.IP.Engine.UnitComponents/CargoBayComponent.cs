@@ -307,27 +307,27 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 			return cargos;
 		}
 
-		public int CalculateCargoValue()
+		public long CalculateCargoValue()
 		{
-			int num = 0;
+			long num = 0L;
 			foreach (KeyValuePair<CargoClass, int> cargo in cargos)
 			{
 				if (!cargo.Key.IsReserved)
 				{
-					num += cargo.Key.BasePrice * cargo.Value;
+					num += (long)cargo.Key.BasePrice * (long)cargo.Value;
 				}
 			}
 			return num;
 		}
 
-		public int CalculateCargoValueExcludingEquipment()
+		public long CalculateCargoValueExcludingEquipment()
 		{
-			int num = 0;
+			long num = 0L;
 			foreach (KeyValuePair<CargoClass, int> cargo in cargos)
 			{
 				if (!cargo.Key.IsReserved && !cargo.Key.IsEquipment)
 				{
-					num += cargo.Key.BasePrice * cargo.Value;
+					num += (long)cargo.Key.BasePrice * (long)cargo.Value;
 				}
 			}
 			return num;

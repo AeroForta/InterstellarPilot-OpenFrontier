@@ -461,7 +461,7 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Writers
 
 		private void WriteFleetOrderAvailableCredits(BinaryWriter writer, List<ModelFleet> fleets)
 		{
-			List<(int, int, int)> list = new List<(int, int, int)>(8);
+			List<(int, int, long)> list = new List<(int, int, long)>(8);
 			foreach (ModelFleet fleet in fleets)
 			{
 				if (fleet.OrdersCollection == null)

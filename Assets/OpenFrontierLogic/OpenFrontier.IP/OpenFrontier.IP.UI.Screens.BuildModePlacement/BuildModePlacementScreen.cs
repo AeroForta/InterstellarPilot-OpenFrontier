@@ -13,7 +13,7 @@ namespace OpenFrontier.IP.UI.Screens.BuildModePlacement
 
 		public delegate bool RequestBuildHandler(UnitClass unitClass);
 
-		private int oldCredits = -1;
+		private long oldCredits = -1L;
 
 		public TextMeshProUGUI CreditsLabel;
 

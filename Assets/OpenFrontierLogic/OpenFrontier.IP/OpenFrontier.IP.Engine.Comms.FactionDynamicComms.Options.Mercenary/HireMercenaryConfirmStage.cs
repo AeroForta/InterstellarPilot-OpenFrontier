@@ -64,16 +64,16 @@ namespace OpenFrontier.IP.Engine.Comms.FactionDynamicComms.Options.Mercenary
 
 		private string GetDurationSettingDisplayText(MercenaryHireDurationSetting setting, int hourlyRate)
 		{
-			int durationCost = GetDurationCost(setting, hourlyRate);
+			long durationCost = GetDurationCost(setting, hourlyRate);
 			return CommsHelper.FormatMessageWithCreditsCost(setting.DisplayText, durationCost);
 		}
 
-		private static int GetDurationCost(MercenaryHireDurationSetting setting, int hourlyRate)
+		private static long GetDurationCost(MercenaryHireDurationSetting setting, int hourlyRate)
 		{
-			return Mathf.RoundToInt((float)hourlyRate * setting.NumHours);
+			return (long)System.Math.Round((double)hourlyRate * (double)setting.NumHours);
 		}
 
-		private int GetDurationCost(MercenaryHireDurationSetting durationSetting)
+		private long GetDurationCost(MercenaryHireDurationSetting durationSetting)
 		{
 			int hourlyRate = GetHourlyRate();
 			return GetDurationCost(durationSetting, hourlyRate);
@@ -108,7 +108,7 @@ namespace OpenFrontier.IP.Engine.Comms.FactionDynamicComms.Options.Mercenary
 
 		private bool CanPlayerAffordDuration(MercenaryHireDurationSetting durationSetting)
 		{
-			int durationCost = GetDurationCost(durationSetting);
+			long durationCost = GetDurationCost(durationSetting);
 			return EngineASX.Instance.LocalFaction.Credits >= durationCost;
 		}
 	}

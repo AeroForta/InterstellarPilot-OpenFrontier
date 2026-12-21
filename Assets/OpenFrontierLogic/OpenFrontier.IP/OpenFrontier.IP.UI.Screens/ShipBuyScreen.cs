@@ -308,7 +308,7 @@ namespace OpenFrontier.IP.UI.Screens
 				return;
 			}
 
-			int totalCost = GetTotalCost();
+			long totalCost = GetTotalCost();
 			Debug.Log($"Player buying ship for a price of {totalCost}");
 			RegisterTransaction(totalCost);
 			List<Unit> list = new List<Unit>();
@@ -400,7 +400,7 @@ namespace OpenFrontier.IP.UI.Screens
 			return component;
 		}
 
-		private void RegisterTransaction(int cost)
+		private void RegisterTransaction(long cost)
 		{
 			Eng.RegisterTaxedPlayerTrade(ShipTraderUnit, -cost, FactionTransactionType.ShipPurchase, null, currentItem.UnitClass, BuyQuantity);
 		}
@@ -442,9 +442,9 @@ namespace OpenFrontier.IP.UI.Screens
 			return currentItem.GetCost(ShipTraderUnit.Faction, Eng.LocalFaction);
 		}
 
-		private int GetTotalCost()
+		private long GetTotalCost()
 		{
-			return GetCurrentItemCostPerUnit() * BuyQuantity;
+			return (long)GetCurrentItemCostPerUnit() * (long)BuyQuantity;
 		}
 
 		private void RefreshCurentItemData()

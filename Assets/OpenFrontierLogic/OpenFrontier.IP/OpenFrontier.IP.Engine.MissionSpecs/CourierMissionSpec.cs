@@ -24,12 +24,12 @@ namespace OpenFrontier.IP.Engine.MissionSpecs
 			return false;
 		}
 
-		public override int CalculateProfitCredits(float profitability)
+		public override long CalculateProfitCredits(float profitability)
 		{
 			return CalculateReward(profitability);
 		}
 
-		public override int CalculateRewardCredits(float profitability)
+		public override long CalculateRewardCredits(float profitability)
 		{
 			return CalculateReward(profitability);
 		}
@@ -125,7 +125,7 @@ namespace OpenFrontier.IP.Engine.MissionSpecs
 			}
 		}
 
-		private int CalculateReward(float profitability)
+		private long CalculateReward(float profitability)
 		{
 			GameSettings gameSettings = GameController.Instance.GameSettings;
 			CourierMissionSettings courierMissionSettings = gameSettings.MissionSettings.CourierMissionSettings;
@@ -133,7 +133,7 @@ namespace OpenFrontier.IP.Engine.MissionSpecs
 			float value = EngineASX.Instance.DistanceCalculator.GetDistance(PickupUnit, DestinationUnit).Value;
 			float num2 = num + value * courierMissionSettings.RewardPerMetreTravelled;
 			float num3 = Mathf.Lerp(1f, gameSettings.MissionSettings.MissionsMaxRewardRandomness, profitability);
-			return Mathf.CeilToInt(num2 * num3);
+			return (long)System.Math.Ceiling((double)num2 * (double)num3);
 		}
 
 		public override void OnDisplayedToPlayer()

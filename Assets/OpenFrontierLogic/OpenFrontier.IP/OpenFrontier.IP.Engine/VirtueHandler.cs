@@ -20,7 +20,7 @@ namespace OpenFrontier.IP.Engine
 			ChangeVirtue(constructorFaction, 0f - GameController.Instance.GameSettings.VirtueChangeSettings.SignificanceOfIllegalStationConstructed);
 		}
 
-		public static void HandleCargoStolen(Faction thievingFaction, Faction factionLostOut, int cargoValue)
+		public static void HandleCargoStolen(Faction thievingFaction, Faction factionLostOut, long cargoValue)
 		{
 		}
 

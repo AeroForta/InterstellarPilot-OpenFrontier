@@ -103,6 +103,109 @@ namespace OpenFrontier
 			return Mathf.CeilToInt(val / (float)rounding) * rounding;
 		}
 
+		// Percentage maths on money without floating point. A 64-bit balance does not fit in a double (53 bits) or a
+		// float (24 bits), so value * rate is done in integers: the rate is taken as millionths (0.8f -> 800000), the
+		// value is split into whole millions plus a remainder, and each part is multiplied on its own. Nothing overflows
+		// on the way and the only rounding is the final one. Rates are resolved to 0.000001; results beyond the range of
+		// long saturate. Integer ops only, no allocation, so it is safe in hot paths on mobile.
+		public static long ScaleTruncate(long value, double rate)
+		{
+			return ScaleCore(value, rate, round: false);
+		}
+
+		public static long ScaleRound(long value, double rate)
+		{
+			return ScaleCore(value, rate, round: true);
+		}
+
+		private static long ScaleCore(long value, double rate, bool round)
+		{
+			if (value == 0L || rate == 0.0 || double.IsNaN(rate))
+			{
+				return 0L;
+			}
+			bool negative = (value < 0L) != (rate < 0.0);
+			ulong magnitude = ((value < 0L) ? ((ulong)(-(value + 1L)) + 1UL) : ((ulong)value));
+			double scaledRate = Math.Abs(rate) * 1000000.0;
+			if (scaledRate > 1000000000000.0)
+			{
+				return negative ? long.MinValue : long.MaxValue;
+			}
+			ulong ppm = (ulong)Math.Round(scaledRate);
+			if (ppm == 0UL)
+			{
+				return 0L;
+			}
+			ulong whole = magnitude / 1000000UL;
+			ulong remainder = magnitude % 1000000UL;
+			if (whole > ulong.MaxValue / ppm)
+			{
+				return negative ? long.MinValue : long.MaxValue;
+			}
+			ulong high = whole * ppm;
+			ulong low = remainder * ppm;
+			ulong result = low / 1000000UL;
+			if (high > ulong.MaxValue - result)
+			{
+				return negative ? long.MinValue : long.MaxValue;
+			}
+			result += high;
+			if (round)
+			{
+				ulong fraction = low % 1000000UL;
+				// Halves round to even, like Mathf.RoundToInt.
+				if ((fraction > 500000UL || (fraction == 500000UL && (result & 1UL) == 1UL)) && result < ulong.MaxValue)
+				{
+					result++;
+				}
+			}
+			if (negative)
+			{
+				return (result > 9223372036854775808UL) ? long.MinValue : ((result == 9223372036854775808UL) ? long.MinValue : (-(long)result));
+			}
+			return (result > (ulong)long.MaxValue) ? long.MaxValue : ((long)result);
+		}
+
+		// Rounds a money amount up to the next multiple of rounding, in integers.
+		public static long RoundUpToLong(long value, int rounding)
+		{
+			if (rounding <= 1)
+			{
+				return value;
+			}
+			long remainder = value % (long)rounding;
+			if (remainder == 0L)
+			{
+				return value;
+			}
+			return (value > 0L) ? (value + ((long)rounding - remainder)) : (value - remainder);
+		}
+
+		// Saturating long -> int, for the places that still hand a per-unit price to int-based pricing code.
+		public static int ClampToInt(long value)
+		{
+			if (value > int.MaxValue)
+			{
+				return int.MaxValue;
+			}
+			if (value < int.MinValue)
+			{
+				return int.MinValue;
+			}
+			return (int)value;
+		}
+
+		// 64-bit variants for money. Done in double so values past 2^24 keep their exact digits.
+		public static long RoundUpToLong(double val, int rounding)
+		{
+			return (long)System.Math.Ceiling(val / (double)rounding) * (long)rounding;
+		}
+
+		public static long RoundToLong(double val, int rounding)
+		{
+			return (long)System.Math.Round(val / (double)rounding) * (long)rounding;
+		}
+
 		public static int RoundToInt(float val, int rounding)
 		{
 			return Mathf.RoundToInt(val / (float)rounding) * rounding;

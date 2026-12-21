@@ -158,7 +158,7 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		public int Credits
+		public long Credits
 		{
 			get
 			{

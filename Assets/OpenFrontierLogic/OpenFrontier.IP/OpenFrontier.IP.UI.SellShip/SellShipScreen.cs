@@ -39,7 +39,7 @@ namespace OpenFrontier.IP.UI.SellShip
 		{
 			if (unitBeingSold != null)
 			{
-				int num = unitBeingSold.CalculateCurrentMoneyValue();
+				int num = Maths.ClampToInt(unitBeingSold.CalculateCurrentMoneyValue());
 				return Maths.RoundUpToInt(buyerFaction.GetMarkedUpPriceAfterOpinionChange(TradeType.Buy, num, sellerFaction), engine.EconomySettings.ShipSaleRounding);
 			}
 			return 0;

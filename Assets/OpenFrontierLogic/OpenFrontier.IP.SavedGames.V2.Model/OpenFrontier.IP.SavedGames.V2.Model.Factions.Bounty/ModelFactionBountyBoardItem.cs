@@ -4,7 +4,7 @@ namespace OpenFrontier.IP.SavedGames.V2.Model.Factions.Bounty
 	{
 		public ModelPerson TargetPerson { get; set; }
 
-		public int Reward { get; set; }
+		public long Reward { get; set; }
 
 		public ModelUnit LastKnownTargetUnit { get; set; }
 

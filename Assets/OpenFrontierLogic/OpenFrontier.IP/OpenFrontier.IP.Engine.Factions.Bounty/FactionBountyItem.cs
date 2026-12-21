@@ -8,7 +8,7 @@ namespace OpenFrontier.IP.Engine.Factions.Bounty
 
 		public Person Person { get; set; }
 
-		public int Bounty { get; set; }
+		public long Bounty { get; set; }
 
 		public bool IsValid
 		{

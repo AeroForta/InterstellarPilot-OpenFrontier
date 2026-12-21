@@ -1151,7 +1151,7 @@ namespace OpenFrontier.IP.Engine
 		{
 			if (unitsTraded >= 0 && !cargoClass.Legal && traderFaction != dockFaction && traderFaction != null)
 			{
-				int num = unitsTraded * cargoClass.BasePrice;
+				long num = (long)unitsTraded * (long)cargoClass.BasePrice;
 				VirtueHandler.HandleIllegalGoodsTraded(traderFaction, num);
 				VirtueHandler.HandleIllegalGoodsTraded(dockFaction, num);
 			}
@@ -1161,7 +1161,7 @@ namespace OpenFrontier.IP.Engine
 		{
 			if (!cargoClass.Legal)
 			{
-				int num = unitsConsumed * cargoClass.BasePrice;
+				long num = (long)unitsConsumed * (long)cargoClass.BasePrice;
 				VirtueHandler.HandleIllegalGoodsTraded(faction, (float)num * 0.5f);
 			}
 		}
@@ -1339,12 +1339,12 @@ namespace OpenFrontier.IP.Engine
 			return factionPrefabIdMap.Values.ToList();
 		}
 
-		public int GetBountyValueOnPerson(Person person)
+		public long GetBountyValueOnPerson(Person person)
 		{
 			List<FactionBountyItem> value = null;
 			if (bountiesByPlayer.TryGetValue(person.UniqueId, out value))
 			{
-				int num = 0;
+				long num = 0L;
 				{
 					foreach (FactionBountyItem item in value)
 					{
@@ -2418,7 +2418,7 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		public void OnBountyPlacedOnPlayerPilot(Person targetPerson, Faction faction, int bountyValue)
+		public void OnBountyPlacedOnPlayerPilot(Person targetPerson, Faction faction, long bountyValue)
 		{
 			string text = (targetPerson.IsLocalPlayer ? "you" : targetPerson.ShortNameWithFullRank);
 			string msg = TextFormattingHelper.FormatCredits(bountyValue) + " bounty placed on " + text + " by " + faction.GetShortNameElseLong();
@@ -2952,7 +2952,7 @@ namespace OpenFrontier.IP.Engine
 			return component;
 		}
 
-		public void AddCreditsToPlayerFactionWithMsg(int credits, FactionTransactionType transactionType = FactionTransactionType.Unknown, Faction otherFaction = null, Unit location = null, CargoClass relatedCargoClass = null)
+		public void AddCreditsToPlayerFactionWithMsg(long credits, FactionTransactionType transactionType = FactionTransactionType.Unknown, Faction otherFaction = null, Unit location = null, CargoClass relatedCargoClass = null)
 		{
 			if (localPlayer != null && credits != 0)
 			{
@@ -2962,7 +2962,7 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		public void RaiseExchangedCreditsMessage(int credits)
+		public void RaiseExchangedCreditsMessage(long credits)
 		{
 			if (localPlayer != null && credits != 0)
 			{
@@ -3450,20 +3450,20 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		public void RegisterTaxedPlayerTrade(Unit tradeStation, float tradeValue, FactionTransactionType transactionType, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, int? relatedCount = null)
+		public void RegisterTaxedPlayerTrade(Unit tradeStation, long tradeValue, FactionTransactionType transactionType, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, int? relatedCount = null)
 		{
 			instance.CreditsAnimation.AllowCreditBeepAudio = true;
-			RaiseExchangedCreditsMessage((int)tradeValue);
+			RaiseExchangedCreditsMessage(tradeValue);
 			if (localPlayer.Faction != null)
 			{
 				localPlayer.Faction.RegisterTaxedTradeWithFaction(tradeStation, (tradeStation != null) ? tradeStation.Faction : null, tradeValue, transactionType, relatedCargoClass, relatedUnitClass, relatedCount);
 			}
 		}
 
-		public void RegisterPlayerTrade(Unit tradeStation, float tradeValue, FactionTransactionType transactionType, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, int? relatedCount = null)
+		public void RegisterPlayerTrade(Unit tradeStation, long tradeValue, FactionTransactionType transactionType, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, int? relatedCount = null)
 		{
 			instance.CreditsAnimation.AllowCreditBeepAudio = true;
-			RaiseExchangedCreditsMessage((int)tradeValue);
+			RaiseExchangedCreditsMessage(tradeValue);
 			if (localPlayer.Faction != null)
 			{
 				localPlayer.Faction.RegisterNormalTradeWithFaction(tradeStation, (tradeStation != null) ? tradeStation.Faction : null, tradeValue, transactionType, relatedCargoClass, relatedUnitClass, relatedCount);
@@ -4605,7 +4605,7 @@ namespace OpenFrontier.IP.Engine
 			bool flag = false;
 			if (transferredUnits != 0 && collectingUnit.Faction != null && cargoOwnerFaction != null && cargoOwnerFaction != collectingUnit.Faction)
 			{
-				int cargoValue = cargoClass.BasePrice * transferredUnits;
+				long cargoValue = (long)cargoClass.BasePrice * (long)transferredUnits;
 				if (cargoOwnerFaction.IsValidInGame)
 				{
 					cargoOwnerFaction.HandleCargoStolen(collectingUnit.Faction, collectingUnit, cargoValue);
@@ -4649,32 +4649,32 @@ namespace OpenFrontier.IP.Engine
 				{
 					if (npcPilot.IsCargoClassCompatible(cargoClass))
 					{
-						DebugInfo.CargoValueCollectedByScavengerFaction_CompatibleEquipment += transferredUnits * cargoClass.BasePrice;
+						DebugInfo.CargoValueCollectedByScavengerFaction_CompatibleEquipment += (long)transferredUnits * (long)cargoClass.BasePrice;
 					}
 					else
 					{
-						DebugInfo.CargoValueCollectedByScavengerFaction_IncompatibleEquipment += transferredUnits * cargoClass.BasePrice;
+						DebugInfo.CargoValueCollectedByScavengerFaction_IncompatibleEquipment += (long)transferredUnits * (long)cargoClass.BasePrice;
 					}
 				}
 				else
 				{
-					DebugInfo.CargoValueCollectedByScavengerFaction_TradableCargo += transferredUnits * cargoClass.BasePrice;
+					DebugInfo.CargoValueCollectedByScavengerFaction_TradableCargo += (long)transferredUnits * (long)cargoClass.BasePrice;
 				}
 			}
 			else if (cargoClass.IsEquipment)
 			{
 				if (npcPilot.IsCargoClassCompatible(cargoClass))
 				{
-					DebugInfo.CargoValueCollectedByNonScavengerFaction_CompatibleEquipment += transferredUnits * cargoClass.BasePrice;
+					DebugInfo.CargoValueCollectedByNonScavengerFaction_CompatibleEquipment += (long)transferredUnits * (long)cargoClass.BasePrice;
 				}
 				else
 				{
-					DebugInfo.CargoValueCollectedByNonScavengerFaction_IncompatibleEquipment += transferredUnits * cargoClass.BasePrice;
+					DebugInfo.CargoValueCollectedByNonScavengerFaction_IncompatibleEquipment += (long)transferredUnits * (long)cargoClass.BasePrice;
 				}
 			}
 			else
 			{
-				DebugInfo.CargoValueCollectedByNonScavengerFaction_TradableCargo += transferredUnits * cargoClass.BasePrice;
+				DebugInfo.CargoValueCollectedByNonScavengerFaction_TradableCargo += (long)transferredUnits * (long)cargoClass.BasePrice;
 			}
 		}
 
@@ -4846,7 +4846,7 @@ namespace OpenFrontier.IP.Engine
 
         private void UnloadPassengersFromPlayerUnit(Unit playerUnit, Unit dock)
         {
-            int num = 0;
+            long num = 0L;
             int num2 = 0;
 
             PassengerGroup[] array = playerUnit.Components.PassengerGroups.ToArray();
@@ -4857,7 +4857,7 @@ namespace OpenFrontier.IP.Engine
                 {
                     num2 += passengerGroup.PassengerCount;
 
-                    int? cachedRevenueOrCalculate =
+                    long? cachedRevenueOrCalculate =
                         passengerGroup.GetCachedRevenueOrCalculate();
 
                     if (cachedRevenueOrCalculate.HasValue)
@@ -4875,7 +4875,7 @@ namespace OpenFrontier.IP.Engine
                                 GameController.Instance.GameSettings.PassengerFareSettings);
                         }
 
-                        num += cachedRevenueOrCalculate.Value * multiplier;
+                        num += cachedRevenueOrCalculate.Value * (long)multiplier;
                     }
 
                     passengerGroup.DeliverPassengers();

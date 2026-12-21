@@ -44,11 +44,11 @@ namespace OpenFrontier.IP.UI.Screens.UniverseBlueprintMap
 			SetSeedValueButton.GetComponentInChildren<Text>().text = $"Seed: {WorldGeneratorSettings.SeedValue}";
 		}
 
-		private void EnterSeedValueConfirmed(EnterNumberScreen sender, bool confirmed, int? newValue)
+		private void EnterSeedValueConfirmed(EnterNumberScreen sender, bool confirmed, long? newValue)
 		{
 			if (confirmed)
 			{
-				WorldGeneratorSettings.SeedValue = newValue.Value;
+				WorldGeneratorSettings.SeedValue = Maths.ClampToInt(newValue.Value);
 				UpdateSeedButtonText();
 				TryRegenerate();
 			}

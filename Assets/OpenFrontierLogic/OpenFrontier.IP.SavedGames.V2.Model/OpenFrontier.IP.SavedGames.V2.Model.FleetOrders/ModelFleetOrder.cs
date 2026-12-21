@@ -6,7 +6,7 @@ namespace OpenFrontier.IP.SavedGames.V2.Model.FleetOrders
 	{
 		public float Priority;
 
-		public int AvailableCredits { get; set; } = -1;
+		public long AvailableCredits { get; set; } = -1;
 
 		public int Id { get; set; }
 

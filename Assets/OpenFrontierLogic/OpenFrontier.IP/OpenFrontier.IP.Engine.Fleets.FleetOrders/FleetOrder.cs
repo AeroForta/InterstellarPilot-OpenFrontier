@@ -12,7 +12,7 @@ namespace OpenFrontier.IP.Engine.Fleets.FleetOrders
 	{
 		public bool Notifications = true;
 
-		private int credits;
+		private long credits;
 
 		public bool HasUnlimitedSpend = true;
 
@@ -88,7 +88,7 @@ namespace OpenFrontier.IP.Engine.Fleets.FleetOrders
 
 		public virtual bool CanSpendCredits => false;
 
-		public int Credits
+		public long Credits
 		{
 			get
 			{
@@ -186,7 +186,7 @@ namespace OpenFrontier.IP.Engine.Fleets.FleetOrders
 			}
 		}
 
-		public void SetCreditsAndSetAsRestrictedSpend(Fleet fleet, int credits)
+		public void SetCreditsAndSetAsRestrictedSpend(Fleet fleet, long credits)
 		{
 			Credits = credits;
 			HasUnlimitedSpend = false;

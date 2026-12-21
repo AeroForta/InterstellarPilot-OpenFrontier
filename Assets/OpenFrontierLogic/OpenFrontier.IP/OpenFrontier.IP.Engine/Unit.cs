@@ -1374,9 +1374,9 @@ namespace OpenFrontier.IP.Engine
 			rBody = GetComponent<Rigidbody>();
 		}
 
-		public int CalculateCurrentMoneyValue(bool includeCargo = true, bool includeComponents = true)
+		public long CalculateCurrentMoneyValue(bool includeCargo = true, bool includeComponents = true)
 		{
-			int baseCost = unitClass.BaseCost;
+			long baseCost = unitClass.BaseCost;
 			baseCost += unitClass.CalculateDefaultHullValue(EngineASX.Instance.EconomySettings);
 			if (destructable != null)
 			{

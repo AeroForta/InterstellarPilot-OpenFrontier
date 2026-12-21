@@ -17,7 +17,7 @@ namespace OpenFrontier.IP.Engine
 			{
 				if (CustomUnitVariant != null)
 				{
-					return CustomUnitVariantHelper.CalculateMoneyValue(CustomUnitVariant);
+					return Maths.ClampToInt(CustomUnitVariantHelper.CalculateMoneyValue(CustomUnitVariant));
 				}
 				return UnitClass.SaleCost;
 			}

@@ -21,7 +21,7 @@ namespace OpenFrontier.IP.SavedGames.V2.Model
 
 		public string CustomShortName { get; set; }
 
-		public int Credits { get; set; }
+		public long Credits { get; set; }
 
 		public string Description { get; set; }
 

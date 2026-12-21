@@ -144,7 +144,7 @@ namespace OpenFrontier.IP.Engine.Factions
 				HiringFaction = hiringFaction,
 				HireTimeExpiry = EngineASX.Instance.ScenarioElapsedTime + (double)(num / GameController.Instance.GameSettings.GameTimeToRealTimeConversion)
 			};
-			int num2 = Mathf.RoundToInt((float)GetHourlyRate(mercenaryFleet, hiringFaction) * numHours);
+			long num2 = (long)System.Math.Round((double)GetHourlyRate(mercenaryFleet, hiringFaction) * (double)numHours);
 			if (hiringFaction.IsPlayerFaction)
 			{
 				EngineASX.Instance.AddCreditsToPlayerFactionWithMsg(-num2, FactionTransactionType.MiscPurchase, faction);

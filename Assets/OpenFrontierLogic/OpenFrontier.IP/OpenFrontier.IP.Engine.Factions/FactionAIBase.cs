@@ -437,7 +437,7 @@ namespace OpenFrontier.IP.Engine.Factions
 
 		private int GetMaxMercenaryHireHours(int hourlyRate)
 		{
-			return (faction.Credits - 10000) / hourlyRate;
+			return (int)System.Math.Min((faction.Credits - 10000L) / hourlyRate, (long)int.MaxValue);
 		}
 
 		public bool RequestHireMercenary(Fleet mercenaryFleet, Fleet targetFleet, FactionAIMercenary factionAIMercenary)
@@ -667,7 +667,7 @@ namespace OpenFrontier.IP.Engine.Factions
 
 		private float GetPriorityToCollectCargo(Cargo cargoComponent)
 		{
-			int creditsValue = cargoComponent.CreditsValue;
+			long creditsValue = cargoComponent.CreditsValue;
 			float num = Mathf.Lerp(100000f, 1000f, faction.Greed);
 			return Mathf.Lerp(0.05f, 0.8f, Mathf.Clamp01((float)creditsValue / num));
 		}
@@ -966,7 +966,7 @@ namespace OpenFrontier.IP.Engine.Factions
 					PlaceRevengeBounty(recentlyLostUnit.UnitClass, recentlyLostUnit.Attacker, recentlyLostUnit.AttackerFaction);
 				}
 				AssignStrategyIfNull();
-				int upgradeStationsAvailableCredits = GetUpgradeStationsAvailableCredits();
+				long upgradeStationsAvailableCredits = GetUpgradeStationsAvailableCredits();
 				if (upgradeStationsAvailableCredits > 10000 && UnityEngine.Random.value < GameController.Instance.GameSettings.GameplaySettings.ProbabilityOfFactionAIUpgradingStation)
 				{
 					UpgradeStations(upgradeStationsAvailableCredits);
@@ -974,12 +974,12 @@ namespace OpenFrontier.IP.Engine.Factions
 			}
 		}
 
-		private int GetUpgradeStationsAvailableCredits()
+		private long GetUpgradeStationsAvailableCredits()
 		{
-			return (int)((float)(faction.Credits - faction.CreditsReserve - 100000) * 0.05f);
+			return Maths.ScaleTruncate(faction.Credits - faction.CreditsReserve - 100000L, 0.05);
 		}
 
-		private void UpgradeStations(int availableCredits)
+		private void UpgradeStations(long availableCredits)
 		{
 			List<Unit> unitsByType = faction.GetUnitsByType(UnitType.Station);
 			if (unitsByType == null)
@@ -3142,7 +3142,7 @@ namespace OpenFrontier.IP.Engine.Factions
 			return num + UnityEngine.Random.value * maxRandomness;
 		}
 
-		public void HandleCargoStolen(Faction thievingFaction, Unit theivingUnit, int cargoValue)
+		public void HandleCargoStolen(Faction thievingFaction, Unit theivingUnit, long cargoValue)
 		{
 			if (thievingFaction != null && ShouldApplyCargoStolenDamage(thievingFaction))
 			{
@@ -3302,16 +3302,16 @@ namespace OpenFrontier.IP.Engine.Factions
 
 		private void TryPlaceBountyWithRounding(float bounty, Person pilot)
 		{
-			int bounty2 = BountyHelper.RoundBountyToNearest(bounty);
+			long bounty2 = BountyHelper.RoundBountyToNearest(bounty);
 			TryPlaceBounty(bounty2, pilot);
 		}
 
-		private void TryPlaceBounty(int bounty, Person pilot)
+		private void TryPlaceBounty(long bounty, Person pilot)
 		{
 			FactionBountyBoard nearestBountyBoardToHomeSector = faction.GetNearestBountyBoardToHomeSector();
 			if (!(nearestBountyBoardToHomeSector == null))
 			{
-				int num = Mathf.Clamp(bounty, faction.Engine.GameSettings.BountyMinCreditsPlaced, 25000);
+				long num = System.Math.Max((long)faction.Engine.GameSettings.BountyMinCreditsPlaced, System.Math.Min(bounty, 25000L));
 				if (faction.Credits - faction.CreditsReserve > num && BountyHelper.CanFactionPlaceBounty(faction, num))
 				{
 					BountyHelper.PlaceBountyWithNotifications(faction, nearestBountyBoardToHomeSector, pilot, num);

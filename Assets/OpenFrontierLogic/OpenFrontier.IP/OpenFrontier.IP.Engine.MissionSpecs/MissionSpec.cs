@@ -16,9 +16,9 @@ namespace OpenFrontier.IP.Engine.MissionSpecs
 
 		public Mission MissionPrefab;
 
-		private int profitCredits;
+		private long profitCredits;
 
-		private int rewardCredits;
+		private long rewardCredits;
 
 		private int uniqueId = -1;
 
@@ -73,7 +73,7 @@ namespace OpenFrontier.IP.Engine.MissionSpecs
 
 		public Unit Unit => unit;
 
-		public int RewardCredits
+		public long RewardCredits
 		{
 			get
 			{
@@ -85,7 +85,7 @@ namespace OpenFrontier.IP.Engine.MissionSpecs
 			}
 		}
 
-		public int ProfitCredits
+		public long ProfitCredits
 		{
 			get
 			{
@@ -200,12 +200,12 @@ namespace OpenFrontier.IP.Engine.MissionSpecs
 			return mission;
 		}
 
-		public virtual int CalculateProfitCredits(float profitability)
+		public virtual long CalculateProfitCredits(float profitability)
 		{
 			return 0;
 		}
 
-		public virtual int CalculateRewardCredits(float profitability)
+		public virtual long CalculateRewardCredits(float profitability)
 		{
 			return 0;
 		}

@@ -14,7 +14,7 @@ namespace OpenFrontier.IP.UI
 		{
 			base.Refresh();
 			TitleLabel.text = Item.CalculateMissionSpecTitle();
-			int profitCredits = Item.ProfitCredits;
+			long profitCredits = Item.ProfitCredits;
 			if (profitCredits > 0)
 			{
 				CreditsRewardLabel.text = $"{TextFormattingHelper.FormatCredits(profitCredits)} cr";

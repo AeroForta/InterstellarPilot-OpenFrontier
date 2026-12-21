@@ -39,6 +39,11 @@ namespace OpenFrontier.IP.Engine
 			return num.ToString("N0");
 		}
 
+		public static string FormatNumber(long num)
+		{
+			return num.ToString("N0");
+		}
+
 		public static string FormatNumber(float num)
 		{
 			return num.ToString("N0");
@@ -62,7 +67,7 @@ namespace OpenFrontier.IP.Engine
 			return money.ToString("N0");
 		}
 
-		public static string FormatCreditsWithDashForZero(int money, bool includeSuffix = false)
+		public static string FormatCreditsWithDashForZero(long money, bool includeSuffix = false)
 		{
 			if (money != 0)
 			{

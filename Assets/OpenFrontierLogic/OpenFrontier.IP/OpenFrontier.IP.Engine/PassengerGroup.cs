@@ -5,7 +5,7 @@ namespace OpenFrontier.IP.Engine
 {
 	public class PassengerGroup : IUnique
 	{
-		private int? cachedRevenue;
+		private long? cachedRevenue;
 
 		private Unit currentUnit;
 
@@ -138,7 +138,7 @@ namespace OpenFrontier.IP.Engine
 
 		public bool WaitTimeExpired => EngineASX.Instance.ScenarioElapsedTime > ExpiryTime;
 
-		public int? CachedRevenue
+		public long? CachedRevenue
 		{
 			get
 			{
@@ -187,7 +187,7 @@ namespace OpenFrontier.IP.Engine
 			SafeDestroy();
 		}
 
-		public int? GetCachedRevenueOrCalculate()
+		public long? GetCachedRevenueOrCalculate()
 		{
 			if (cachedRevenue.HasValue)
 			{
@@ -196,7 +196,7 @@ namespace OpenFrontier.IP.Engine
 			return CalculateRevenue();
 		}
 
-		public int? CalculateRevenue()
+		public long? CalculateRevenue()
 		{
 			if (LogWrapper.LogMsgs)
 			{

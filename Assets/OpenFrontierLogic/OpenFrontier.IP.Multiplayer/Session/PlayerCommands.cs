@@ -387,7 +387,7 @@ namespace OpenFrontier.IP.Multiplayer
 				.GetItemSaleCostPerUnit(
 					engine, unitClass.SaleCost, dock.Faction, theirs);
 
-			int total = each * quantity;
+			long total = (long)each * quantity;
 
 			if (theirs == null)
 			{

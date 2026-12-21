@@ -229,7 +229,7 @@ namespace OpenFrontier.IP.UI
 					GetCurrentPrice(out price);
 					PriceLabel.text = TextFormattingHelper.FormatCredits(price, includeSuffix: true);
 					PriceLabel.color = Eng.GetPriceColor(IsBuying ? TradeType.Buy : TradeType.Sell, CargoClass, price);
-					int cost = 0;
+					long cost = 0L;
 					GetCurrentCostToPlayer(out cost);
 					CostLabel.text = TextFormattingHelper.FormatCredits(cost, includeSuffix: true);
 					CostLabel.color = (CanPlayerAffordCost(cost) ? Eng.GameSettings.AffordableColor : Eng.GameSettings.UnaffordableColor);
@@ -287,13 +287,13 @@ namespace OpenFrontier.IP.UI
 			return playerQuantity - Mathf.RoundToInt(num * (float)playerQuantity);
 		}
 
-		public bool GetCurrentCostToPlayer(out int cost)
+		public bool GetCurrentCostToPlayer(out long cost)
 		{
 			cost = 0;
 			int price = 0;
 			if (GetCurrentPrice(out price))
 			{
-				cost = (newPlayerQuantity - GetPlayerQuantity()) * price;
+				cost = (long)(newPlayerQuantity - GetPlayerQuantity()) * price;
 				return true;
 			}
 			return false;
@@ -301,13 +301,13 @@ namespace OpenFrontier.IP.UI
 
 		public bool CanDoTransfer()
 		{
-			int cost = 0;
+			long cost = 0L;
 			return GetCurrentCostToPlayer(out cost);
 		}
 
 		public bool CanAffordSliderTransfer()
 		{
-			int cost = 0;
+			long cost = 0L;
 			if (GetCurrentCostToPlayer(out cost))
 			{
 				if (CanPlayerAffordCost(cost))
@@ -319,17 +319,17 @@ namespace OpenFrontier.IP.UI
 			return false;
 		}
 
-		public bool CanPlayerAffordCost(int cost)
+		public bool CanPlayerAffordCost(long cost)
 		{
 			return GetPlayerCredits() >= cost;
 		}
 
-		public bool CanTraderAffordCost(int cost)
+		public bool CanTraderAffordCost(long cost)
 		{
 			return DockUI.PlayerDockUnit.Faction.Credits >= cost;
 		}
 
-		public int GetPlayerCredits()
+		public long GetPlayerCredits()
 		{
 			return DockUI.Engine.LocalPlayer.Credits;
 		}
@@ -348,7 +348,7 @@ namespace OpenFrontier.IP.UI
 		public bool CanBuySell(out string msg)
 		{
 			msg = null;
-			int cost = 0;
+			long cost = 0L;
 			if (CargoClass != null)
 			{
 				int boughtQuantity = BoughtQuantity;
@@ -457,7 +457,7 @@ namespace OpenFrontier.IP.UI
 				{
 					Debug.Log("Playing buying / selling: " + CargoClass.ClassName);
 				}
-				int cost = 0;
+				long cost = 0L;
 				GetCurrentCostToPlayer(out cost);
 				int quantity = newPlayerQuantity - GetPlayerQuantity();
 				CargoTradeHelper.DoTransferToPlayerAndExchangeCredits(playerUnit, dockUnit, CargoClass, quantity, cost);

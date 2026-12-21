@@ -35,7 +35,7 @@ namespace OpenFrontier.IP.SavedGames.V2.Model.Jobs
 
 		public double StartTime { get; set; }
 
-		public int RewardCredits { get; set; }
+		public long RewardCredits { get; set; }
 
 		public List<ModelMissionObjective> Objectives { get; set; } = new List<ModelMissionObjective>();
 

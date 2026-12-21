@@ -31,7 +31,7 @@ namespace OpenFrontier.IP.UI.Screens.FactionTransactions
 			FactionText.text = ((Item.OtherFaction != null) ? Item.OtherFaction.ShortName : "-");
 		}
 
-		public Color GetItemColor(int value, EngineASX engine)
+		public Color GetItemColor(long value, EngineASX engine)
 		{
 			if (value < 0)
 			{

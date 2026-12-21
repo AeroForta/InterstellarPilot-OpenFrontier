@@ -124,7 +124,7 @@ namespace OpenFrontier.IP.Engine.WorldSeeding.WorldSeedingLayers
 			}
 		}
 
-		public static ComponentBase ModUnitBayForFaction(Unit unit, ComponentBay componentBay, bool allowDowngrade, Faction faction, int availableCredits)
+		public static ComponentBase ModUnitBayForFaction(Unit unit, ComponentBay componentBay, bool allowDowngrade, Faction faction, long availableCredits)
 		{
 			BayCompatibleComponents unitBayComponents = EngineASX.Instance.CompatibleComponentCacher.GetUnitBayComponents(unit.UnitClass, componentBay.Id);
 			if (unitBayComponents != null)
@@ -153,7 +153,7 @@ namespace OpenFrontier.IP.Engine.WorldSeeding.WorldSeedingLayers
 			return false;
 		}
 
-		private static void PopulateComponentClassCache(Unit unit, ComponentBay componentBay, BayCompatibleComponents compatibleComponents, bool allowDowngrade, int? availableCredits = null)
+		private static void PopulateComponentClassCache(Unit unit, ComponentBay componentBay, BayCompatibleComponents compatibleComponents, bool allowDowngrade, long? availableCredits = null)
 		{
 			componentClassCache.Clear();
 			foreach (ComponentClass componentClass in compatibleComponents.ComponentClasses)
@@ -187,7 +187,7 @@ namespace OpenFrontier.IP.Engine.WorldSeeding.WorldSeedingLayers
 			}
 		}
 
-		public static bool CanAffordUpgrade(Unit unit, ComponentBay componentBay, ComponentClass componentClass, int availableCredits, out int upgradeCost)
+		public static bool CanAffordUpgrade(Unit unit, ComponentBay componentBay, ComponentClass componentClass, long availableCredits, out int upgradeCost)
 		{
 			upgradeCost = GetUpgradeCost(unit, componentBay, componentClass);
 			return availableCredits > upgradeCost;

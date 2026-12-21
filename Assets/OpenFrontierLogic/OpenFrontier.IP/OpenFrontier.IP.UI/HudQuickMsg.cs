@@ -81,11 +81,11 @@ namespace OpenFrontier.IP.UI
 			FillPool();
 		}
 
-		public void AddChangeInCreditsMessage(int changeInCredits)
+		public void AddChangeInCreditsMessage(long changeInCredits)
 		{
 			if (changeInCredits != 0)
 			{
-				AddMessage(string.Format("{0} Credit{1} {2}", TextFormattingHelper.FormatCredits(Mathf.Abs(changeInCredits)), (changeInCredits != 1) ? "s" : string.Empty, (changeInCredits > 0) ? "Added" : "Removed"));
+				AddMessage(string.Format("{0} Credit{1} {2}", TextFormattingHelper.FormatCredits(System.Math.Abs(changeInCredits)), (changeInCredits != 1) ? "s" : string.Empty, (changeInCredits > 0) ? "Added" : "Removed"));
 			}
 		}
 

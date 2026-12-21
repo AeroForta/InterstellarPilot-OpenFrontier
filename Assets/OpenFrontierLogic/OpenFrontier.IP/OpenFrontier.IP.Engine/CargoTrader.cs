@@ -299,7 +299,7 @@ namespace OpenFrontier.IP.Engine
 				}
 				if (GetBuyPrice(cargoClass, buyerFaction, maxPossibleBuyable, out var pricePerUnit))
 				{
-					return Mathf.Min(maxPossibleBuyable, unitComponents.Unit.Faction.Credits / pricePerUnit);
+					return (int)System.Math.Min((long)maxPossibleBuyable, unitComponents.Unit.Faction.Credits / pricePerUnit);
 				}
 			}
 			return 0;

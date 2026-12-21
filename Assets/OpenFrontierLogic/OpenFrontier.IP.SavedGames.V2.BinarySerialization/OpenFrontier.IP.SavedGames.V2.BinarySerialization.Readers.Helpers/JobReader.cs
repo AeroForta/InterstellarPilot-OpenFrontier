@@ -9,7 +9,7 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers.Helpers
 {
 	public static class JobReader
 	{
-		public static ModelJob Read(BinaryReader reader, JobType jobType, Dictionary<int, ModelSector> sectors, Dictionary<int, ModelFaction> factions, Dictionary<int, ModelUnit> units)
+		public static ModelJob Read(BinaryReader reader, JobType jobType, Dictionary<int, ModelSector> sectors, Dictionary<int, ModelFaction> factions, Dictionary<int, ModelUnit> units, bool creditsAreLong = false)
 		{
 			ModelJob modelJob = CreateJobFromJobType.CreateJob(jobType);
 			modelJob.Id = reader.ReadInt32();
@@ -18,8 +18,8 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers.Helpers
 			int key2 = reader.ReadInt32();
 			modelJob.Faction = factions.GetValueOrDefault(key2);
 			modelJob.ExpiryTime = reader.ReadDouble();
-			modelJob.RewardCredits = reader.ReadInt32();
-			modelJob.ProfitCredits = reader.ReadInt32();
+			modelJob.RewardCredits = (creditsAreLong ? reader.ReadInt64() : reader.ReadInt32());
+			modelJob.ProfitCredits = (creditsAreLong ? reader.ReadInt64() : reader.ReadInt32());
 			switch (modelJob.JobType)
 			{
 			case JobType.Courier:

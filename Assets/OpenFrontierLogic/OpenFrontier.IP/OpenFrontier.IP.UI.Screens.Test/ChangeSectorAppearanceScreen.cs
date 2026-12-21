@@ -140,11 +140,11 @@ namespace OpenFrontier.IP.UI.Screens.Test
 			SpaceReflectionProbe.Instance?.RequestRender();
 		}
 
-		private void EnterSectorSeedValueConfirm(EnterNumberScreen handler, bool enteredValue, int? newValue)
+		private void EnterSectorSeedValueConfirm(EnterNumberScreen handler, bool enteredValue, long? newValue)
 		{
-			if (enteredValue && newValue.HasValue && newValue.Value != EngineASX.Instance.ActiveSector.RandomSeed)
+			if (enteredValue && newValue.HasValue && Maths.ClampToInt(newValue.Value) != EngineASX.Instance.ActiveSector.RandomSeed)
 			{
-				EngineASX.Instance.ActiveSector.RandomSeed = newValue.Value;
+				EngineASX.Instance.ActiveSector.RandomSeed = Maths.ClampToInt(newValue.Value);
 				EngineASX.Instance.ActiveSector.GenerateSpaceBackground();
 				RefreshCurrentSeedText();
 			}

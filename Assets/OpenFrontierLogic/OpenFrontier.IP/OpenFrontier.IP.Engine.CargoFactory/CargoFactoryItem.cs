@@ -210,7 +210,7 @@ namespace OpenFrontier.IP.Engine.CargoFactory
 			{
 				if (input != null && input.CargoClass != null)
 				{
-					int creditsValue = input.CalculateConsumerRevenue(Engine.EconomySettings, profile.RevenueMultiplier);
+					long creditsValue = input.CalculateConsumerRevenue(Engine.EconomySettings, profile.RevenueMultiplier);
 					faction.ApplyTransaction(creditsValue, FactionTransactionType.Trade, null, cargoFactory.Unit, input.CargoClass, null, FactionTransactionTaxType.None, input.Quantity);
 				}
 			}

@@ -71,7 +71,7 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		public int CreditsValue
+		public long CreditsValue
 		{
 			get
 			{
@@ -79,7 +79,7 @@ namespace OpenFrontier.IP.Engine
 				{
 					return 0;
 				}
-				return Quantity * cargoClass.BasePrice;
+				return (long)Quantity * (long)cargoClass.BasePrice;
 			}
 		}
 

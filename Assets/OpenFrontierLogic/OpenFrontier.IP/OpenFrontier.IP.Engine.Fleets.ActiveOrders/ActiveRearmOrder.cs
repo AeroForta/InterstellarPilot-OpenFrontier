@@ -22,7 +22,7 @@ namespace OpenFrontier.IP.Engine.Fleets.ActiveOrders
 
 		private float nextAttemptRearmTime;
 
-		private int totalSpendOnRearming;
+		private long totalSpendOnRearming;
 
 		public Unit CurrentRearmLocation
 		{
@@ -150,7 +150,7 @@ namespace OpenFrontier.IP.Engine.Fleets.ActiveOrders
 					continue;
 				}
 				RearmItem value = RearmHelper.RearmItemsQueue.Dequeue().Value;
-				int? costToRearmUnit = RearmHelper.GetCostToRearmUnit(currentUnit, currentRearmLocation, value);
+				long? costToRearmUnit = RearmHelper.GetCostToRearmUnit(currentUnit, currentRearmLocation, value);
 				if (!costToRearmUnit.HasValue)
 				{
 					continue;

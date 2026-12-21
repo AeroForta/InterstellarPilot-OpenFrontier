@@ -359,12 +359,12 @@ namespace OpenFrontier.IP.Engine
 
 		public event FactionChangedHandler FactionChanged;
 
-		public int GetTotalBounty()
+		public long GetTotalBounty()
 		{
 			List<FactionBountyItem> bountiesOnPerson = engine.GetBountiesOnPerson(this);
 			if (bountiesOnPerson != null)
 			{
-				int num = 0;
+				long num = 0L;
 				{
 					foreach (FactionBountyItem item in bountiesOnPerson)
 					{

@@ -171,7 +171,7 @@ namespace OpenFrontier.IP.UI
 
 		private void RefreshTotalFactionBounty()
 		{
-			int totalBountyPlacedOnFaction = BountyHelper.GetTotalBountyPlacedOnFaction(CurrentItem);
+			long totalBountyPlacedOnFaction = BountyHelper.GetTotalBountyPlacedOnFaction(CurrentItem);
 			BountyPlacedOnFactionLabel.text = TextFormattingHelper.FormatCreditsWithDashForZero(totalBountyPlacedOnFaction, includeSuffix: true);
 		}
 
@@ -181,7 +181,7 @@ namespace OpenFrontier.IP.UI
 			BountyPlacedOnPlayerRoot.gameObject.SetActive(flag);
 			if (flag)
 			{
-				int totalBountyPlacedOnFactionByFaction = BountyHelper.GetTotalBountyPlacedOnFactionByFaction(Eng.LocalFaction, CurrentItem);
+				long totalBountyPlacedOnFactionByFaction = BountyHelper.GetTotalBountyPlacedOnFactionByFaction(Eng.LocalFaction, CurrentItem);
 				BountyPlacedOnPlayerLabel.text = TextFormattingHelper.FormatCredits(totalBountyPlacedOnFactionByFaction, includeSuffix: true);
 			}
 		}

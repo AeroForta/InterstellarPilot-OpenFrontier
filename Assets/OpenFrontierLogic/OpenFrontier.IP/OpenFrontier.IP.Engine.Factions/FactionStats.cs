@@ -26,7 +26,7 @@ namespace OpenFrontier.IP.Engine.Factions
 
 		private int totalShipsClaimed;
 
-		public int StartingCredits;
+		public long StartingCredits;
 
 		public long StartingNetWorth;
 

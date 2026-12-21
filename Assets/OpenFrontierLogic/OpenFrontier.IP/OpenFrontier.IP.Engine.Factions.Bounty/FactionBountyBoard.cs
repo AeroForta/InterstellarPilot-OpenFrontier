@@ -49,7 +49,7 @@ namespace OpenFrontier.IP.Engine.Factions.Bounty
 			}
 		}
 
-		internal FactionBountyItem AddBounty(Faction source, Person pilot, int bounty, double? timeOfSighting)
+		internal FactionBountyItem AddBounty(Faction source, Person pilot, long bounty, double? timeOfSighting)
 		{
 			if (pilot != null)
 			{

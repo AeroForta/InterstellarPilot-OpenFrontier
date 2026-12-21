@@ -68,7 +68,7 @@ namespace OpenFrontier.IP.UI.Screens.BuildMode
 
 		public static bool CanAffordToBuildMultiple(UnitClass unitClass)
 		{
-			return EngineASX.Instance.LocalFaction.Credits >= unitClass.SaleCost * 2;
+			return EngineASX.Instance.LocalFaction.Credits >= (long)unitClass.SaleCost * 2L;
 		}
 
 		public static bool CanBuildMultiple(UnitClass unitClass)
