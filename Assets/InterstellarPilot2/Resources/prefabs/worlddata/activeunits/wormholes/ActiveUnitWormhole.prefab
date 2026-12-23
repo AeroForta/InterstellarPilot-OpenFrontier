@@ -269,7 +269,7 @@ ParticleSystem:
     startSize:
       serializedVersion: 3
       minMaxState: 0
-      scalar: 198
+      scalar: 600
       minScalar: 1
       maxCurve:
         serializedVersion: 2
@@ -445,7 +445,7 @@ ParticleSystem:
     sphericalDirectionAmount: 0
     randomPositionAmount: 0
     radius:
-      value: 48
+      value: 96
       mode: 0
       spread: 0
       speed:
@@ -2436,8 +2436,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6fa68e43e510ab60bdd35265a446f87b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  UpperDistance: 1600
-  LowerDistance: 1500
+  UpperDistance: 3200
+  LowerDistance: 3000
   FadeOutRate: 1
   FadeInRate: 1
   Inverse: 1
@@ -2584,8 +2584,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 160b40afbbb46933f9d677b13c6b338d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  StopEmittingDistance: 1600
-  StartEmittingDistance: 1500
+  StopEmittingDistance: 3200
+  StartEmittingDistance: 3000
 --- !u!1 &1730242686860875
 GameObject:
   m_ObjectHideFlags: 0
