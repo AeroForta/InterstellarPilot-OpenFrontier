@@ -1,3 +1,4 @@
+using OpenFrontier.IP.Common.Factions;
 using UnityEngine;
 
 namespace OpenFrontier.IP.Engine.Settings
@@ -159,5 +160,22 @@ namespace OpenFrontier.IP.Engine.Settings
 
 		[Tooltip("Scales how much component damage an explosion deals, separately from hull damage. 0.25 makes explosions mostly a hull-damage event, which spares modules from being shredded.")]
 		public float ExplosionComponentDamageMultiplier = 0.25f;
+
+		[Tooltip("Off (the default): a player faction's fleets are not held to the cargo loot rules, as before. Their behaviour comes from each fleet's own collection preference and from the game's rule that a faction without an AI refuses cargo owned by a non-hostile faction. On: they follow the same rules as AI factions and are always honest (they take spoils only of fights they were in, never another faction's reserved ore). The human's own ship is never affected.")]
+		public bool PlayerFleetsFollowLootRules;
+
+		[Tooltip("Fleet roles that hold cargo on purpose and sell it through their normal orders: traders, miners, scavengers and equipment dealers. Every other AI role (war, escort, scout, bounty hunter, passenger transport, explorer) sells any tradable cargo it tractors in, at any virtue, and only collects ammo and equipment it can use unless its faction has terrible virtue. Player-controlled fleets are never touched.")]
+		public FactionStrategy SellerFleetStrategies = FactionStrategy.Trade | FactionStrategy.Mine | FactionStrategy.Scavenge | FactionStrategy.DealEquipment;
+
+		[Tooltip("How much of the hold usable ammo and equipment may take beyond the game's own rearm allowance for the fleet's role (FactionAIRearmer.GetFleetEquipmentUsageWhenRearming: traders and miners 0.1 to 0.3, scavengers 0.1 to 0.2, bounty hunters 0.5 to 0.9, war and escort 0.15 to 0.8). Above it, AI fleets stop collecting more and sell the excess. Equipment dealers are never limited.")]
+		[Range(0f, 1f)]
+		public float EquipmentAllowanceSlackFraction = 0.05f;
+
+		[Tooltip("Turns the periodic cargo clean-up on or off. Off keeps the collection rules but never sells anything automatically.")]
+		public bool CargoHygieneEnabled = true;
+
+		[Tooltip("A non-seller fleet sells its tradable cargo once it fills more than this share of its hold, 0 to 1. The idle-fleet sell order uses 0.1.")]
+		[Range(0f, 1f)]
+		public float CargoHygieneThresholdFraction = 0.1f;
 	}
 }

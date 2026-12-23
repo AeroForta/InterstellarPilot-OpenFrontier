@@ -163,8 +163,8 @@ namespace OpenFrontier.IP.Engine
 	}
 
 	/// <summary>
-	/// Decides whether an AI faction may collect a floating cargo item. Player factions are never
-	/// restricted. Cargo whose origin is Unknown is never restricted, so the old behaviour is the default.
+	/// Decides whether an AI faction may collect a floating cargo item. A player faction's fleets are exempt unless PlayerFleetsFollowLootRules is on.
+	/// Cargo whose origin is Unknown is never restricted, so the old behaviour is the default.
 	/// Every AI collection path (passive tractor scan, scan-time diversion, scavenge search, fleet scoring)
 	/// asks this first, before ownership or virtue rules run.
 	/// Written for a phone: the common case (Unknown origin) is one field read, and nothing here uses
@@ -205,7 +205,7 @@ namespace OpenFrontier.IP.Engine
 			{
 				return true;
 			}
-			if (ReferenceEquals(collector, null) || !collector.IsAIFactionType || collector.IsAPlayersFaction)
+			if (IsExempt(collector))
 			{
 				return true;
 			}
@@ -222,7 +222,7 @@ namespace OpenFrontier.IP.Engine
 			{
 				return true;
 			}
-			if (ReferenceEquals(collector, null) || !collector.IsAIFactionType || collector.IsAPlayersFaction)
+			if (IsExempt(collector))
 			{
 				return true;
 			}
@@ -241,7 +241,39 @@ namespace OpenFrontier.IP.Engine
 		public static bool HasTerribleVirtue(Faction f)
 		{
 			GameplaySettings settings = Settings;
-			return !ReferenceEquals(f, null) && !ReferenceEquals(settings, null) && f.Virtue < settings.TerribleVirtueThreshold;
+			return !ReferenceEquals(f, null) && !ReferenceEquals(settings, null) && IsOpportunist(f, settings);
+		}
+
+		/// <summary>
+		/// Faction virtue below the threshold. Never true for a player faction: the game never applied virtue to a player faction's fleets
+		/// (a player faction has no faction AI, so nothing asks for its virtue), so when they are held to these rules they are always honest.
+		/// </summary>
+		private static bool IsOpportunist(Faction f, GameplaySettings settings)
+		{
+			return f.Virtue < settings.TerribleVirtueThreshold && !f.IsAPlayersFaction;
+		}
+
+		/// <summary>
+		/// A faction that is neither an AI type nor a player's is always exempt. A player faction's fleets are exempt too, as they were before,
+		/// unless PlayerFleetsFollowLootRules is on: the player already controls them through each fleet's collection preference, and the game
+		/// already makes them refuse cargo owned by a non-hostile faction. The human's own ship never goes through the gate.
+		/// </summary>
+		private static bool IsExempt(Faction collector)
+		{
+			if (ReferenceEquals(collector, null))
+			{
+				return true;
+			}
+			if (collector.IsAIFactionType)
+			{
+				return false;
+			}
+			if (!collector.IsAPlayersFaction)
+			{
+				return true;
+			}
+			GameplaySettings settings = Settings;
+			return ReferenceEquals(settings, null) || !settings.PlayerFleetsFollowLootRules;
 		}
 
 		/// <summary>Scavenger factions and factions with terrible virtue loot a fight they were not part of, after waiting.</summary>
@@ -256,7 +288,7 @@ namespace OpenFrontier.IP.Engine
 			{
 				return false;
 			}
-			return f.Virtue < settings.TerribleVirtueThreshold || IsLootingScavenger(f, settings, null);
+			return IsOpportunist(f, settings) || IsLootingScavenger(f, settings, null);
 		}
 
 		/// <summary>
@@ -296,7 +328,7 @@ namespace OpenFrontier.IP.Engine
 			// How long a faction that took no part in the fight waits. Never shorter than the killer's head start,
 			// so the fight's participants always get first claim.
 			double bystanderDelay = (double)System.Math.Max(settings.BystanderLootDelaySeconds, settings.KillerExclusiveSeconds);
-			bool terribleVirtue = f.Virtue < settings.TerribleVirtueThreshold;
+			bool terribleVirtue = IsOpportunist(f, settings);
 			if (claim.ExclusiveFactionId >= 0)
 			{
 				// A player's kill or eject. Honest AI never; a faction with terrible virtue takes anything once the fight is over.
@@ -331,7 +363,7 @@ namespace OpenFrontier.IP.Engine
 			{
 				return true;
 			}
-			return f.Virtue < settings.TerribleVirtueThreshold;
+			return IsOpportunist(f, settings);
 		}
 	}
 }

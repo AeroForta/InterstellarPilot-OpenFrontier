@@ -3,6 +3,8 @@ using OpenFrontier.IP.Common.Factions;
 using OpenFrontier.IP.Engine.AI.ActiveOrders;
 using OpenFrontier.IP.Engine.Fleets.ActiveOrders;
 using OpenFrontier.IP.Engine.Fleets.FleetOrders;
+using OpenFrontier.IP.Engine.Settings;
+using OpenFrontier.IP.Engine.UnitComponents;
 using UnityEngine;
 
 namespace OpenFrontier.IP.Engine.Core
@@ -235,6 +237,105 @@ namespace OpenFrontier.IP.Engine.Core
 			{
 				EngineASX.Instance.DebugInfo.NumTimesFleetDumpedIncompatibleAmmo++;
 			}
+		}
+
+		/// <summary>
+		/// Sells every tradable item that is not equipment or ammo, at the same 80% the other dumps use. For fleets whose role never
+		/// sells what it tractors in: ore, goods and scrap. Usable ammo and equipment are left alone.
+		/// </summary>
+		public static void DumpTradableNonEquipmentCargo(this Fleet fleet)
+		{
+			List<CargoClass> list = new List<CargoClass>(4);
+			foreach (UnitComponentHolder ship in fleet.Ships)
+			{
+				if (!(ship != null) || !(ship.CargoBayComponent != null) || !(ship.CargoBayComponent.TradableCargoLoad > 0f))
+				{
+					continue;
+				}
+				list.Clear();
+				foreach (KeyValuePair<CargoClass, int> cargo in ship.CargoBayComponent.Cargos)
+				{
+					CargoClass key = cargo.Key;
+					if (key.IsTraded && !key.IsEquipment && cargo.Value > 0)
+					{
+						if (fleet.Faction != null)
+						{
+							long creditsValue = Maths.ScaleRound((long)cargo.Value * (long)key.BasePrice, 0.8);
+							fleet.Faction.ApplyTransaction(creditsValue, FactionTransactionType.Trade, null, ship.Unit, key, null, FactionTransactionTaxType.None, cargo.Value);
+						}
+						list.Add(key);
+					}
+				}
+				foreach (CargoClass item in list)
+				{
+					ship.CargoBayComponent.SetCount(item, 0);
+				}
+			}
+			fleet.InvalidateCargoUsageStats();
+		}
+
+		/// <summary>
+		/// Sells the usable ammo and equipment a ship holds beyond its allowance (a fraction of that ship's hold),
+		/// at 80%, so the hold stays free for cargo. Ships within the allowance are not touched.
+		/// </summary>
+		public static void DumpExcessCompatibleEquipment(this Fleet fleet, float allowedFraction)
+		{
+			foreach (NpcPilot npcPilot in fleet.NpcPilots)
+			{
+				Unit unit = npcPilot.CurrentUnit;
+				if (!(unit != null) || !(unit.CargoBayComponent != null) || !(unit.CargoBayComponent.EquipmentLoad > 0f))
+				{
+					continue;
+				}
+				CargoBayComponent bay = unit.CargoBayComponent;
+				// Total equipment is at least the usable part, so a hold under its allowance can be skipped without scanning its cargo.
+				if (bay.EquipmentLoad <= bay.Capacity * allowedFraction)
+				{
+					continue;
+				}
+				float usable = 0f;
+				foreach (KeyValuePair<CargoClass, int> cargo in bay.Cargos)
+				{
+					if (cargo.Key.IsEquipment && npcPilot.IsCargoClassCompatible(cargo.Key))
+					{
+						usable += cargo.Key.Volume * (float)cargo.Value;
+					}
+				}
+				float excess = FleetCargoPolicy.ExcessEquipmentVolume(usable, bay.Capacity, allowedFraction);
+				if (excess <= 0f)
+				{
+					continue;
+				}
+				List<KeyValuePair<CargoClass, int>> held = new List<KeyValuePair<CargoClass, int>>(4);
+				foreach (KeyValuePair<CargoClass, int> cargo2 in bay.Cargos)
+				{
+					if (cargo2.Key.IsEquipment && cargo2.Value > 0 && npcPilot.IsCargoClassCompatible(cargo2.Key))
+					{
+						held.Add(cargo2);
+					}
+				}
+				foreach (KeyValuePair<CargoClass, int> item in held)
+				{
+					if (excess <= 0f)
+					{
+						break;
+					}
+					float volume = Mathf.Max(item.Key.Volume, 0.0001f);
+					int remove = Mathf.Min(item.Value, Mathf.CeilToInt(excess / volume));
+					if (remove <= 0)
+					{
+						continue;
+					}
+					if (fleet.Faction != null)
+					{
+						long creditsValue = Maths.ScaleRound((long)remove * (long)item.Key.BasePrice, 0.8);
+						fleet.Faction.ApplyTransaction(creditsValue, FactionTransactionType.Trade, null, unit, item.Key, null, FactionTransactionTaxType.None, remove);
+					}
+					bay.SetCount(item.Key, item.Value - remove);
+					excess -= (float)remove * volume;
+				}
+			}
+			fleet.InvalidateCargoUsageStats();
 		}
 
 		public static void DumpAllTradeableCargo(this Fleet fleet)

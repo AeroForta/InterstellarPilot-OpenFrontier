@@ -2788,6 +2788,11 @@ namespace OpenFrontier.IP.Engine
 			{
 				if (IsCargoClassCompatible(cargoClass))
 				{
+					// Usable ammo scores very high, which would otherwise fill a trader's or miner's hold with it.
+					if (fleet != null && fleet.IsConsumableCargoFull())
+					{
+						return float.MinValue;
+					}
 					return 10000f + (float)availableQuantity;
 				}
 				long num2 = (long)cargoClass.BasePrice * (long)availableQuantity;

@@ -904,7 +904,9 @@ namespace OpenFrontier.IP.Engine.Factions
 			fleet.Settings.AllowCombatInterception = true;
 			fleet.Settings.AllowAttack = true;
 			fleet.Settings.Aggression = GetFleetAggression(fleet);
-			fleet.Settings.CargoCollectionPreference = FleetCargoCollectionPreference.CompatibleEquipment | FleetCargoCollectionPreference.IncompatibleEquipment | FleetCargoCollectionPreference.TradableCargo;
+			// By role: fleets that do not hold cargo on purpose (war, escort, scout, bounty hunter...) only collect ammo and equipment they can use.
+			// Factions with terrible virtue (bandits and the like) keep collecting everything, because looting is what they do; the clean-up sells it.
+			fleet.Settings.CargoCollectionPreference = FleetCargoPolicy.GetCollectionPreference(fleet.FleetStrategy, CargoLootGate.HasTerribleVirtue(faction), EngineASX.Instance.GameSettings.GameplaySettings);
 		}
 
 		private float GetFleetAggression(Fleet fleet)
@@ -1456,6 +1458,7 @@ namespace OpenFrontier.IP.Engine.Factions
 			CreatePilotsAndHandleSurplusShips(!faction.IsFreelancer);
 			CreateFleets();
 			nextCheckForIdles = Time.time + 5f;
+			CleanUpCargoOfOneFleet();
 			if (idleFleetQueueChecker.Count == 0)
 			{
 				foreach (Fleet fleet2 in faction.Fleets)
@@ -1471,6 +1474,53 @@ namespace OpenFrontier.IP.Engine.Factions
 			if (fleet != null && fleet.IdleAndNoObjectives && CanOrderFleet(fleet))
 			{
 				AssignOrdersToIdleFleet(fleet);
+			}
+		}
+
+		private int cargoHygieneIndex;
+
+		/// <summary>
+		/// Checks one fleet per call, round robin, so a faction with many fleets costs one fleet every 5 s.
+		/// Roles that do not hold cargo on purpose (anything but trade, mine, scavenge and equipment dealing) sell the tradable cargo they tractored in,
+		/// whatever their faction's virtue, and every role except equipment dealers sells usable ammo above the game's rearm allowance for it.
+		/// Rearm-bought ammo is within that allowance by construction, so only tractored surplus is sold.
+		/// Skipped: fleets in combat, fleets already on their way to sell (they get the better price at the station), and a player faction's fleets.
+		/// Reads only 60-second cached cargo stats.
+		/// </summary>
+		private void CleanUpCargoOfOneFleet()
+		{
+			// A player faction's fleets are never cleaned automatically: the player decides what they carry, through each fleet's collection preference.
+			if (faction.IsAPlayersFaction)
+			{
+				return;
+			}
+			var settings = EngineASX.Instance.GameSettings.GameplaySettings;
+			List<Fleet> fleets = faction.Fleets;
+			if (!settings.CargoHygieneEnabled || fleets.Count == 0)
+			{
+				return;
+			}
+			cargoHygieneIndex = (cargoHygieneIndex + 1) % fleets.Count;
+			Fleet fleet = fleets[cargoHygieneIndex];
+			if (fleet == null || !CanUseFleet(fleet) || fleet.InCombat || fleet.ActiveOrder is ActiveSellCargoOrder)
+			{
+				return;
+			}
+			FactionStrategy strategy = fleet.FleetStrategy;
+			if (FleetCargoPolicy.ShouldSellTradableCargo(strategy, settings))
+			{
+				if (FleetCargoPolicy.IsWorthSelling(fleet.GetCachedTradableCargoLoad(), fleet.GetCachedTotalCargoCapacity(), settings.CargoHygieneThresholdFraction))
+				{
+					fleet.DumpTradableNonEquipmentCargo();
+				}
+				if (fleet.GetCachedIncompatibleEquipmentValue() > 0f)
+				{
+					fleet.DumpAllIncompatibleAmmo();
+				}
+			}
+			if (FleetCargoPolicy.AppliesEquipmentAllowance(strategy))
+			{
+				fleet.DumpExcessCompatibleEquipment(FleetCargoPolicy.AllowedEquipmentFraction(FactionAIRearmer.GetFleetEquipmentUsageWhenRearming(fleet), settings));
 			}
 		}
 

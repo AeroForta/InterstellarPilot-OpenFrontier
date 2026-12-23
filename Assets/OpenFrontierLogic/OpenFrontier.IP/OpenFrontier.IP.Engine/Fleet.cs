@@ -660,10 +660,17 @@ namespace OpenFrontier.IP.Engine
 			return true;
 		}
 
+		private bool IsOrderedToCollect(Unit cargoUnit)
+		{
+			ActiveCollectCargoOrder collectOrder = activeOrder as ActiveCollectCargoOrder;
+			return !ReferenceEquals(collectOrder, null) && collectOrder.CollectCargoObjective != null && collectOrder.CollectCargoObjective.TargetUnit == cargoUnit;
+		}
+
 		public float ScoreCargoToCollect(NpcPilot aIUnitController, Unit cargoUnit, CargoClass cargoClass, int availableQuantity, CargoOwnership cargoOwnership)
 		{
 			// First, so that an order which answers MaxValue (specific-cargo trade orders) cannot bypass it.
-			if (!CargoLootGate.MayCollect(faction, cargoUnit, cargoOwnership, this))
+			// The one exception is a collect order aimed at exactly this cargo: the player gave it, or the AI created it after passing this same check.
+			if (!IsOrderedToCollect(cargoUnit) && !CargoLootGate.MayCollect(faction, cargoUnit, cargoOwnership, this))
 			{
 				return float.MinValue;
 			}
@@ -2795,6 +2802,26 @@ namespace OpenFrontier.IP.Engine
 		{
 			CacheCargoUsageStats();
 			return cachedIncompatibleEquipmentLoad;
+		}
+
+		/// <summary>Same value as GetCachedCompatibleEquipmentLoad, but refreshed at most every 60 s like the other cargo stats. That one rescans every ship on every call.</summary>
+		public float GetCachedCompatibleEquipmentLoadThrottled()
+		{
+			CacheCargoStatsIfStale();
+			return cachedCompatibleEquipmentLoad;
+		}
+
+		/// <summary>
+		/// True when this AI fleet already carries as much usable ammo and equipment as its role should: the game's own rearm allowance for the role
+		/// (FactionAIRearmer.GetFleetEquipmentUsageWhenRearming) plus a little slack. A player's fleets are never limited. Reads only 60-second cached stats.
+		/// </summary>
+		public bool IsConsumableCargoFull()
+		{
+			if (faction.IsAPlayersFaction || !FleetCargoPolicy.AppliesEquipmentAllowance(FleetStrategy))
+			{
+				return false;
+			}
+			return FleetCargoPolicy.IsConsumableCargoFull(FactionAIRearmer.GetFleetEquipmentUsageWhenRearming(this), GetCachedCompatibleEquipmentLoadThrottled(), GetCachedTotalCargoCapacity(), EngineASX.Instance.GameSettings.GameplaySettings);
 		}
 
 		public float GetCachedCompatibleEquipmentLoad()
