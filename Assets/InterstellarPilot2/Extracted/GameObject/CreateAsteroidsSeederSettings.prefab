@@ -47,4 +47,4 @@ MonoBehaviour:
   MinAsteroidCount: 3
   MaxAsteroidCount: 20
   MinDistanceBetweenAsteroids: 1750
-  AsteroidCountReferenceRadius: 1000
+  AsteroidCountReferenceRadius: 10000
