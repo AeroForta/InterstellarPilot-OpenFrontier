@@ -48,11 +48,11 @@ MonoBehaviour:
   - productionTime: 60
     Inputs:
     - CargoClass: {fileID: 114724804207875695, guid: c42bbf7f954af014baf980591124f1d9, type: 2}
-      Quantity: 14
+      Quantity: 140
       QuantityWeighting: 1
     Outputs:
     - CargoClass: {fileID: 114724804207875695, guid: b5a56cb7a538bbe47b8258f182dda094, type: 2}
-      Quantity: 24
+      Quantity: 240
       QuantityWeighting: 1
     ProfitPerCycle: 1004.999
     ProfitPerMinute: 1004.999

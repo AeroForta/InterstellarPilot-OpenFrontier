@@ -48,11 +48,11 @@ MonoBehaviour:
   - productionTime: 60.000004
     Inputs:
     - CargoClass: {fileID: 114724804207875695, guid: 27327d1e1c17cab4b865f69a8ef15e92, type: 2}
-      Quantity: 20
+      Quantity: 200
       QuantityWeighting: 1
     Outputs:
     - CargoClass: {fileID: 114724804207875695, guid: c42bbf7f954af014baf980591124f1d9, type: 2}
-      Quantity: 34
+      Quantity: 340
       QuantityWeighting: 1
     ProfitPerCycle: 1245
     ProfitPerMinute: 1244.9999
@@ -62,11 +62,11 @@ MonoBehaviour:
   - productionTime: 60.000004
     Inputs:
     - CargoClass: {fileID: 114724804207875695, guid: 27327d1e1c17cab4b865f69a8ef15e92, type: 2}
-      Quantity: 20
+      Quantity: 200
       QuantityWeighting: 1
     Outputs:
     - CargoClass: {fileID: 114724804207875695, guid: 4dfba3b46236da44b999d5ba96c2ed6f, type: 2}
-      Quantity: 34
+      Quantity: 340
       QuantityWeighting: 1
     ProfitPerCycle: 1245
     ProfitPerMinute: 1244.9999

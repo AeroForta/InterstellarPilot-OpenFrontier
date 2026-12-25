@@ -48,7 +48,7 @@ MonoBehaviour:
   - productionTime: 30
     Inputs:
     - CargoClass: {fileID: 114724804207875695, guid: 70a95f49d68344642951da6d999d3c11, type: 2}
-      Quantity: 23
+      Quantity: 230
       QuantityWeighting: 1
     Outputs: []
     ProfitPerCycle: 4622.998
@@ -59,7 +59,7 @@ MonoBehaviour:
   - productionTime: 30
     Inputs:
     - CargoClass: {fileID: 114724804207875695, guid: a6d7f44a9679ab345bef413e96785a77, type: 2}
-      Quantity: 20
+      Quantity: 200
       QuantityWeighting: 1
     Outputs: []
     ProfitPerCycle: 4680
@@ -70,7 +70,7 @@ MonoBehaviour:
   - productionTime: 30
     Inputs:
     - CargoClass: {fileID: 114724804207875695, guid: 6d7d703860a866f4da9e7854c397a83f, type: 2}
-      Quantity: 27
+      Quantity: 270
       QuantityWeighting: 1
     Outputs: []
     ProfitPerCycle: 4657.5
@@ -81,7 +81,7 @@ MonoBehaviour:
   - productionTime: 30
     Inputs:
     - CargoClass: {fileID: 114724804207875695, guid: 6a724e1d36b482547a4ba49fe59a1bd3, type: 2}
-      Quantity: 23
+      Quantity: 230
       QuantityWeighting: 1
     Outputs: []
     ProfitPerCycle: 4622.998
@@ -92,7 +92,7 @@ MonoBehaviour:
   - productionTime: 30.000002
     Inputs:
     - CargoClass: {fileID: 114724804207875695, guid: 27327d1e1c17cab4b865f69a8ef15e92, type: 2}
-      Quantity: 50
+      Quantity: 500
       QuantityWeighting: 1
     Outputs: []
     ProfitPerCycle: 4500
@@ -103,7 +103,7 @@ MonoBehaviour:
   - productionTime: 30
     Inputs:
     - CargoClass: {fileID: 114724804207875695, guid: b5a56cb7a538bbe47b8258f182dda094, type: 2}
-      Quantity: 24
+      Quantity: 240
       QuantityWeighting: 1
     Outputs: []
     ProfitPerCycle: 4679.998
@@ -114,7 +114,7 @@ MonoBehaviour:
   - productionTime: 29.999998
     Inputs:
     - CargoClass: {fileID: 114724804207875695, guid: bc2a9ebd0fe75554f84865cd48fae880, type: 2}
-      Quantity: 16
+      Quantity: 160
       QuantityWeighting: 1
     Outputs: []
     ProfitPerCycle: 4704

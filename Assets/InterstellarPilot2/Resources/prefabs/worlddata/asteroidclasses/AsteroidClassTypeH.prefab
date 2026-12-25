@@ -117,10 +117,10 @@ MonoBehaviour:
   - {fileID: 4709867586078768}
   AsteroidType: {fileID: 114724804207875695, guid: 0d8324338c6f7be48844e5f934d56459, type: 3}
   ProbabilityOfYield: 0.08
-  MaxYieldQuantity: 5
-  MinYieldQuantity: 1
-  MinTotalYield: 100000000
-  MaxTotalYield: 600000000
+  MaxYieldQuantity: 50
+  MinYieldQuantity: 10
+  MinTotalYield: 1000000000000
+  MaxTotalYield: 6000000000000
   YieldExplosionClass: {fileID: 114724804207875695, guid: 9eced6144407d3a429fda9b0a090d55e, type: 3}
   AsteroidYieldItems:
   - cargoClass: {fileID: 114724804207875695, guid: 3a72a0643002b1144a4b2feb98e81203, type: 3}
