@@ -63,16 +63,12 @@ namespace OpenFrontier.IP.Engine.CargoLeakage
             {
                 CargoClass cargoClass = cargoClassCache[cargoClassCache.Count - 1];
 
-                int countOf = damagedUnit.CargoBayComponent.GetCountOf(cargoClass);
+                long countOf = damagedUnit.CargoBayComponent.GetCountOf(cargoClass);
 
-                int num2 = Mathf.RoundToInt(
-                    Mathf.Lerp(
-                        1f,
-                        countOf,
-                        Mathf.Pow(Random.value, CargoLeakageSettings.CargoVolumePower)
-                        * CargoLeakageSettings.MaxPercentageLeaked
-                    )
-                );
+                double leakFraction = Mathf.Clamp01(
+                    Mathf.Pow(Random.value, CargoLeakageSettings.CargoVolumePower)
+                    * CargoLeakageSettings.MaxPercentageLeaked);
+                long num2 = (long)System.Math.Round(1.0 + (countOf - 1) * leakFraction);
 
                 if (num2 > 0)
                 {
@@ -90,7 +86,7 @@ namespace OpenFrontier.IP.Engine.CargoLeakage
         }
 
 
-        private static float ScoreProbabilityOfCargoLeak(CargoClass cargoClass, int quantity)
+        private static float ScoreProbabilityOfCargoLeak(CargoClass cargoClass, long quantity)
 		{
 			return cargoClass.Volume * (float)quantity + Random.value * 4f + (cargoClass.IsEquipment ? (-4f) : 0f);
 		}

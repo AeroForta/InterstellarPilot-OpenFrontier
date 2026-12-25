@@ -19,7 +19,7 @@ namespace OpenFrontier.IP.Engine
 			return UnityRichTextHelper.Color((scene != null) ? scene.Name : "[Unknown sector]", GameController.Instance.GameSettings.TextSceneColor);
 		}
 
-		public static string FormatCargoAmount(int amount)
+		public static string FormatCargoAmount(long amount)
 		{
 			return FormatNumber(amount);
 		}

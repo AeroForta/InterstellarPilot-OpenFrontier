@@ -51,17 +51,17 @@ namespace OpenFrontier.IP.UI.Screens.Test.ChangeUnitCargo
 			}
 		}
 
-		public int GetSelectedCargoQuantity()
+		public long GetSelectedCargoQuantity()
 		{
 			if (CargoItemList.FirstSelectedItem == null)
 			{
 				return 0;
 			}
-			int maxCountOfCargoItem = GetMaxCountOfCargoItem(CargoItemList.FirstSelectedItem);
-			return Mathf.RoundToInt(Mathf.Lerp(1f, maxCountOfCargoItem, SelectedCargoQuantitySlider.value));
+			long maxCountOfCargoItem = GetMaxCountOfCargoItem(CargoItemList.FirstSelectedItem);
+			return (long)System.Math.Round(1.0 + (maxCountOfCargoItem - 1) * (double)Mathf.Clamp01(SelectedCargoQuantitySlider.value));
 		}
 
-		private int GetMaxCountOfCargoItem(CargoBayItem item)
+		private long GetMaxCountOfCargoItem(CargoBayItem item)
 		{
 			float num = unit.CargoBayComponent.Capacity;
 			CargoBayItem[] cargoItems = unit.CargoBayComponent.GetCargoItems();
@@ -74,7 +74,7 @@ namespace OpenFrontier.IP.UI.Screens.Test.ChangeUnitCargo
 			}
 			if (item.CargoClass.Volume > 0f)
 			{
-				return (int)(num / item.CargoClass.Volume);
+				return (long)(num / item.CargoClass.Volume);
 			}
 			return 1000;
 		}
@@ -238,7 +238,7 @@ namespace OpenFrontier.IP.UI.Screens.Test.ChangeUnitCargo
 			}
 			SelectedLabel.text = CargoItemList.FirstSelectedItem.CargoClass.ClassName;
 			SelectedCargoIconImage.sprite = EngineASX.Instance.EngineResources.GetCargoSpriteOrDefault(CargoItemList.FirstSelectedItem.CargoClass);
-			int maxCountOfCargoItem = GetMaxCountOfCargoItem(CargoItemList.FirstSelectedItem);
+			long maxCountOfCargoItem = GetMaxCountOfCargoItem(CargoItemList.FirstSelectedItem);
 			if (maxCountOfCargoItem > 0)
 			{
 				if (maxCountOfCargoItem == 1)
@@ -266,7 +266,7 @@ namespace OpenFrontier.IP.UI.Screens.Test.ChangeUnitCargo
 		{
 			if (unit != null && CargoItemList.FirstSelectedItem != null)
 			{
-				int selectedCargoQuantity = GetSelectedCargoQuantity();
+				long selectedCargoQuantity = GetSelectedCargoQuantity();
 				CargoItemList.FirstSelectedItem.Quantity = selectedCargoQuantity;
 				RefreshSelectCargoQuantityText();
 				RefreshCargoUsageSlider();

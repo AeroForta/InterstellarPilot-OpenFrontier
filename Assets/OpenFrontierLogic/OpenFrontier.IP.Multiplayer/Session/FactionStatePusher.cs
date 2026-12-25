@@ -139,7 +139,7 @@ namespace OpenFrontier.IP.Multiplayer
 
 			if (bay != null)
 			{
-				foreach (KeyValuePair<CargoClass, int> entry in bay.Cargos)
+				foreach (KeyValuePair<CargoClass, long> entry in bay.Cargos)
 				{
 					if (entry.Key == null || entry.Value <= 0)
 					{
@@ -192,7 +192,7 @@ namespace OpenFrontier.IP.Multiplayer
 				return string.Empty;
 			}
 
-			foreach (KeyValuePair<CargoClass, int> entry in bay.Cargos)
+			foreach (KeyValuePair<CargoClass, long> entry in bay.Cargos)
 			{
 				if (entry.Key == null)
 				{

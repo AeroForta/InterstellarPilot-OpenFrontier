@@ -68,7 +68,7 @@ namespace OpenFrontier.IP.Engine
 			return false;
 		}
 
-		public static int GetCargoCountOf(this Unit unit, CargoClass cargoClass)
+		public static long GetCargoCountOf(this Unit unit, CargoClass cargoClass)
 		{
 			if (unit.Components != null)
 			{

@@ -34,7 +34,7 @@ namespace OpenFrontier.IP.Engine
 				{
 					continue;
 				}
-				int countOf = unit.CargoBayComponent.GetCountOf(cargoClass);
+				long countOf = unit.CargoBayComponent.GetCountOf(cargoClass);
 				if ((tradeType != TradeType.Buy && countOf < minQuantityAtLocation) || !(trader != excludeTrader))
 				{
 					continue;
@@ -77,7 +77,7 @@ namespace OpenFrontier.IP.Engine
 					{
 						continue;
 					}
-					int cargoCountOf = unit.GetCargoCountOf(cargoClass);
+					long cargoCountOf = unit.GetCargoCountOf(cargoClass);
 					if (cargoCountOf <= 0 || !((float)cargoCountOf * cargoClass.Volume > (float)minVolume))
 					{
 						continue;

@@ -145,15 +145,15 @@ namespace OpenFrontier.IP.Engine.WorldSeeding.WorldSeedingLayers
 				}
 				float value = cargoClassById.Rarity * settings.CargoRarityMultiplier;
 				num *= 1f - Mathf.Clamp(value, 0f, 0.9f);
-				int preferredQuantity = Mathf.Min((int)num, unitComponentHolder.CargoBayComponent.GetFreeSpaceFor(cargoClassById));
+				long preferredQuantity = System.Math.Min((long)num, unitComponentHolder.CargoBayComponent.GetFreeSpaceFor(cargoClassById));
 				AddCargo(unitComponentHolder, cargoClassById, preferredQuantity, settings, num2 * settings.GeneralCargoPowerMultiplier);
 			}
 		}
 
-		private static void AddCargo(UnitComponentHolder unitComponentHolder, CargoClass cargoClass, int preferredQuantity, WorldTraderCargoSeederSettings settings, float powerMultiplier = 1f)
+		private static void AddCargo(UnitComponentHolder unitComponentHolder, CargoClass cargoClass, long preferredQuantity, WorldTraderCargoSeederSettings settings, float powerMultiplier = 1f)
 		{
-			int num = (int)(settings.InitialTraderCargoMaxStockMultiplier * (float)preferredQuantity);
-			int num2 = (int)(settings.InitialTraderCargoMinStockMultiplier * (float)preferredQuantity);
+			long num = (long)(PreciseValue.Of(settings.InitialTraderCargoMaxStockMultiplier) * preferredQuantity);
+			long num2 = (long)(PreciseValue.Of(settings.InitialTraderCargoMinStockMultiplier) * preferredQuantity);
 			float value = Random.value;
 			if (value < 0.05f)
 			{
@@ -163,7 +163,8 @@ namespace OpenFrontier.IP.Engine.WorldSeeding.WorldSeedingLayers
 			{
 				powerMultiplier *= 4f;
 			}
-			int amount = (int)Mathf.Lerp(num2, num, Mathf.Pow(p: Mathf.Lerp(settings.InitialTraderCargoPowerMax, settings.InitialTraderCargoPowerMin, Mathf.Clamp01(settings.InitialTraderCargoPower01)) * powerMultiplier, f: Random.value));
+			float fraction = Mathf.Clamp01(Mathf.Pow(p: Mathf.Lerp(settings.InitialTraderCargoPowerMax, settings.InitialTraderCargoPowerMin, Mathf.Clamp01(settings.InitialTraderCargoPower01)) * powerMultiplier, f: Random.value));
+			long amount = (long)(num2 + (double)(num - num2) * fraction);
 			unitComponentHolder.CargoBayComponent.AddToCargoIfFits(cargoClass, amount);
 		}
 	}

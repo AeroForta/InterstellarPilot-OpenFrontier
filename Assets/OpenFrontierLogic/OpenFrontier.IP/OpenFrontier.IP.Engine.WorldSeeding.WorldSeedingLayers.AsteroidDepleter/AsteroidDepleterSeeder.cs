@@ -55,7 +55,7 @@ namespace OpenFrontier.IP.Engine.WorldSeeding.WorldSeedingLayers.AsteroidDeplete
 				else if (component.RemainingYield > 0)
 				{
 					float num2 = Maths.RandomFloatWithPower(depletionSettings.MinDepletionPercentage, depletionSettings.MaxDepletionPercentage, depletionSettings.DepletionPercentagePower);
-					component.RemainingYield = Mathf.RoundToInt((float)component.RemainingYield * num2);
+					component.RemainingYield = (long)System.Math.Round((double)component.RemainingYield * num2);
 					EngineASX.Instance.DebugInfo.AsteroidDepleterSeeder_NumAsteroidsDepleted++;
 				}
 			}

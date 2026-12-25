@@ -87,8 +87,8 @@ namespace OpenFrontier.IP.Engine.WorldSeeding.WorldSeedingLayers
 				{
 					if (item != null)
 					{
-						int b = Mathf.RoundToInt((float)item.Quantity * Random.Range(settings.MinCargoLoadoutMultiplier, settings.MaxCargoLoadoutMultiplier));
-						int num = Mathf.Min(unit.Components.CargoBayComponent.GetFreeSpaceFor(item.CargoClass, maxEquipmentUsage), b);
+						long b = (long)System.Math.Round((double)item.Quantity * Random.Range(settings.MinCargoLoadoutMultiplier, settings.MaxCargoLoadoutMultiplier));
+						long num = System.Math.Min(unit.Components.CargoBayComponent.GetFreeSpaceFor(item.CargoClass, maxEquipmentUsage), b);
 						if (num > 0)
 						{
 							unit.Components.CargoBayComponent.AddToCargoIfFits(item.CargoClass, num);

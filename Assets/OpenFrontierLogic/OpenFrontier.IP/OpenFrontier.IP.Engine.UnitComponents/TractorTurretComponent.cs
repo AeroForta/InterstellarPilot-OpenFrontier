@@ -90,8 +90,8 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 		{
 			Unit unit = Unit;
 			Faction faction = cargo.Unit.Faction;
-			int quantity = cargo.Quantity;
-			int transferredUnits = cargo.CollectAndDestroyIfEmpty(unit.CargoBayComponent);
+			long quantity = cargo.Quantity;
+			long transferredUnits = cargo.CollectAndDestroyIfEmpty(unit.CargoBayComponent);
 			Engine.HandleCargoTractoredByUnit(cargo, faction, cargo.CargoClass, unit, quantity, transferredUnits);
 			cargo.DestroyIfEmpty();
 			TractorTarget = null;

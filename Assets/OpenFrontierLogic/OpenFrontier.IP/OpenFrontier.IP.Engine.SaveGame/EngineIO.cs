@@ -10,7 +10,7 @@ namespace OpenFrontier.IP.Engine.SaveGame
 {
 	public static class EngineIO
 	{
-		public static Version SaveVersion = new Version(2, 0, 45);
+		public static Version SaveVersion = new Version(2, 0, 46);
 
 		public static Version MinCompatibleSaveVersion = new Version(1, 7, 21);
 

@@ -32,7 +32,11 @@ namespace OpenFrontier.IP.Engine.CustomUnitVariants
 			for (int num4 = 0; num4 < num3; num4++)
 			{
 				CargoClass cargoClass = reader.ReadCargoClassFromId(EngineASX.Instance);
-				int quantity = reader.ReadInt32();
+				long quantity = reader.ReadInt32();
+				if (quantity == int.MinValue)
+				{
+					quantity = reader.ReadInt64();
+				}
 				if (cargoClass != null && !customUnitVariant.CargoItems.Any((CargoBayItem e) => e.CargoClass == cargoClass))
 				{
 					customUnitVariant.CargoItems.Add(new CargoBayItem

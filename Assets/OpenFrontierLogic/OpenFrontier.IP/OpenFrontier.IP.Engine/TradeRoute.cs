@@ -19,7 +19,7 @@ namespace OpenFrontier.IP.Engine
 
 		public CargoTrader SellLocation;
 
-		public int UnitsAvailable;
+		public long UnitsAvailable;
 
 		public override string ToString()
 		{

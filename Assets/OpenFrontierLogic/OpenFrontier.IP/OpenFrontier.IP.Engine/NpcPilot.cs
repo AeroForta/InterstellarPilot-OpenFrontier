@@ -1340,7 +1340,7 @@ namespace OpenFrontier.IP.Engine
 					continue;
 				}
 				CargoBayComponent cargoBayComponent = fleet.Leader.CurrentUnit.CargoBayComponent;
-				int num = mineTarget.Asteroid.GetRandomYieldQuantity();
+				long num = mineTarget.Asteroid.GetRandomYieldQuantity();
 				mineTarget.Asteroid.DecreaseYieldAndDestroyIfDepleted(num);
 				if (fleet != null)
 				{
@@ -1351,7 +1351,7 @@ namespace OpenFrontier.IP.Engine
 						UnitComponentHolder unitComponentHolder = fleet.Ships[num2];
 						if (unitComponentHolder != null && unitComponentHolder.CargoBayComponent != null)
 						{
-							int num4 = Mathf.Min(num, unitComponentHolder.CargoBayComponent.GetFreeSpaceFor(randomCargoYieldType));
+							long num4 = System.Math.Min(num, unitComponentHolder.CargoBayComponent.GetFreeSpaceFor(randomCargoYieldType));
 							if (num4 > 0)
 							{
 								unitComponentHolder.CargoBayComponent.AddToCargo(randomCargoYieldType, num4, ignoreCapacity: true);
@@ -2741,7 +2741,7 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		public float ScoreCargoToCollect(Unit cargoUnit, CargoClass cargoClass, int availableQuantity, CargoOwnership cargoOwnership)
+		public float ScoreCargoToCollect(Unit cargoUnit, CargoClass cargoClass, long availableQuantity, CargoOwnership cargoOwnership)
 		{
 			if (cargoClass.IsReserved)
 			{

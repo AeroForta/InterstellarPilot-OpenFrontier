@@ -44,7 +44,7 @@ namespace OpenFrontier.IP.UI
 
 		private bool isSettingSliderManually;
 
-		private int newPlayerQuantity;
+		private long newPlayerQuantity;
 
 		public Button NextCargoButton;
 
@@ -134,7 +134,7 @@ namespace OpenFrontier.IP.UI
 			}
 		}
 
-		public int NewPlayerQuantity
+		public long NewPlayerQuantity
 		{
 			get
 			{
@@ -153,17 +153,17 @@ namespace OpenFrontier.IP.UI
 			}
 		}
 
-		public int BoughtQuantity
+		public long BoughtQuantity
 		{
 			get
 			{
-				int num = newPlayerQuantity;
-				int playerQuantity = GetPlayerQuantity();
+				long num = newPlayerQuantity;
+				long playerQuantity = GetPlayerQuantity();
 				return num - playerQuantity;
 			}
 		}
 
-		public int GetMaxPlayerQuantity()
+		public long GetMaxPlayerQuantity()
 		{
 			return CargoTradeHelper.GetMaxPlayerQuantityIgnoreCredits(playerUnit, dockUnit, cargoClass);
 		}
@@ -201,7 +201,7 @@ namespace OpenFrontier.IP.UI
 			}
 		}
 
-		public int GetPlayerQuantityChange()
+		public long GetPlayerQuantityChange()
 		{
 			return newPlayerQuantity - GetPlayerQuantity();
 		}
@@ -210,9 +210,9 @@ namespace OpenFrontier.IP.UI
 		{
 			if (CargoClass != null)
 			{
-				int num = newPlayerQuantity;
+				long num = newPlayerQuantity;
 				QuantityLabel.text = num.ToString();
-				int num2 = num - GetPlayerQuantity();
+				long num2 = num - GetPlayerQuantity();
 				RefreshQuantityChangeLabel(num2);
 				AvailableLabel.text = DockUnit.Components.CargoTrader.GetCargoCountStr(CargoClass);
 				if (IsBuying)
@@ -268,23 +268,23 @@ namespace OpenFrontier.IP.UI
 			}
 		}
 
-		public int GetMaxBuyable()
+		public long GetMaxBuyable()
 		{
 			return CargoTradeHelper.GetMaxBuyable(playerUnit, dockUnit, cargoClass);
 		}
 
-		public int GetSliderCurrentQuantity()
+		public long GetSliderCurrentQuantity()
 		{
 			float num = Mathf.Pow(Mathf.Abs(GetSliderValueNormalized()), QuantitySliderPower);
 			if (QuantitySlider.value >= 0.5f)
 			{
-				int dockQuantity = GetDockQuantity();
-				int freeSpaceFor = playerUnit.Components.CargoBayComponent.GetFreeSpaceFor(CargoClass);
-				int num2 = Mathf.Min(dockQuantity, freeSpaceFor);
-				return GetPlayerQuantity() + Mathf.Max(1, Mathf.RoundToInt(num * (float)num2));
+				long dockQuantity = GetDockQuantity();
+				long freeSpaceFor = playerUnit.Components.CargoBayComponent.GetFreeSpaceFor(CargoClass);
+				long num2 = System.Math.Min(dockQuantity, freeSpaceFor);
+				return GetPlayerQuantity() + System.Math.Max(1L, (long)System.Math.Round((double)num * num2));
 			}
-			int playerQuantity = GetPlayerQuantity();
-			return playerQuantity - Mathf.RoundToInt(num * (float)playerQuantity);
+			long playerQuantity = GetPlayerQuantity();
+			return playerQuantity - (long)System.Math.Round((double)num * playerQuantity);
 		}
 
 		public bool GetCurrentCostToPlayer(out long cost)
@@ -351,7 +351,7 @@ namespace OpenFrontier.IP.UI
 			long cost = 0L;
 			if (CargoClass != null)
 			{
-				int boughtQuantity = BoughtQuantity;
+				long boughtQuantity = BoughtQuantity;
 				if (boughtQuantity != 0)
 				{
 					if (GetCurrentCostToPlayer(out cost))
@@ -384,7 +384,7 @@ namespace OpenFrontier.IP.UI
 							}
 							return false;
 						}
-						if (!CargoTradeHelper.DockHasInfiniteOfCurrentCargoClass(dockUnit, cargoClass) && !DockUnit.CargoBayComponent.CanChangeCargo(cargoClass, Mathf.Abs(boughtQuantity)))
+						if (!CargoTradeHelper.DockHasInfiniteOfCurrentCargoClass(dockUnit, cargoClass) && !DockUnit.CargoBayComponent.CanChangeCargo(cargoClass, System.Math.Abs(boughtQuantity)))
 						{
 							msg = "Station owner has insufficient cargo space";
 							return false;
@@ -410,7 +410,7 @@ namespace OpenFrontier.IP.UI
 			return false;
 		}
 
-		public int GetDockQuantity()
+		public long GetDockQuantity()
 		{
 			if (DockHasInfiniteOfCurrentCargoClass())
 			{
@@ -424,17 +424,17 @@ namespace OpenFrontier.IP.UI
 			return dockUnit.Components.CargoTrader.HasInfiniteOf(CargoClass);
 		}
 
-		public int GetTotalQuantity()
+		public long GetTotalQuantity()
 		{
 			return GetPlayerQuantity() + GetDockQuantity();
 		}
 
-		public int GetPlayerQuantity()
+		public long GetPlayerQuantity()
 		{
 			return GetPlayerQuantity(cargoClass);
 		}
 
-		public int GetPlayerQuantity(CargoClass c)
+		public long GetPlayerQuantity(CargoClass c)
 		{
 			if (playerUnit != null)
 			{
@@ -443,7 +443,7 @@ namespace OpenFrontier.IP.UI
 			return 0;
 		}
 
-		public int GetMaxSellable()
+		public long GetMaxSellable()
 		{
 			return CargoTradeHelper.GetMaxSellable(DockUI.PlayerCurrentUnit, DockUnit, cargoClass);
 		}
@@ -459,7 +459,7 @@ namespace OpenFrontier.IP.UI
 				}
 				long cost = 0L;
 				GetCurrentCostToPlayer(out cost);
-				int quantity = newPlayerQuantity - GetPlayerQuantity();
+				long quantity = newPlayerQuantity - GetPlayerQuantity();
 				CargoTradeHelper.DoTransferToPlayerAndExchangeCredits(playerUnit, dockUnit, CargoClass, quantity, cost);
 				OnBuyOrSell();
 			}
@@ -528,7 +528,7 @@ namespace OpenFrontier.IP.UI
 				RefreshCargoUsageSlider();
 				if (BuyMaxButton != null)
 				{
-					int maxBuyable = GetMaxBuyable();
+					long maxBuyable = GetMaxBuyable();
 					BuyMaxButton.interactable = maxBuyable > 0;
 				}
 				if (SellMaxButton != null)
@@ -623,8 +623,8 @@ namespace OpenFrontier.IP.UI
 		{
 			if (cargoClass != null)
 			{
-				int maxPlayerQuantity = GetMaxPlayerQuantity();
-				int playerQuantity = GetPlayerQuantity();
+				long maxPlayerQuantity = GetMaxPlayerQuantity();
+				long playerQuantity = GetPlayerQuantity();
 				if (newPlayerQuantity != playerQuantity)
 				{
 					if (newPlayerQuantity > playerQuantity)
@@ -689,7 +689,7 @@ namespace OpenFrontier.IP.UI
 				BuyAllPriceLabel.color = Color.white;
 			}
 			int price2 = 0;
-			int cargoCountOf = playerUnit.GetCargoCountOf(CargoClass);
+			long cargoCountOf = playerUnit.GetCargoCountOf(CargoClass);
 			if (cargoCountOf > 0 && tradeMenu.GetSellPrice(CargoClass, cargoCountOf, out price2))
 			{
 				SellAllPriceLabel.text = TextFormattingHelper.FormatCredits(price2, includeSuffix: true);
@@ -702,7 +702,7 @@ namespace OpenFrontier.IP.UI
 			}
 		}
 
-		private void RefreshQuantityChangeLabel(int quantityChange)
+		private void RefreshQuantityChangeLabel(long quantityChange)
 		{
 			if (quantityChange != 0)
 			{
@@ -730,7 +730,7 @@ namespace OpenFrontier.IP.UI
 
 		private bool GetCurrentPrice(out int price)
 		{
-			int quantity = Mathf.Abs(GetPlayerQuantityChange());
+			long quantity = System.Math.Abs(GetPlayerQuantityChange());
 			if (IsBuying)
 			{
 				return tradeMenu.GetBuyPrice(CargoClass, quantity, out price);

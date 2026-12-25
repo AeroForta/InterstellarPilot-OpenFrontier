@@ -252,8 +252,8 @@ MonoBehaviour:
   MinAsteroidClusterCount: 1
   MaxAsteroidClusterCount: 3
   MinDistanceBetweenAsteroidClusters: 400
-  MinAsteroidClusterRadius: 1500
-  MaxAsteroidClusterRadius: 8000
+  MinAsteroidClusterRadius: 15000
+  MaxAsteroidClusterRadius: 80000
   AsteroidClusterRadiusPower: 1.5
   ProbabilityOfGeneratingGasCloud: 0.5
 --- !u!1 &1161607090078389
@@ -351,7 +351,7 @@ MonoBehaviour:
   MinAsteroidCount: 3
   MaxAsteroidCount: 5
   MinDistanceBetweenAsteroids: 1750
-  AsteroidCountReferenceRadius: 10000
+  AsteroidCountReferenceRadius: 1000
 --- !u!1 &1256069497284392
 GameObject:
   m_ObjectHideFlags: 0

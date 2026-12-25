@@ -22,6 +22,6 @@ namespace OpenFrontier.IP.Engine.Factions
 
 		public FactionTransactionTaxType TaxType { get; set; }
 
-		public int? RelatedCount { get; set; }
+		public long? RelatedCount { get; set; }
 	}
 }

@@ -77,7 +77,7 @@ namespace OpenFrontier.IP.Engine.Comms.FactionDynamicComms.Options.Cargo
 
 		private void DoTransfer()
 		{
-			int num = ((AITradeType == TradeType.Sell) ? Item.Quantity : (-Item.Quantity));
+			long num = ((AITradeType == TradeType.Sell) ? Item.Quantity : (-Item.Quantity));
 			long num2 = -(long)num * (long)Item.Price;
 			EngineASX.Instance.TransferToPlayerCargoWithMsg(Item.CargoClass, num, ignoreCapacity: false);
 			EngineASX.Instance.AddCreditsToPlayerFactionWithMsg(num2, FactionTransactionType.Trade, DynamicCommsHandler.OwnerFaction, null, Item.CargoClass);

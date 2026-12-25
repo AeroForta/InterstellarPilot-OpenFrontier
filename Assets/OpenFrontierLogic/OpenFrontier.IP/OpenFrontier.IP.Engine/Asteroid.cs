@@ -7,7 +7,7 @@ namespace OpenFrontier.IP.Engine
 	[RequireComponent(typeof(Unit))]
 	public class Asteroid : MonoBehaviour
 	{
-		public int RemainingYield = -1;
+		public long RemainingYield = -1;
 
 		public AsteroidClass AsteroidClass;
 
@@ -39,7 +39,7 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		public void DecreaseYieldAndDestroyIfDepleted(int quantityMined)
+		public void DecreaseYieldAndDestroyIfDepleted(long quantityMined)
 		{
 			RemainingYield -= quantityMined;
 			if (RemainingYield <= 0)
@@ -58,9 +58,9 @@ namespace OpenFrontier.IP.Engine
 			return null;
 		}
 
-		public int GetRandomYieldQuantity()
+		public long GetRandomYieldQuantity()
 		{
-			return Mathf.CeilToInt((float)Random.Range(AsteroidClass.MinYieldQuantity, AsteroidClass.MaxYieldQuantity + 1) * unit.Engine.EconomySettings.AsteroidYieldQuantityMultiplier);
+			return (long)System.Math.Ceiling(LongRandom.Range(AsteroidClass.MinYieldQuantity, AsteroidClass.MaxYieldQuantity + 1) * PreciseValue.Of(unit.Engine.EconomySettings.AsteroidYieldQuantityMultiplier));
 		}
 
 		public void Init(Unit unit)
@@ -68,7 +68,7 @@ namespace OpenFrontier.IP.Engine
 			this.unit = unit;
 			if (RemainingYield < 0)
 			{
-				RemainingYield = Random.Range(AsteroidClass.MinTotalYield, AsteroidClass.MaxTotalYield);
+				RemainingYield = LongRandom.Range(AsteroidClass.MinTotalYield, AsteroidClass.MaxTotalYield);
 			}
 		}
 

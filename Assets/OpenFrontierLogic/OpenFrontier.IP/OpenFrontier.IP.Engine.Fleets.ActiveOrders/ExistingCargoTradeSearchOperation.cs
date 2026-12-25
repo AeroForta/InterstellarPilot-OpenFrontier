@@ -12,7 +12,7 @@ namespace OpenFrontier.IP.Engine.Fleets.ActiveOrders
 			float cachedMinMoveSpeed = fleet.GetCachedMinMoveSpeed();
 			float distanceScorePerMetreTravelled = fleet.GetDistanceScorePerMetreTravelled(cachedMinMoveSpeed);
 			List<ShipHullType> npcShipHullTypes = fleet.NpcShipHullTypes;
-			int estimatedQuantity = 0;
+			long estimatedQuantity = 0;
 			float num = float.MinValue;
 			float sellPriceMultiplier = 0f;
 			CargoClass cargoClass = null;
@@ -26,7 +26,7 @@ namespace OpenFrontier.IP.Engine.Fleets.ActiveOrders
 					{
 						continue;
 					}
-					foreach (KeyValuePair<CargoClass, int> cargo in ship.CargoBayComponent.Cargos)
+					foreach (KeyValuePair<CargoClass, long> cargo in ship.CargoBayComponent.Cargos)
 					{
 						CargoClass key = cargo.Key;
 						if (cargo.Key.IsTraded && cargo.Value > 0)
@@ -71,7 +71,7 @@ namespace OpenFrontier.IP.Engine.Fleets.ActiveOrders
 			List<ShipHullType> npcShipHullTypes = fleet.NpcShipHullTypes;
 			float num = float.MinValue;
 			float sellPriceMultiplier = 0f;
-			int estimatedQuantity = 0;
+			long estimatedQuantity = 0;
 			CargoClass cargoClass = null;
 			CargoTrader cargoTrader = null;
 			if (fleet.GetCachedIncompatibleEquipmentValue() >= 1f)
@@ -87,7 +87,7 @@ namespace OpenFrontier.IP.Engine.Fleets.ActiveOrders
 					{
 						continue;
 					}
-					foreach (KeyValuePair<CargoClass, int> cargo in ship.CargoBayComponent.Cargos)
+					foreach (KeyValuePair<CargoClass, long> cargo in ship.CargoBayComponent.Cargos)
 					{
 						CargoClass key = cargo.Key;
 						if (cargo.Key.IsEquipment && cargo.Value > 0 && !pilotNpc.IsCargoClassCompatible(key))
@@ -130,7 +130,7 @@ namespace OpenFrontier.IP.Engine.Fleets.ActiveOrders
 			List<ShipHullType> npcShipHullTypes = fleet.NpcShipHullTypes;
 			float num = float.MinValue;
 			float sellPriceMultiplier = 0f;
-			int estimatedQuantity = 0;
+			long estimatedQuantity = 0;
 			CargoClass cargoClass = null;
 			CargoTrader cargoTrader = null;
 			if (fleet.GetCachedCompatibleEquipmentLoad() >= 1f)
@@ -146,7 +146,7 @@ namespace OpenFrontier.IP.Engine.Fleets.ActiveOrders
 					{
 						continue;
 					}
-					foreach (KeyValuePair<CargoClass, int> cargo in ship.CargoBayComponent.Cargos)
+					foreach (KeyValuePair<CargoClass, long> cargo in ship.CargoBayComponent.Cargos)
 					{
 						CargoClass key = cargo.Key;
 						if (cargo.Key.IsEquipment && cargo.Value > 0 && pilotNpc.IsCargoClassCompatible(key))

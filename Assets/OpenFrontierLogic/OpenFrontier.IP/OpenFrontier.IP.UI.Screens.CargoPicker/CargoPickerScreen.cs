@@ -44,7 +44,7 @@ namespace OpenFrontier.IP.UI.Screens.CargoPicker
 
 		private void RefreshCargoQuantityLabel()
 		{
-			SliderQuantityLabel.text = TextFormattingHelper.FormatCargoAmount((int)CargoAmountSlider.value);
+			SliderQuantityLabel.text = TextFormattingHelper.FormatCargoAmount((long)CargoAmountSlider.value);
 		}
 
 		private void CancelButtonClick()
@@ -64,7 +64,7 @@ namespace OpenFrontier.IP.UI.Screens.CargoPicker
 					CargoPickerResult result = new CargoPickerResult
 					{
 						CargoClass = CargoPickerList.FirstSelectedItem.CargoClass,
-						Quantity = (int)CargoAmountSlider.value
+						Quantity = (long)CargoAmountSlider.value
 					};
 					Finished(this, result);
 				}

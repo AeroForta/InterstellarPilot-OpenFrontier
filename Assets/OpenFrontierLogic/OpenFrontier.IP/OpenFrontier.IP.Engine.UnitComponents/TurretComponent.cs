@@ -42,7 +42,7 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 
 		public virtual bool UsesAmmo => false;
 
-		public virtual int GetAvailableAmmoCount => 0;
+		public virtual long GetAvailableAmmoCount => 0;
 
 		public virtual bool HasRequiredAmmo => false;
 

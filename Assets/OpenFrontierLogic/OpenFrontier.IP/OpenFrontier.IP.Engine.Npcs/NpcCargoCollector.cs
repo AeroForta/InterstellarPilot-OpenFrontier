@@ -86,7 +86,7 @@ namespace OpenFrontier.IP.Engine.Npcs
 			}
 			if (cargo != null && cargo.Unit != null && cargo.Unit.IsValidAndNotDestroyed && cargo.Quantity > 0)
 			{
-				int num = Mathf.Min(cargo.Quantity, Npc.CurrentUnitComponents.CargoBayComponent.GetFreeSpaceFor(cargo.CargoClass));
+				long num = System.Math.Min(cargo.Quantity, Npc.CurrentUnitComponents.CargoBayComponent.GetFreeSpaceFor(cargo.CargoClass));
 				if (num > 0)
 				{
 					CargoOwnership cargoOwnership = CollectCargoHelper.CalculateCargoOwnership(cargo, Npc.Faction);

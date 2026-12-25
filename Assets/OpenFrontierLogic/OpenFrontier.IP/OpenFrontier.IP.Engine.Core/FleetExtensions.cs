@@ -185,7 +185,7 @@ namespace OpenFrontier.IP.Engine.Core
 				{
 					continue;
 				}
-				int cargoCountOf = ship.GetCargoCountOf(cargoClass);
+				long cargoCountOf = ship.GetCargoCountOf(cargoClass);
 				if (cargoCountOf > 0)
 				{
 					flag = true;
@@ -214,7 +214,7 @@ namespace OpenFrontier.IP.Engine.Core
 					continue;
 				}
 				list.Clear();
-				foreach (KeyValuePair<CargoClass, int> cargo in ship.CargoBayComponent.Cargos)
+				foreach (KeyValuePair<CargoClass, long> cargo in ship.CargoBayComponent.Cargos)
 				{
 					CargoClass key = cargo.Key;
 					if (cargo.Key.IsEquipment && cargo.Value > 0 && ship.PilotNpc != null && !ship.PilotNpc.IsCargoClassCompatible(key))
@@ -253,7 +253,7 @@ namespace OpenFrontier.IP.Engine.Core
 					continue;
 				}
 				list.Clear();
-				foreach (KeyValuePair<CargoClass, int> cargo in ship.CargoBayComponent.Cargos)
+				foreach (KeyValuePair<CargoClass, long> cargo in ship.CargoBayComponent.Cargos)
 				{
 					CargoClass key = cargo.Key;
 					if (key.IsTraded && !key.IsEquipment && cargo.Value > 0)
@@ -294,7 +294,7 @@ namespace OpenFrontier.IP.Engine.Core
 					continue;
 				}
 				float usable = 0f;
-				foreach (KeyValuePair<CargoClass, int> cargo in bay.Cargos)
+				foreach (KeyValuePair<CargoClass, long> cargo in bay.Cargos)
 				{
 					if (cargo.Key.IsEquipment && npcPilot.IsCargoClassCompatible(cargo.Key))
 					{
@@ -306,22 +306,22 @@ namespace OpenFrontier.IP.Engine.Core
 				{
 					continue;
 				}
-				List<KeyValuePair<CargoClass, int>> held = new List<KeyValuePair<CargoClass, int>>(4);
-				foreach (KeyValuePair<CargoClass, int> cargo2 in bay.Cargos)
+				List<KeyValuePair<CargoClass, long>> held = new List<KeyValuePair<CargoClass, long>>(4);
+				foreach (KeyValuePair<CargoClass, long> cargo2 in bay.Cargos)
 				{
 					if (cargo2.Key.IsEquipment && cargo2.Value > 0 && npcPilot.IsCargoClassCompatible(cargo2.Key))
 					{
 						held.Add(cargo2);
 					}
 				}
-				foreach (KeyValuePair<CargoClass, int> item in held)
+				foreach (KeyValuePair<CargoClass, long> item in held)
 				{
 					if (excess <= 0f)
 					{
 						break;
 					}
 					float volume = Mathf.Max(item.Key.Volume, 0.0001f);
-					int remove = Mathf.Min(item.Value, Mathf.CeilToInt(excess / volume));
+					long remove = System.Math.Min(item.Value, (long)System.Math.Ceiling(excess / volume));
 					if (remove <= 0)
 					{
 						continue;
@@ -349,7 +349,7 @@ namespace OpenFrontier.IP.Engine.Core
 					continue;
 				}
 				list.Clear();
-				foreach (KeyValuePair<CargoClass, int> cargo in ship.CargoBayComponent.Cargos)
+				foreach (KeyValuePair<CargoClass, long> cargo in ship.CargoBayComponent.Cargos)
 				{
 					CargoClass key = cargo.Key;
 					if (cargo.Key.IsTraded && cargo.Value > 0)
@@ -389,9 +389,9 @@ namespace OpenFrontier.IP.Engine.Core
 			return false;
 		}
 
-		public static int GetCargoCountOf(this Fleet fleet, CargoClass cargoClass)
+		public static long GetCargoCountOf(this Fleet fleet, CargoClass cargoClass)
 		{
-			int num = 0;
+			long num = 0;
 			foreach (UnitComponentHolder ship in fleet.Ships)
 			{
 				num += ship.GetCargoCountOf(cargoClass);

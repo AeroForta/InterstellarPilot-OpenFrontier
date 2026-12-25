@@ -4,7 +4,7 @@ namespace OpenFrontier.IP.UI.Screens.CargoTransfer
 {
 	public class CargoTransferData
 	{
-		public int TransferUnits { get; set; }
+		public long TransferUnits { get; set; }
 
 		public CargoBayItem Item { get; set; }
 

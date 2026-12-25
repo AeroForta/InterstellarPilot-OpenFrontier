@@ -22,6 +22,6 @@ namespace OpenFrontier.IP.SavedGames.V2.Model.Factions
 
 		public double GameWorldTime { get; set; }
 
-		public int? RelatedCount { get; set; }
+		public long? RelatedCount { get; set; }
 	}
 }

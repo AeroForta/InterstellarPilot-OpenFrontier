@@ -6,6 +6,6 @@ namespace OpenFrontier.IP.UI.Screens.CargoPicker
 	{
 		public CargoClass CargoClass { get; set; }
 
-		public int Quantity { get; set; }
+		public long Quantity { get; set; }
 	}
 }

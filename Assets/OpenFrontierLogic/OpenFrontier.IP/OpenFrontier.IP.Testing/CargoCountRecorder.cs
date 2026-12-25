@@ -56,7 +56,7 @@ namespace OpenFrontier.IP.Testing
 			{
 				if (cargoClass.IsTraded && !cargoClass.IsReserved)
 				{
-					int cargoCount = instance.GetCargoCount(cargoClass);
+					long cargoCount = instance.GetCargoCount(cargoClass);
 					string value = $"{instance.ScenarioElapsedTime},{cargoClass.ClassName},{cargoCount}";
 					writer.WriteLine(value);
 				}

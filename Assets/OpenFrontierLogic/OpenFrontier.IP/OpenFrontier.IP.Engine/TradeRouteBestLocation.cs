@@ -6,6 +6,6 @@ namespace OpenFrontier.IP.Engine
 
 		public float PricePerUnit;
 
-		public int UnitsAvailable;
+		public long UnitsAvailable;
 	}
 }

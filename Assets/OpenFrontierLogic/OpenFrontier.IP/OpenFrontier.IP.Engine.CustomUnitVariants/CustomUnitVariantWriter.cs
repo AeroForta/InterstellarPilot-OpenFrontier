@@ -22,7 +22,16 @@ namespace OpenFrontier.IP.Engine.CustomUnitVariants
 			{
 				CargoBayItem cargoBayItem = customUnitVariant.CargoItems[j];
 				writer.WriteCargoClassId(cargoBayItem.CargoClass);
-				writer.Write(cargoBayItem.Quantity);
+				// Variant files carry no version number. Quantities that fit an int are written as before, so those files stay readable both ways; int.MinValue, never a real quantity, announces a 64-bit value.
+				if (cargoBayItem.Quantity > int.MinValue && cargoBayItem.Quantity <= int.MaxValue)
+				{
+					writer.Write((int)cargoBayItem.Quantity);
+				}
+				else
+				{
+					writer.Write(int.MinValue);
+					writer.Write(cargoBayItem.Quantity);
+				}
 			}
 		}
 	}

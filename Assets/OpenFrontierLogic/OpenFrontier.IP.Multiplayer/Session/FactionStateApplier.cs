@@ -190,9 +190,9 @@ namespace OpenFrontier.IP.Multiplayer
 			// that arrived half-built, a ship that was rebuilt rather than
 			// synced - the adjustment keeps the difference instead of
 			// clearing it.
-			List<KeyValuePair<CargoClass, int>> held = new List<KeyValuePair<CargoClass, int>>();
+			List<KeyValuePair<CargoClass, long>> held = new List<KeyValuePair<CargoClass, long>>();
 
-			foreach (KeyValuePair<CargoClass, int> entry in bay.Cargos)
+			foreach (KeyValuePair<CargoClass, long> entry in bay.Cargos)
 			{
 				if (entry.Key != null && entry.Value > 0)
 				{

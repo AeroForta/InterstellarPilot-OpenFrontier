@@ -55,15 +55,15 @@ namespace OpenFrontier.IP.UI.Screens.FleetCargo
 			}
 		}
 
-		public int GetEjectCargoQuantity()
+		public long GetEjectCargoQuantity()
 		{
 			if (ItemList.FirstSelectedItem == null)
 			{
 				return 0;
 			}
-			int cargoCountOf = sourceFleet.GetCargoCountOf(ItemList.FirstSelectedItem.CargoClass);
-			int num = Mathf.Min(1, cargoCountOf);
-			return num + Mathf.RoundToInt(EjectCargoSlider.value * (float)(cargoCountOf - num));
+			long cargoCountOf = sourceFleet.GetCargoCountOf(ItemList.FirstSelectedItem.CargoClass);
+			long num = System.Math.Min(1L, cargoCountOf);
+			return num + (long)System.Math.Round((double)EjectCargoSlider.value * (cargoCountOf - num));
 		}
 
 		public void EjectSelectedQuantity()
@@ -72,7 +72,7 @@ namespace OpenFrontier.IP.UI.Screens.FleetCargo
 			{
 				return;
 			}
-			int num = GetEjectCargoQuantity();
+			long num = GetEjectCargoQuantity();
 			if (num <= 0)
 			{
 				return;
@@ -86,10 +86,10 @@ namespace OpenFrontier.IP.UI.Screens.FleetCargo
 				UnitComponentHolder unitComponentHolder = sourceFleet.Ships[i];
 				if (unitComponentHolder != null && unitComponentHolder.CargoBayComponent != null)
 				{
-					int countOf = unitComponentHolder.CargoBayComponent.GetCountOf(ItemList.FirstSelectedItem.CargoClass);
+					long countOf = unitComponentHolder.CargoBayComponent.GetCountOf(ItemList.FirstSelectedItem.CargoClass);
 					if (countOf > 0)
 					{
-						int num2 = Mathf.Min(countOf, num);
+						long num2 = System.Math.Min(countOf, num);
 						unitComponentHolder.CargoBayComponent.EjectCargo(ItemList.FirstSelectedItem.CargoClass, num2);
 						num -= num2;
 					}
@@ -140,10 +140,10 @@ namespace OpenFrontier.IP.UI.Screens.FleetCargo
 			{
 				return "-";
 			}
-			List<(Unit, int)> list = new List<(Unit, int)>();
+			List<(Unit, long)> list = new List<(Unit, long)>();
 			foreach (UnitComponentHolder ship in sourceFleet.Ships)
 			{
-				int cargoCountOf = ship.GetCargoCountOf(firstSelectedItem.CargoClass);
+				long cargoCountOf = ship.GetCargoCountOf(firstSelectedItem.CargoClass);
 				if (cargoCountOf > 0)
 				{
 					list.Add((ship.Unit, cargoCountOf));

@@ -28,7 +28,7 @@ namespace OpenFrontier.IP.Engine
 
 		private double spawnTime;
 
-		public int Quantity = 1;
+		public long Quantity = 1;
 
 		private Unit unit;
 
@@ -91,7 +91,7 @@ namespace OpenFrontier.IP.Engine
 				{
 					return 0f;
 				}
-				return (float)Quantity * cargoClass.Volume;
+				return (float)((double)Quantity * cargoClass.Volume);
 			}
 		}
 
@@ -138,12 +138,12 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		public int Collect(CargoBayComponent target)
+		public long Collect(CargoBayComponent target)
 		{
-			int num = 0;
+			long num = 0;
 			if (target != null && Quantity > 0 && CargoClass != null)
 			{
-				num = Mathf.Min(Quantity, target.GetFreeSpaceFor(CargoClass));
+				num = System.Math.Min(Quantity, target.GetFreeSpaceFor(CargoClass));
 				if (num > 0)
 				{
 					target.AddToCargo(CargoClass, num, ignoreCapacity: true);
@@ -153,9 +153,9 @@ namespace OpenFrontier.IP.Engine
 			return num;
 		}
 
-		public int CollectAndDestroyIfEmpty(CargoBayComponent target)
+		public long CollectAndDestroyIfEmpty(CargoBayComponent target)
 		{
-			int result = Collect(target);
+			long result = Collect(target);
 			DestroyIfEmpty();
 			return result;
 		}

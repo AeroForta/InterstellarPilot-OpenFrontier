@@ -6,7 +6,7 @@ namespace OpenFrontier.IP.SavedGames.V2.Model
 	{
 		public ModelCargoClass CargoClass { get; set; }
 
-		public int Quantity { get; set; }
+		public long Quantity { get; set; }
 
 		public bool Expires { get; set; }
 

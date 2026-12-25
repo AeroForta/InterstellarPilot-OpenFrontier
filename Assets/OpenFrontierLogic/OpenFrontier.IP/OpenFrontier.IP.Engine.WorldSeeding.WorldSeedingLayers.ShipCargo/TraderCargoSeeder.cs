@@ -65,9 +65,9 @@ namespace OpenFrontier.IP.Engine.WorldSeeding.WorldSeedingLayers.ShipCargo
 			}
 			CargoBayComponent cargoBayComponent = activeAutonomousTradeOrder.TradeRoute.BuyLocation.Unit.CargoBayComponent;
 			float freeCargoSpace = fleet.GetFreeCargoSpace();
-			int countOf = cargoBayComponent.GetCountOf(activeAutonomousTradeOrder.TradeRoute.CargoClass);
-			int maxPurchasable = TradeSearchOperation.GetMaxPurchasable(activeAutonomousTradeOrder.TradeRoute.CargoClass, countOf, freeCargoSpace);
-			int num = Mathf.RoundToInt(Mathf.Lerp(fleet.Engine.EconomySettings.TraderInitWithCargoMinVolume, fleet.Engine.EconomySettings.TraderInitWithCargoMaxVolume, Random.value) * (float)maxPurchasable);
+			long countOf = cargoBayComponent.GetCountOf(activeAutonomousTradeOrder.TradeRoute.CargoClass);
+			long maxPurchasable = TradeSearchOperation.GetMaxPurchasable(activeAutonomousTradeOrder.TradeRoute.CargoClass, countOf, freeCargoSpace);
+			long num = (long)System.Math.Round((double)Mathf.Lerp(fleet.Engine.EconomySettings.TraderInitWithCargoMinVolume, fleet.Engine.EconomySettings.TraderInitWithCargoMaxVolume, Random.value) * maxPurchasable);
 			if (num <= 0)
 			{
 				return;

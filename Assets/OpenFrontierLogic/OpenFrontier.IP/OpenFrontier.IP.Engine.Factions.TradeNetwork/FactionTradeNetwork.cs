@@ -20,11 +20,11 @@ namespace OpenFrontier.IP.Engine.Factions.TradeNetwork
 
 		private Dictionary<int, TradeLocation> tradeLocationsByTraderId = new Dictionary<int, TradeLocation>();
 
-		public int GetQuantityOfCargoClassBeingBoughtAt(Fleet askingFleet, Unit traderLocation, CargoClass cargoClass)
+		public long GetQuantityOfCargoClassBeingBoughtAt(Fleet askingFleet, Unit traderLocation, CargoClass cargoClass)
 		{
 			if (tradeLocationsByTraderId.TryGetValue(traderLocation.UniqueId, out var value))
 			{
-				int num = 0;
+				long num = 0;
 				{
 					foreach (FactionTradeNetworkBuy buyingItem in value.BuyingItems)
 					{
@@ -39,7 +39,7 @@ namespace OpenFrontier.IP.Engine.Factions.TradeNetwork
 			return 0;
 		}
 
-		public void RegisterBuyingCargo(Fleet fleet, Unit traderLocation, CargoClass cargoClass, int buyingQuantity)
+		public void RegisterBuyingCargo(Fleet fleet, Unit traderLocation, CargoClass cargoClass, long buyingQuantity)
 		{
 			RemoveFleetBuyingCargo(fleet);
 			TradeLocation value = null;

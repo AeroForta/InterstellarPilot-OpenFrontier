@@ -51,15 +51,15 @@ namespace OpenFrontier.IP.UI.Screens.UnitCargo
 			}
 		}
 
-		public int GetEjectCargoQuantity()
+		public long GetEjectCargoQuantity()
 		{
 			if (ItemList.FirstSelectedItem == null)
 			{
 				return 0;
 			}
-			int cargoCountOf = sourceUnit.GetCargoCountOf(ItemList.FirstSelectedItem.CargoClass);
-			int num = Mathf.Min(1, cargoCountOf);
-			return num + Mathf.RoundToInt(EjectCargoSlider.value * (float)(cargoCountOf - num));
+			long cargoCountOf = sourceUnit.GetCargoCountOf(ItemList.FirstSelectedItem.CargoClass);
+			long num = System.Math.Min(1L, cargoCountOf);
+			return num + (long)System.Math.Round((double)EjectCargoSlider.value * (cargoCountOf - num));
 		}
 
 		public void EjectSelectedQuantity()
@@ -68,12 +68,12 @@ namespace OpenFrontier.IP.UI.Screens.UnitCargo
 			{
 				return;
 			}
-			int ejectCargoQuantity = GetEjectCargoQuantity();
+			long ejectCargoQuantity = GetEjectCargoQuantity();
 			if (ejectCargoQuantity > 0)
 			{
 				CargoClass cargoClass = ItemList.FirstSelectedItem.CargoClass;
 				sourceUnit.Components.CargoBayComponent.EjectCargo(cargoClass, ejectCargoQuantity);
-				int countOf = sourceUnit.Components.CargoBayComponent.GetCountOf(cargoClass);
+				long countOf = sourceUnit.Components.CargoBayComponent.GetCountOf(cargoClass);
 				if (countOf == 0 || ItemList.FirstSelectedItem == null)
 				{
 					Refresh();

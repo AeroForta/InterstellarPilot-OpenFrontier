@@ -23,7 +23,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 
 		private float bestTraderScore = float.MinValue;
 
-		private int bestEstimatedQuantity;
+		private long bestEstimatedQuantity;
 
 		private static List<WorldNavpoint> pathFindCache = new List<WorldNavpoint>(30);
 
@@ -250,7 +250,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			List<ShipHullType> npcShipHullTypes = fleet.NpcShipHullTypes;
 			float num = Mathf.Lerp(economySettings.AITradeEfficiencyMaxCostFuzziness, economySettings.AITradeEfficiencyMinCostFuzziness, ourFaction.TradeEfficiency);
 			float baseScore2 = tradeSearchOperationItem.BaseScore;
-			int num2 = tradeSearchOperationItem.BuyLocation.UnitComponents.CargoBayComponent.GetCountOf(cargoClass);
+			long num2 = tradeSearchOperationItem.BuyLocation.UnitComponents.CargoBayComponent.GetCountOf(cargoClass);
 			if (num2 == 0)
 			{
 				return;
@@ -264,7 +264,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			{
 				return;
 			}
-			int maxPurchasable = GetMaxPurchasable(cargoClass, num2, FleetStats.FleetTotalCargoSpace);
+			long maxPurchasable = GetMaxPurchasable(cargoClass, num2, FleetStats.FleetTotalCargoSpace);
 			float priceMultiplier = 0f;
 			if (!buyLocation.GetPriceMultiplier(cargoClass, fleet.Faction, TradeType.Sell, minBuyQuantity, out priceMultiplier))
 			{
@@ -303,9 +303,9 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			}
 		}
 
-		public static int GetMaxPurchasable(CargoClass cargoClass, int quantityAvailable, float fleetCargoSpace)
+		public static long GetMaxPurchasable(CargoClass cargoClass, long quantityAvailable, float fleetCargoSpace)
 		{
-			return Mathf.Min((int)(fleetCargoSpace / cargoClass.Volume), quantityAvailable);
+			return System.Math.Min((long)(fleetCargoSpace / cargoClass.Volume), quantityAvailable);
 		}
 
 		private void OnNoMoreSearchItems()
@@ -361,7 +361,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			tradeSpecificCargoTypes = null;
 		}
 
-		public static CargoTrader GetBestSellLocation(EngineASX engine, Faction ourFaction, Sector homeSector, Sector currentSector, Vector3 currentSectorPosition, int maxJumpDist, float distanceScorePerMetre, CargoClass cargoClass, int quantityToSell, float minPriceMultiplier, CargoTrader buyLocation, List<ShipHullType> hullTypes, bool ignoreDistanceCost, bool ignoreProfitability, out float bestTraderPriceMultiplier, out float bestTraderScore, out int bestTraderMaxBuyable)
+		public static CargoTrader GetBestSellLocation(EngineASX engine, Faction ourFaction, Sector homeSector, Sector currentSector, Vector3 currentSectorPosition, int maxJumpDist, float distanceScorePerMetre, CargoClass cargoClass, long quantityToSell, float minPriceMultiplier, CargoTrader buyLocation, List<ShipHullType> hullTypes, bool ignoreDistanceCost, bool ignoreProfitability, out float bestTraderPriceMultiplier, out float bestTraderScore, out long bestTraderMaxBuyable)
 		{
 			CargoTrader cargoTrader = null;
 			bestTraderScore = 0f;
@@ -384,7 +384,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 				{
 					continue;
 				}
-				int maxBuyable = validTraderTarget.GetMaxBuyable(quantityToSell, ourFaction, cargoClass);
+				long maxBuyable = validTraderTarget.GetMaxBuyable(quantityToSell, ourFaction, cargoClass);
 				if (maxBuyable <= 0)
 				{
 					continue;

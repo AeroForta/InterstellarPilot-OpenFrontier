@@ -146,7 +146,7 @@ namespace OpenFrontier.IP.UI.Screens.CargoTrade
 			return GetBuyPrice(cargoClass, 1, out price);
 		}
 
-		public bool GetBuyPrice(CargoClass cargoClass, int quantity, out int price)
+		public bool GetBuyPrice(CargoClass cargoClass, long quantity, out int price)
 		{
 			return CargoTradeHelper.GetBuyPrice(Eng.LocalFaction, DockUnit, cargoClass, quantity, out price);
 		}
@@ -166,7 +166,7 @@ namespace OpenFrontier.IP.UI.Screens.CargoTrade
 			return GetSellPrice(cargoClass, 1, out price);
 		}
 
-		public bool GetSellPrice(CargoClass cargoClass, int quantity, out int price)
+		public bool GetSellPrice(CargoClass cargoClass, long quantity, out int price)
 		{
 			return CargoTradeHelper.GetSellPrice(Eng.LocalFaction, DockUnit, cargoClass, quantity, out price);
 		}
@@ -352,7 +352,7 @@ namespace OpenFrontier.IP.UI.Screens.CargoTrade
 			ItemList.ResetScrollPosition();
 		}
 
-		private void CargoBayComponent_CargoAddRemove(CargoBayComponent cargoBay, CargoClass cargoClass, int quantityChange)
+		private void CargoBayComponent_CargoAddRemove(CargoBayComponent cargoBay, CargoClass cargoClass, long quantityChange)
 		{
 			isStale = true;
 		}

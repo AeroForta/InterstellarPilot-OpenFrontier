@@ -18,7 +18,7 @@ namespace OpenFrontier.IP.UI
 
 		public UnitPathIconsDisplay UnitPathIconsDisplay;
 
-		private int cargoLastCount;
+		private long cargoLastCount;
 
 		public TextMeshProUGUI ClassLabel;
 

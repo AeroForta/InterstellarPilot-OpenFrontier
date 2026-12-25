@@ -858,9 +858,9 @@ namespace OpenFrontier.IP.Discord
 			{
 				return;
 			}
-			int total = 0;
-			var top = new List<KeyValuePair<CargoClass, int>>();
-			foreach (KeyValuePair<CargoClass, int> entry in cargoBay.Cargos)
+			long total = 0;
+			var top = new List<KeyValuePair<CargoClass, long>>();
+			foreach (KeyValuePair<CargoClass, long> entry in cargoBay.Cargos)
 			{
 				total += entry.Value;
 				top.Add(entry);

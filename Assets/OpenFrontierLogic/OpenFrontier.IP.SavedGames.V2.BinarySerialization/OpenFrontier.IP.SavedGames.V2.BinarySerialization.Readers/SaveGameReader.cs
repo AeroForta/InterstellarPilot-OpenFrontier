@@ -32,6 +32,9 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 		// The first save format that stores credit amounts as 64-bit values. Must match the EngineIO.SaveVersion that introduced it.
 		private static readonly Version CreditsLongSaveVersion = new Version(2, 0, 45);
 
+		// The first save format that stores cargo quantities, asteroid yields and transaction counts as 64-bit values. Must match the EngineIO.SaveVersion that introduced it.
+		private static readonly Version QuantitiesLongSaveVersion = new Version(2, 0, 46);
+
 		// Set from the header at the start of Read, so version-dependent fields can be read the right way.
 		private Version savedVersion;
 
@@ -43,6 +46,14 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 				return reader.ReadInt64();
 			}
 			return reader.ReadInt32();
+		}
+
+		private bool QuantitiesAreLong => savedVersion != null && savedVersion >= QuantitiesLongSaveVersion;
+
+		// Quantities are 64-bit from 2.0.46; older saves hold them as 32-bit.
+		private long ReadQuantity(BinaryReader reader)
+		{
+			return QuantitiesAreLong ? reader.ReadInt64() : reader.ReadInt32();
 		}
 
 		private Dictionary<int, ModelUnit> unitsById = new Dictionary<int, ModelUnit>(512);
@@ -892,8 +903,8 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 				GameWorldTime = reader.ReadDouble(),
 				TaxType = (FactionTransactionTaxType)reader.ReadInt32()
 			};
-			int num = reader.ReadInt32();
-			modelFactionTransaction.RelatedCount = ((num > -1) ? new int?(num) : ((int?)null));
+			long num = ReadQuantity(reader);
+			modelFactionTransaction.RelatedCount = ((num > -1) ? new long?(num) : ((long?)null));
 			return modelFactionTransaction;
 		}
 
@@ -1133,7 +1144,7 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 			for (int i = 0; i < num; i++)
 			{
 				JobType jobType = (JobType)reader.ReadInt32();
-				ModelJob modelJob = JobReader.Read(reader, jobType, sectorsById, factionsById, unitsById, savedVersion != null && savedVersion >= CreditsLongSaveVersion);
+				ModelJob modelJob = JobReader.Read(reader, jobType, sectorsById, factionsById, unitsById, savedVersion != null && savedVersion >= CreditsLongSaveVersion, QuantitiesAreLong);
 				if (modelJob.Unit != null)
 				{
 					modelJob.Unit.Jobs.Add(modelJob);
@@ -1684,7 +1695,7 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 			int num = reader.ReadInt32();
 			for (int i = 0; i < num; i++)
 			{
-				modelComponentUnitCargoData.Items.Add(ComponentUnitCargoDataItemReader.Read(reader));
+				modelComponentUnitCargoData.Items.Add(ComponentUnitCargoDataItemReader.Read(reader, QuantitiesAreLong));
 			}
 			return modelComponentUnitCargoData;
 		}
@@ -1965,7 +1976,7 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 		{
 			return new ModelUnitAsteroidData
 			{
-				RemainingYield = reader.ReadInt32()
+				RemainingYield = ReadQuantity(reader)
 			};
 		}
 
@@ -1985,7 +1996,7 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 			ModelUnitCargoData modelUnitCargoData = new ModelUnitCargoData
 			{
 				CargoClass = (ModelCargoClass)reader.ReadInt32(),
-				Quantity = reader.ReadInt32(),
+				Quantity = ReadQuantity(reader),
 				Expires = reader.ReadBoolean(),
 				SpawnTime = reader.ReadDouble()
 			};
@@ -2359,7 +2370,7 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 				modelCourierMission.CargoItem = new ModelComponentUnitCargoDataItem
 				{
 					CargoClass = (ModelCargoClass)reader.ReadInt32(),
-					Quantity = reader.ReadInt32()
+					Quantity = ReadQuantity(reader)
 				};
 				modelCourierMission.HasPlayerPickedUpCargo = reader.ReadBoolean();
 				break;

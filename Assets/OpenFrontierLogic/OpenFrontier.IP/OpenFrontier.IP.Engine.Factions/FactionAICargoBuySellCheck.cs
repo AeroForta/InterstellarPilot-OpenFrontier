@@ -8,7 +8,7 @@ namespace OpenFrontier.IP.Engine.Factions
 {
 	public static class FactionAICargoBuySellCheck
 	{
-		public static bool FactionWillSellItem(FactionAIBase faction, Unit unit, CargoClass cargoClass, Faction otherFaction, out int price, out int? maxQuantity)
+		public static bool FactionWillSellItem(FactionAIBase faction, Unit unit, CargoClass cargoClass, Faction otherFaction, out int price, out long? maxQuantity)
 		{
 			price = 0;
 			maxQuantity = null;
@@ -20,7 +20,7 @@ namespace OpenFrontier.IP.Engine.Factions
 			return false;
 		}
 
-		public static bool FactionWillBuyItem(FactionAIBase factionAI, Unit buyingUnit, CargoClass cargoClass, int maxQuantityForSale, Faction otherFaction, out int price, out int? resultingMaxQuantityToBuy)
+		public static bool FactionWillBuyItem(FactionAIBase factionAI, Unit buyingUnit, CargoClass cargoClass, long maxQuantityForSale, Faction otherFaction, out int price, out long? resultingMaxQuantityToBuy)
 		{
 			price = 0;
 			resultingMaxQuantityToBuy = null;
@@ -68,7 +68,7 @@ namespace OpenFrontier.IP.Engine.Factions
 			return faction.Faction.GetMarkedUpPriceAfterOpinionChange(aiTradeType, cargoClass.BasePrice, otherFaction, priceMultiplier);
 		}
 
-		private static bool WillFactionTradeItem(FactionAIBase factionAI, Unit tradingUnit, CargoClass cargoClass, TradeType tradeType, out int? maxQuantity)
+		private static bool WillFactionTradeItem(FactionAIBase factionAI, Unit tradingUnit, CargoClass cargoClass, TradeType tradeType, out long? maxQuantity)
 		{
 			maxQuantity = null;
 			Fleet fleet = tradingUnit.GetFleet();
@@ -121,7 +121,7 @@ namespace OpenFrontier.IP.Engine.Factions
 			}
 		}
 
-		private static bool WillFactionBuyEquipment(Unit tradingUnit, CargoClass cargoClass, out int? maxQuantity)
+		private static bool WillFactionBuyEquipment(Unit tradingUnit, CargoClass cargoClass, out long? maxQuantity)
 		{
 			maxQuantity = null;
 			if (UnitCanUseEquipment(tradingUnit, cargoClass))

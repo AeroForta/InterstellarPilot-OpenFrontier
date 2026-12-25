@@ -117,7 +117,7 @@ namespace OpenFrontier.IP.Engine.CargoFactory
 				CargoFactoryProfileItemInput cargoFactoryProfileItemInput = profile.Inputs[i];
 				if (cargoFactoryProfileItemInput != null && cargoFactoryProfileItemInput.CargoClass != null && cargoFactoryProfileItemInput.Quantity > 0)
 				{
-					int num = Mathf.Min(cargoFactoryProfileItemInput.Quantity, CargoBay.GetCountOf(cargoFactoryProfileItemInput.CargoClass));
+					long num = System.Math.Min(cargoFactoryProfileItemInput.Quantity, CargoBay.GetCountOf(cargoFactoryProfileItemInput.CargoClass));
 					if (CargoBay.HasCargo(cargoFactoryProfileItemInput.CargoClass, num))
 					{
 						Engine.OnCargoConsumed(cargoFactory.Unit.Faction, cargoFactoryProfileItemInput.CargoClass, num);

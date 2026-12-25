@@ -83,7 +83,7 @@ namespace OpenFrontier.IP.UI.Screens.FactionTransactions
 			case FactionTransactionType.Trade:
 			{
 				string text = (isPurchase ? "Purchase" : "Sale");
-				string transactionCountText = GetTransactionCountText(transaction.RelatedCount.HasValue ? new int?(Mathf.Abs(transaction.RelatedCount.Value)) : ((int?)null));
+				string transactionCountText = GetTransactionCountText(transaction.RelatedCount.HasValue ? new long?(System.Math.Abs(transaction.RelatedCount.Value)) : ((long?)null));
 				if (transaction.RelatedCargoClass != null)
 				{
 					return transactionCountText + transaction.RelatedCargoClass.ShortNameIfAssigned + " " + text;
@@ -136,7 +136,7 @@ namespace OpenFrontier.IP.UI.Screens.FactionTransactions
 			return GetTransactionCountText(transaction.RelatedCount);
 		}
 
-		private static string GetTransactionCountText(int? count)
+		private static string GetTransactionCountText(long? count)
 		{
 			if (!count.HasValue)
 			{

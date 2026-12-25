@@ -1774,7 +1774,7 @@ namespace OpenFrontier.IP.Engine.Factions
 			return false;
 		}
 
-		public void RegisterNormalTradeWithFaction(Unit tradeStation, Faction otherFaction, long tradeValueToUs, FactionTransactionType transactionType, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, int? relatedCount = null, ICreditsSource creditsSource = null)
+		public void RegisterNormalTradeWithFaction(Unit tradeStation, Faction otherFaction, long tradeValueToUs, FactionTransactionType transactionType, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, long? relatedCount = null, ICreditsSource creditsSource = null)
 		{
 			if (creditsSource == null)
 			{
@@ -1795,7 +1795,7 @@ namespace OpenFrontier.IP.Engine.Factions
 			GiveTaxToControllingFaction(tradeStation, System.Math.Abs(tradeValueToUs), transactionType, relatedCargoClass, relatedUnitClass, relatedCount);
 		}
 
-		public void RegisterTaxedTradeWithFaction(Unit tradeStation, Faction otherFaction, long tradeValueToUs, FactionTransactionType transactionType, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, int? relatedCount = null)
+		public void RegisterTaxedTradeWithFaction(Unit tradeStation, Faction otherFaction, long tradeValueToUs, FactionTransactionType transactionType, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, long? relatedCount = null)
 		{
 			if (engine.World.AITradePurchaseRequiresCredits || IsPlayerFaction)
 			{
@@ -1808,7 +1808,7 @@ namespace OpenFrontier.IP.Engine.Factions
 			GiveTaxToControllingFaction(tradeStation, tradeValueToUs, transactionType, relatedCargoClass, relatedUnitClass, relatedCount);
 		}
 
-		private void GiveTaxToControllingFaction(Unit placeOfTrade, long tradeValueToUs, FactionTransactionType transactionType, CargoClass relatedCargoClass, UnitClass relatedUnitClass, int? relatedCount = null)
+		private void GiveTaxToControllingFaction(Unit placeOfTrade, long tradeValueToUs, FactionTransactionType transactionType, CargoClass relatedCargoClass, UnitClass relatedUnitClass, long? relatedCount = null)
 		{
 			if (!(placeOfTrade == null))
 			{
@@ -1837,7 +1837,7 @@ namespace OpenFrontier.IP.Engine.Factions
 			};
 		}
 
-		public void ProvideTaxFromTransaction(long transactionValue, float taxRate, Faction otherFaction, Unit tradeLocation, FactionTransactionTaxType taxType, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, int? relatedCount = null)
+		public void ProvideTaxFromTransaction(long transactionValue, float taxRate, Faction otherFaction, Unit tradeLocation, FactionTransactionTaxType taxType, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, long? relatedCount = null)
 		{
 			long num = Maths.ScaleTruncate(System.Math.Abs(transactionValue), taxRate);
 			if (num > 0)
@@ -2227,7 +2227,7 @@ namespace OpenFrontier.IP.Engine.Factions
 			}
 		}
 
-		public void ApplyTransaction(long creditsValue, FactionTransactionType transactionType, Faction otherFaction = null, Unit location = null, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, FactionTransactionTaxType taxType = FactionTransactionTaxType.None, int? relatedCount = null, ICreditsSource creditsSource = null)
+		public void ApplyTransaction(long creditsValue, FactionTransactionType transactionType, Faction otherFaction = null, Unit location = null, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, FactionTransactionTaxType taxType = FactionTransactionTaxType.None, long? relatedCount = null, ICreditsSource creditsSource = null)
 		{
 			if (creditsSource == null)
 			{

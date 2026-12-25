@@ -36,7 +36,7 @@ namespace OpenFrontier.IP.Engine.Triggers
 				CargoBayComponent cargoBayComponent = Unit.CargoBayComponent;
 				if (cargoBayComponent != null)
 				{
-					int countOf = cargoBayComponent.GetCountOf(CargoType);
+					long countOf = cargoBayComponent.GetCountOf(CargoType);
 					switch (Operator)
 					{
 					case ComparisonOp.Greater:

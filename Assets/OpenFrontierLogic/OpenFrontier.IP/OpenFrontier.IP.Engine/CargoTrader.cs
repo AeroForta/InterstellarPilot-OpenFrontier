@@ -141,7 +141,7 @@ namespace OpenFrontier.IP.Engine
 			return dictionary;
 		}
 
-		public int GetCargoCountOf(CargoClass cargoClass)
+		public long GetCargoCountOf(CargoClass cargoClass)
 		{
 			return Unit.GetCargoCountOf(cargoClass);
 		}
@@ -214,7 +214,7 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		public bool GetPriceMultiplier(CargoClass cargoClass, Faction tradingFaction, TradeType tradeType, int tradeQuantity, out float priceMultiplier)
+		public bool GetPriceMultiplier(CargoClass cargoClass, Faction tradingFaction, TradeType tradeType, long tradeQuantity, out float priceMultiplier)
 		{
 			priceMultiplier = 1f;
 			switch (tradeType)
@@ -239,7 +239,7 @@ namespace OpenFrontier.IP.Engine
 			return true;
 		}
 
-		public bool CalculatePriceMultiplier(CargoClass cargoClass, Faction tradingFaction, TradeType tradeType, int tradeQuantity, out float priceMultiplier)
+		public bool CalculatePriceMultiplier(CargoClass cargoClass, Faction tradingFaction, TradeType tradeType, long tradeQuantity, out float priceMultiplier)
 		{
 			priceMultiplier = 1f;
 			if (Unit.Faction != null && Unit.Faction.WillBuyCargoType(cargoClass))
@@ -260,7 +260,7 @@ namespace OpenFrontier.IP.Engine
 					}
 					return true;
 				}
-				int num = unitComponents.CargoBayComponent.GetCountOf(cargoClass);
+				long num = unitComponents.CargoBayComponent.GetCountOf(cargoClass);
 				if (tradeType == TradeType.Buy)
 				{
 					num += tradeQuantity;
@@ -274,22 +274,22 @@ namespace OpenFrontier.IP.Engine
 			return false;
 		}
 
-		public int GetMaxBuyable(int maxPossibleBuyable, Faction buyerFaction, CargoClass cargoClass)
+		public long GetMaxBuyable(long maxPossibleBuyable, Faction buyerFaction, CargoClass cargoClass)
 		{
 			if (!HasInfiniteOf(cargoClass))
 			{
-				maxPossibleBuyable = Mathf.Min(maxPossibleBuyable, unitComponents.CargoBayComponent.GetFreeSpaceFor(cargoClass));
+				maxPossibleBuyable = System.Math.Min(maxPossibleBuyable, unitComponents.CargoBayComponent.GetFreeSpaceFor(cargoClass));
 				CargoTraderStockLevels? stockLevelsForCargo = GetStockLevelsForCargo(cargoClass);
 				if (!stockLevelsForCargo.HasValue || !stockLevelsForCargo.Value.Bought)
 				{
 					return 0;
 				}
-				int num = stockLevelsForCargo.Value.HighStockMax - unitComponents.CargoBayComponent.GetCountOf(cargoClass);
+				long num = stockLevelsForCargo.Value.HighStockMax - unitComponents.CargoBayComponent.GetCountOf(cargoClass);
 				if (num < 0)
 				{
 					num = 0;
 				}
-				maxPossibleBuyable = Mathf.Min(maxPossibleBuyable, num);
+				maxPossibleBuyable = System.Math.Min(maxPossibleBuyable, num);
 			}
 			if (maxPossibleBuyable > 0 && unitComponents.Unit.Faction != null)
 			{
@@ -299,7 +299,7 @@ namespace OpenFrontier.IP.Engine
 				}
 				if (GetBuyPrice(cargoClass, buyerFaction, maxPossibleBuyable, out var pricePerUnit))
 				{
-					return (int)System.Math.Min((long)maxPossibleBuyable, unitComponents.Unit.Faction.Credits / pricePerUnit);
+					return System.Math.Min(maxPossibleBuyable, unitComponents.Unit.Faction.Credits / pricePerUnit);
 				}
 			}
 			return 0;
@@ -362,7 +362,7 @@ namespace OpenFrontier.IP.Engine
 			return true;
 		}
 
-		public bool GetPriceMultiplierFromStockLevels(CargoClass cargoClass, int newQuantity, TradeType tradeType, out float priceMultiplier)
+		public bool GetPriceMultiplierFromStockLevels(CargoClass cargoClass, long newQuantity, TradeType tradeType, out float priceMultiplier)
 		{
 			priceMultiplier = 0f;
 			CargoTraderStockLevels? stockLevelsForCargo = GetStockLevelsForCargo(cargoClass);
@@ -465,7 +465,7 @@ namespace OpenFrontier.IP.Engine
 			return null;
 		}
 
-		public bool GetPrice(CargoClass cargoClass, Faction buyer, TradeType tradeType, int tradeQuantity, out int price)
+		public bool GetPrice(CargoClass cargoClass, Faction buyer, TradeType tradeType, long tradeQuantity, out int price)
 		{
 			price = -1;
 			float priceMultiplier = 0f;
@@ -477,22 +477,22 @@ namespace OpenFrontier.IP.Engine
 			return false;
 		}
 
-		public bool GetBuyPrice(CargoClass cargoClass, Faction trader, int tradeQuantity, out int pricePerUnit)
+		public bool GetBuyPrice(CargoClass cargoClass, Faction trader, long tradeQuantity, out int pricePerUnit)
 		{
 			return GetPrice(cargoClass, trader, TradeType.Buy, tradeQuantity, out pricePerUnit);
 		}
 
-		public bool GetSellPrice(CargoClass cargoClass, Faction trader, int tradeQuantity, out int pricePerUnit)
+		public bool GetSellPrice(CargoClass cargoClass, Faction trader, long tradeQuantity, out int pricePerUnit)
 		{
 			return GetPrice(cargoClass, trader, TradeType.Sell, tradeQuantity, out pricePerUnit);
 		}
 
-		public bool GetBuyPriceMultiplier(CargoClass cargoClass, Faction trader, int tradeQuantity, out float price)
+		public bool GetBuyPriceMultiplier(CargoClass cargoClass, Faction trader, long tradeQuantity, out float price)
 		{
 			return GetPriceMultiplier(cargoClass, trader, TradeType.Buy, tradeQuantity, out price);
 		}
 
-		public bool GetSellPriceMultiplier(CargoClass cargoClass, Faction trader, int tradeQuantity, out float price)
+		public bool GetSellPriceMultiplier(CargoClass cargoClass, Faction trader, long tradeQuantity, out float price)
 		{
 			return GetPriceMultiplier(cargoClass, trader, TradeType.Sell, tradeQuantity, out price);
 		}

@@ -7,7 +7,7 @@ namespace OpenFrontier.IP.UI
 {
 	public static class CargoTradeHelper
 	{
-		public static int GetUnitQuantity(Unit unit, CargoClass c)
+		public static long GetUnitQuantity(Unit unit, CargoClass c)
 		{
 			if (unit != null && unit.CargoBayComponent != null)
 			{
@@ -16,7 +16,7 @@ namespace OpenFrontier.IP.UI
 			return 0;
 		}
 
-		public static int GetUnitFreeSpaceFor(Unit unit, CargoClass c)
+		public static long GetUnitFreeSpaceFor(Unit unit, CargoClass c)
 		{
 			if (unit != null && unit.CargoBayComponent != null)
 			{
@@ -30,33 +30,33 @@ namespace OpenFrontier.IP.UI
 			return dockUnit.Components.CargoTrader.HasInfiniteOf(cargoClass);
 		}
 
-		public static int GetMaxSellable(Unit playerUnit, Unit dockUnit, CargoClass cargoClass)
+		public static long GetMaxSellable(Unit playerUnit, Unit dockUnit, CargoClass cargoClass)
 		{
-			int unitQuantity = GetUnitQuantity(playerUnit, cargoClass);
+			long unitQuantity = GetUnitQuantity(playerUnit, cargoClass);
 			return dockUnit.Components.CargoTrader.GetMaxBuyable(unitQuantity, playerUnit.Faction, cargoClass);
 		}
 
-		public static int GetMaxBuyable(Unit playerUnit, Unit dockUnit, CargoClass cargoClass)
+		public static long GetMaxBuyable(Unit playerUnit, Unit dockUnit, CargoClass cargoClass)
 		{
-			int freeSpaceFor = playerUnit.CargoBayComponent.GetFreeSpaceFor(cargoClass);
-			int num = freeSpaceFor;
+			long freeSpaceFor = playerUnit.CargoBayComponent.GetFreeSpaceFor(cargoClass);
+			long num = freeSpaceFor;
 			if (!DockHasInfiniteOfCurrentCargoClass(dockUnit, cargoClass))
 			{
-				num = Mathf.Min(GetUnitQuantity(dockUnit, cargoClass), freeSpaceFor);
+				num = System.Math.Min(GetUnitQuantity(dockUnit, cargoClass), freeSpaceFor);
 			}
 			if (num > 0)
 			{
 				int price = 0;
 				if (GetBuyPrice(playerUnit.Faction, dockUnit, cargoClass, 1, out price))
 				{
-					int b = ((price > 0) ? (int)System.Math.Min(playerUnit.Faction.Credits / price, (long)int.MaxValue) : int.MaxValue);
-					return Mathf.Min(num, b);
+					long b = ((price > 0) ? playerUnit.Faction.Credits / price : long.MaxValue);
+					return System.Math.Min(num, b);
 				}
 			}
 			return 0;
 		}
 
-		public static bool GetSellPrice(Faction playerFaction, Unit dockUnit, CargoClass cargoClass, int quantity, out int price)
+		public static bool GetSellPrice(Faction playerFaction, Unit dockUnit, CargoClass cargoClass, long quantity, out int price)
 		{
 			if (dockUnit.Components.CargoTrader.GetBuyPrice(cargoClass, playerFaction, quantity, out price))
 			{
@@ -70,7 +70,7 @@ namespace OpenFrontier.IP.UI
 			return false;
 		}
 
-		public static bool GetBuyPrice(Faction playerFaction, Unit dockUnit, CargoClass cargoClass, int quantity, out int price)
+		public static bool GetBuyPrice(Faction playerFaction, Unit dockUnit, CargoClass cargoClass, long quantity, out int price)
 		{
 			if (dockUnit.Components.CargoTrader.GetSellPrice(cargoClass, playerFaction, quantity, out price))
 			{
@@ -86,7 +86,7 @@ namespace OpenFrontier.IP.UI
 
 		public static bool SellMax(Unit playerUnit, Unit dockUnit, CargoClass cargoClass)
 		{
-			int maxSellable = GetMaxSellable(playerUnit, dockUnit, cargoClass);
+			long maxSellable = GetMaxSellable(playerUnit, dockUnit, cargoClass);
 			if (maxSellable > 0)
 			{
 				int price = 0;
@@ -102,7 +102,7 @@ namespace OpenFrontier.IP.UI
 
 		public static bool BuyMax(Unit playerUnit, Unit dockUnit, CargoClass cargoClass)
 		{
-			int maxBuyable = GetMaxBuyable(playerUnit, dockUnit, cargoClass);
+			long maxBuyable = GetMaxBuyable(playerUnit, dockUnit, cargoClass);
 			if (maxBuyable > 0)
 			{
 				int price = 0;
@@ -116,7 +116,7 @@ namespace OpenFrontier.IP.UI
 			return false;
 		}
 
-		public static void DoTransferToPlayerAndExchangeCredits(Unit playerUnit, Unit dockUnit, CargoClass cargoClass, int quantity, long costToPlayer)
+		public static void DoTransferToPlayerAndExchangeCredits(Unit playerUnit, Unit dockUnit, CargoClass cargoClass, long quantity, long costToPlayer)
 		{
 			DoTransferToPlayer(playerUnit, dockUnit, cargoClass, quantity);
 			if (costToPlayer != 0)
@@ -125,7 +125,7 @@ namespace OpenFrontier.IP.UI
 			}
 		}
 
-		public static void DoTransferToPlayer(Unit playerUnit, Unit dockUnit, CargoClass cargoClass, int quantity)
+		public static void DoTransferToPlayer(Unit playerUnit, Unit dockUnit, CargoClass cargoClass, long quantity)
 		{
 			playerUnit.Engine.TransferToPlayerCargoWithMsg(playerUnit, cargoClass, quantity, ignoreCapacity: true);
 			if (!DockHasInfiniteOfCurrentCargoClass(dockUnit, cargoClass))
@@ -134,9 +134,9 @@ namespace OpenFrontier.IP.UI
 			}
 		}
 
-		public static int GetMaxPlayerQuantityIgnoreCredits(Unit playerUnit, Unit dockUnit, CargoClass cargoClass)
+		public static long GetMaxPlayerQuantityIgnoreCredits(Unit playerUnit, Unit dockUnit, CargoClass cargoClass)
 		{
-			int a = 999;
+			long a = 999;
 			if (!DockHasInfiniteOfCurrentCargoClass(dockUnit, cargoClass))
 			{
 				a = GetUnitQuantity(dockUnit, cargoClass);
@@ -144,8 +144,8 @@ namespace OpenFrontier.IP.UI
 			int price = 0;
 			if (GetBuyPrice(playerUnit.Faction, dockUnit, cargoClass, 1, out price))
 			{
-				int unitFreeSpaceFor = GetUnitFreeSpaceFor(playerUnit, cargoClass);
-				return Mathf.Min(a, unitFreeSpaceFor);
+				long unitFreeSpaceFor = GetUnitFreeSpaceFor(playerUnit, cargoClass);
+				return System.Math.Min(a, unitFreeSpaceFor);
 			}
 			return 0;
 		}

@@ -56,7 +56,7 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 			}
 		}
 
-		public override int GetAvailableAmmoCount
+		public override long GetAvailableAmmoCount
 		{
 			get
 			{

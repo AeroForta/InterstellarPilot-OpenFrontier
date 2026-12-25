@@ -11,13 +11,13 @@ namespace OpenFrontier.IP.Engine
 
 		public float ProbabilityOfYield = 0.2f;
 
-		public int MaxYieldQuantity = 1;
+		public long MaxYieldQuantity = 1;
 
-		public int MinYieldQuantity = 1;
+		public long MinYieldQuantity = 1;
 
-		public int MinTotalYield = 1000;
+		public long MinTotalYield = 1000;
 
-		public int MaxTotalYield = 2000;
+		public long MaxTotalYield = 2000;
 
 		public ExplosionClass YieldExplosionClass;
 

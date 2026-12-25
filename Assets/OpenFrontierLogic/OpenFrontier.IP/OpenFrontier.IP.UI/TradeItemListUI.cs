@@ -34,7 +34,7 @@ namespace OpenFrontier.IP.UI
 						}
 					}
 				}
-				foreach (CargoClass item2 in dockedUnit.CargoBayComponent.Cargos.Select((KeyValuePair<CargoClass, int> e) => e.Key))
+				foreach (CargoClass item2 in dockedUnit.CargoBayComponent.Cargos.Select((KeyValuePair<CargoClass, long> e) => e.Key))
 				{
 					if (IsItemFiltered(item2) && !list.Contains(item2))
 					{

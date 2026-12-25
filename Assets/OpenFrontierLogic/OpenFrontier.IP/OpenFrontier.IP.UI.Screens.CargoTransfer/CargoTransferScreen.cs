@@ -53,9 +53,9 @@ namespace OpenFrontier.IP.UI.Screens.CargoTransfer
 
 		private void ClampTransferQuantity()
 		{
-			int countOf = LeftTransferController.CargoBayComponent.GetCountOf(currentItem.Item.CargoClass);
-			int countOf2 = RightTransferController.CargoBayComponent.GetCountOf(currentItem.Item.CargoClass);
-			currentItem.TransferUnits = Mathf.Clamp(currentItem.TransferUnits, -countOf2, countOf);
+			long countOf = LeftTransferController.CargoBayComponent.GetCountOf(currentItem.Item.CargoClass);
+			long countOf2 = RightTransferController.CargoBayComponent.GetCountOf(currentItem.Item.CargoClass);
+			currentItem.TransferUnits = System.Math.Max(-countOf2, System.Math.Min(currentItem.TransferUnits, countOf));
 		}
 
 		protected override void awake()

@@ -17,7 +17,7 @@ namespace OpenFrontier.IP.Engine.Fleets.FleetOrders
 
 		public float EstimatedProfit;
 
-		public int EstimatedQuantity;
+		public long EstimatedQuantity;
 
 		public override string ToString()
 		{

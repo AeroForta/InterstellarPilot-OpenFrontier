@@ -1506,7 +1506,7 @@ namespace OpenFrontier.IP.Engine
 			return 0f;
 		}
 
-		public int GetCargoCountOf(CargoClass cargoClass)
+		public long GetCargoCountOf(CargoClass cargoClass)
 		{
 			if (CargoBayComponent != null)
 			{
@@ -2212,9 +2212,9 @@ namespace OpenFrontier.IP.Engine
 				return;
 			}
 			float num = Mathf.Lerp(engine.GameSettings.DestroyedUnitMinDroppedCargo, engine.GameSettings.DestroyedUnitMaxDroppedCargo, Mathf.Pow(UnityEngine.Random.value, engine.GameSettings.DestroyedUnitCargoDropPower));
-			foreach (KeyValuePair<CargoClass, int> cargo2 in CargoBayComponent.Cargos)
+			foreach (KeyValuePair<CargoClass, long> cargo2 in CargoBayComponent.Cargos)
 			{
-				int num2 = Mathf.RoundToInt(num * (float)cargo2.Value);
+				long num2 = (long)System.Math.Round((double)num * cargo2.Value);
 				if (num2 > 0)
 				{
 					Cargo cargo = unit.CreateLootItem(cargo2.Key, num2);

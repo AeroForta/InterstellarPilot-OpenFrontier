@@ -214,7 +214,7 @@ namespace OpenFrontier.IP.Engine.SaveGame
 			}
 		}
 
-		private int CalculateEstimatedTradeRouteQuantity(Fleet fleet, ActiveTradeOrder activeTradeOrder, AITradeRoute tradeRoute)
+		private long CalculateEstimatedTradeRouteQuantity(Fleet fleet, ActiveTradeOrder activeTradeOrder, AITradeRoute tradeRoute)
 		{
 			if (tradeRoute.CargoClass == null)
 			{
@@ -226,13 +226,13 @@ namespace OpenFrontier.IP.Engine.SaveGame
 			case ActiveTradeOrderState.Buying:
 				if (tradeRoute.BuyLocation != null)
 				{
-					float a = fleet.GetCachedFreeCargoSpace() / tradeRoute.CargoClass.Volume;
-					a = Mathf.Min(a, tradeRoute.BuyLocation.Unit.GetCargoCountOf(tradeRoute.CargoClass));
+					double a = fleet.GetCachedFreeCargoSpace() / tradeRoute.CargoClass.Volume;
+					a = System.Math.Min(a, tradeRoute.BuyLocation.Unit.GetCargoCountOf(tradeRoute.CargoClass));
 					if (tradeRoute.BuyPriceMultiplier > 0f)
 					{
-						a = Mathf.Min(a, (float)fleet.Faction.Credits / tradeRoute.BuyPriceMultiplier);
+						a = System.Math.Min(a, (double)fleet.Faction.Credits / tradeRoute.BuyPriceMultiplier);
 					}
-					return (int)a;
+					return (long)a;
 				}
 				break;
 			case ActiveTradeOrderState.GoSell:
@@ -341,7 +341,7 @@ namespace OpenFrontier.IP.Engine.SaveGame
 				return;
 			}
 			cargoClassCache.Clear();
-			foreach (KeyValuePair<CargoClass, int> cargo in unit.Components.CargoBayComponent.Cargos)
+			foreach (KeyValuePair<CargoClass, long> cargo in unit.Components.CargoBayComponent.Cargos)
 			{
 				if (cargo.Key.IsReserved && cargo.Value > 0)
 				{
@@ -350,7 +350,7 @@ namespace OpenFrontier.IP.Engine.SaveGame
 			}
 			foreach (CargoClass item in cargoClassCache)
 			{
-				int countOf = unit.Components.CargoBayComponent.GetCountOf(item);
+				long countOf = unit.Components.CargoBayComponent.GetCountOf(item);
 				unit.Components.CargoBayComponent.AddToCargo(item, -countOf, ignoreCapacity: true);
 			}
 		}
@@ -3385,7 +3385,7 @@ namespace OpenFrontier.IP.Engine.SaveGame
 			foreach (ModelComponentUnitCargoDataItem item in modelComponentUnitCargoData.Items)
 			{
 				CargoClass cargoClassById = engine.GetCargoClassById((int)item.CargoClass);
-				int quantity = item.Quantity;
+				long quantity = item.Quantity;
 				if (cargoClassById != null)
 				{
 					ship.CargoBayComponent.AddToCargo(cargoClassById, quantity, ignoreCapacity: true);

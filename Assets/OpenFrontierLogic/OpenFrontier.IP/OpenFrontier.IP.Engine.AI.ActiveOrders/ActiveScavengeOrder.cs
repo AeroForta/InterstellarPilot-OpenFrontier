@@ -172,7 +172,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			OnComplete();
 		}
 
-		public override float ScoreCargoToCollect(NpcPilot aIUnitController, Unit cargoUnit, CargoClass cargoClass, int availableQuantity, CargoOwnership cargoOwnership)
+		public override float ScoreCargoToCollect(NpcPilot aIUnitController, Unit cargoUnit, CargoClass cargoClass, long availableQuantity, CargoOwnership cargoOwnership)
 		{
 			if (!CollectCargoHelper.IsCargoOwnershipCompatible(cargoOwnership, ScavengeObjective.CollectOwnerMode))
 			{

@@ -4,7 +4,7 @@ namespace OpenFrontier.IP.Engine.Factions.TradeNetwork
 	{
 		public CargoClass CargoClass { get; set; }
 
-		public int BuyingQuantity { get; set; }
+		public long BuyingQuantity { get; set; }
 
 		public Fleet Fleet { get; set; }
 	}

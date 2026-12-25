@@ -1147,7 +1147,7 @@ namespace OpenFrontier.IP.Engine
 
 		public event CameraMovedHandler CameraMoved;
 
-		public void OnFactionTraded(Faction traderFaction, Faction dockFaction, CargoClass cargoClass, int unitsTraded)
+		public void OnFactionTraded(Faction traderFaction, Faction dockFaction, CargoClass cargoClass, long unitsTraded)
 		{
 			if (unitsTraded >= 0 && !cargoClass.Legal && traderFaction != dockFaction && traderFaction != null)
 			{
@@ -1157,7 +1157,7 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		public void OnCargoConsumed(Faction faction, CargoClass cargoClass, int unitsConsumed)
+		public void OnCargoConsumed(Faction faction, CargoClass cargoClass, long unitsConsumed)
 		{
 			if (!cargoClass.Legal)
 			{
@@ -1533,11 +1533,11 @@ namespace OpenFrontier.IP.Engine
 			return UnityObjectHelper.LoadAll<UnitClass>("Prefabs/WorldData/UnitClasses");
 		}
 
-		public static void ShowPlayerCargoTfrMsg(CargoClass cargoClass, int quantity)
+		public static void ShowPlayerCargoTfrMsg(CargoClass cargoClass, long quantity)
 		{
 			if (quantity != 0 && UIController.Instance.QuickMsg != null)
 			{
-				int num = Mathf.Abs(quantity);
+				long num = System.Math.Abs(quantity);
 				if (num > 1)
 				{
 					UIController.Instance.QuickMsg.AddMessage(string.Format("{0}x {1} {2}", num, cargoClass.ClassName, (quantity > 0) ? "Added" : "Removed"));
@@ -3008,7 +3008,7 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		public void TransferToPlayerCargoWithMsg(CargoClass cargoClass, int quantity, bool ignoreCapacity)
+		public void TransferToPlayerCargoWithMsg(CargoClass cargoClass, long quantity, bool ignoreCapacity)
 		{
 			TransferToPlayerCargoWithMsg(LocalUnit, cargoClass, quantity, ignoreCapacity);
 		}
@@ -3023,7 +3023,7 @@ namespace OpenFrontier.IP.Engine
 			TransferToPlayerCargoWithMsg(targetUnit, item.CargoClass, item.Quantity, ignoreCapacity);
 		}
 
-		public void TransferToPlayerCargoWithMsg(Unit targetUnit, CargoClass cargoClass, int quantity, bool ignoreCapacity)
+		public void TransferToPlayerCargoWithMsg(Unit targetUnit, CargoClass cargoClass, long quantity, bool ignoreCapacity)
 		{
 			if (quantity != 0)
 			{
@@ -3450,7 +3450,7 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		public void RegisterTaxedPlayerTrade(Unit tradeStation, long tradeValue, FactionTransactionType transactionType, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, int? relatedCount = null)
+		public void RegisterTaxedPlayerTrade(Unit tradeStation, long tradeValue, FactionTransactionType transactionType, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, long? relatedCount = null)
 		{
 			instance.CreditsAnimation.AllowCreditBeepAudio = true;
 			RaiseExchangedCreditsMessage(tradeValue);
@@ -3460,7 +3460,7 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		public void RegisterPlayerTrade(Unit tradeStation, long tradeValue, FactionTransactionType transactionType, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, int? relatedCount = null)
+		public void RegisterPlayerTrade(Unit tradeStation, long tradeValue, FactionTransactionType transactionType, CargoClass relatedCargoClass = null, UnitClass relatedUnitClass = null, long? relatedCount = null)
 		{
 			instance.CreditsAnimation.AllowCreditBeepAudio = true;
 			RaiseExchangedCreditsMessage(tradeValue);
@@ -3470,9 +3470,9 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		public int GetCargoCount(CargoClass cargoClass)
+		public long GetCargoCount(CargoClass cargoClass)
 		{
-			int num = 0;
+			long num = 0;
 			foreach (Sector sector in sectors)
 			{
 				List<Unit> list = sector.GetUnitsByType(UnitType.Cargo);
@@ -4591,7 +4591,7 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		public void HandleCargoTractoredByUnit(Cargo cargo, Faction cargoOwnerFaction, CargoClass cargoClass, Unit collectingUnit, int desiredQuantity, int transferredUnits)
+		public void HandleCargoTractoredByUnit(Cargo cargo, Faction cargoOwnerFaction, CargoClass cargoClass, Unit collectingUnit, long desiredQuantity, long transferredUnits)
 		{
 			Fleet fleet = collectingUnit.GetFleet();
 			if (fleet != null)
@@ -4637,7 +4637,7 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		private void RecordStatsOnCargoCollectedByNpcFleet(Fleet fleet, NpcPilot npcPilot, CargoClass cargoClass, int transferredUnits)
+		private void RecordStatsOnCargoCollectedByNpcFleet(Fleet fleet, NpcPilot npcPilot, CargoClass cargoClass, long transferredUnits)
 		{
 			if (fleet.IsPlayerFaction() || !(fleet.Faction != null))
 			{

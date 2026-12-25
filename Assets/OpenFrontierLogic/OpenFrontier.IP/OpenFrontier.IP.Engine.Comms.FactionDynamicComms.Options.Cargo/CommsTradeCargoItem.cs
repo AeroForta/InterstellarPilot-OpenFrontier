@@ -6,6 +6,6 @@ namespace OpenFrontier.IP.Engine.Comms.FactionDynamicComms.Options.Cargo
 
 		public int Price { get; set; }
 
-		public int Quantity { get; set; }
+		public long Quantity { get; set; }
 	}
 }

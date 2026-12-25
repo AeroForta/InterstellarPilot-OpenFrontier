@@ -1027,7 +1027,7 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		public Cargo CreateLootItem(CargoClass cargoClass, int quantity)
+		public Cargo CreateLootItem(CargoClass cargoClass, long quantity)
 		{
 			if (Sector == null)
 			{
@@ -1060,12 +1060,12 @@ namespace OpenFrontier.IP.Engine
 			return cargo;
 		}
 
-		public Cargo CreateCargoItem(CargoClass cargoClass, int quantity, Vector3 sectorPosition)
+		public Cargo CreateCargoItem(CargoClass cargoClass, long quantity, Vector3 sectorPosition)
 		{
 			return CreateCargoItem(cargoClass, engine.CargoContainerPrefab, quantity, Sector, sectorPosition);
 		}
 
-		public static Cargo CreateCargoItem(CargoClass cargoClass, Cargo prefab, int quantity, Sector sector, Vector3 sectorPosition)
+		public static Cargo CreateCargoItem(CargoClass cargoClass, Cargo prefab, long quantity, Sector sector, Vector3 sectorPosition)
 		{
 			if (cargoClass == null)
 			{

@@ -13,7 +13,7 @@ namespace OpenFrontier.IP.Engine
 				foreach (KeyValuePair<int, CargoTraderStockLevels> stockLevel in trader.GetStockLevels())
 				{
 					CargoClass cargoClassById = trader.Unit.Engine.GetCargoClassById(stockLevel.Key);
-					int count = Mathf.RoundToInt((float)trader.UnitComponents.CargoBayComponent.GetCountOf(cargoClassById) * EngineASX.Instance.EconomySettings.TrimTraderCargoTrimLevel);
+					long count = (long)System.Math.Round((double)trader.UnitComponents.CargoBayComponent.GetCountOf(cargoClassById) * EngineASX.Instance.EconomySettings.TrimTraderCargoTrimLevel);
 					trader.UnitComponents.CargoBayComponent.SetCount(cargoClassById, count);
 					result = true;
 				}

@@ -9,7 +9,7 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers.Helpers
 {
 	public static class JobReader
 	{
-		public static ModelJob Read(BinaryReader reader, JobType jobType, Dictionary<int, ModelSector> sectors, Dictionary<int, ModelFaction> factions, Dictionary<int, ModelUnit> units, bool creditsAreLong = false)
+		public static ModelJob Read(BinaryReader reader, JobType jobType, Dictionary<int, ModelSector> sectors, Dictionary<int, ModelFaction> factions, Dictionary<int, ModelUnit> units, bool creditsAreLong = false, bool quantitiesAreLong = false)
 		{
 			ModelJob modelJob = CreateJobFromJobType.CreateJob(jobType);
 			modelJob.Id = reader.ReadInt32();
@@ -29,7 +29,7 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers.Helpers
 				modelCourierJob.PickupUnit = units.GetValueOrDefault(key5);
 				int key6 = reader.ReadInt32();
 				modelCourierJob.DestinationUnit = units.GetValueOrDefault(key6);
-				modelCourierJob.Cargo = ComponentUnitCargoDataItemReader.Read(reader);
+				modelCourierJob.Cargo = ComponentUnitCargoDataItemReader.Read(reader, quantitiesAreLong);
 				break;
 			}
 			case JobType.DeliverShip:

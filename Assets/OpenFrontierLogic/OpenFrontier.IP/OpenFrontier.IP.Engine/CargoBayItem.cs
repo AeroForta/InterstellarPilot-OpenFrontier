@@ -7,7 +7,7 @@ namespace OpenFrontier.IP.Engine
 	{
 		public CargoClass CargoClass;
 
-		public int Quantity;
+		public long Quantity;
 
 		public float Load => CargoClass.Volume * (float)Quantity;
 

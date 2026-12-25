@@ -666,7 +666,7 @@ namespace OpenFrontier.IP.Engine
 			return !ReferenceEquals(collectOrder, null) && collectOrder.CollectCargoObjective != null && collectOrder.CollectCargoObjective.TargetUnit == cargoUnit;
 		}
 
-		public float ScoreCargoToCollect(NpcPilot aIUnitController, Unit cargoUnit, CargoClass cargoClass, int availableQuantity, CargoOwnership cargoOwnership)
+		public float ScoreCargoToCollect(NpcPilot aIUnitController, Unit cargoUnit, CargoClass cargoClass, long availableQuantity, CargoOwnership cargoOwnership)
 		{
 			// First, so that an order which answers MaxValue (specific-cargo trade orders) cannot bypass it.
 			// The one exception is a collect order aimed at exactly this cargo: the player gave it, or the AI created it after passing this same check.
@@ -724,7 +724,7 @@ namespace OpenFrontier.IP.Engine
 			return 0f;
 		}
 
-		private float ScoreCargoCollectFromValue(CargoClass cargoClass, int availableQuantity)
+		private float ScoreCargoCollectFromValue(CargoClass cargoClass, long availableQuantity)
 		{
 			if (!((float)((long)availableQuantity * (long)cargoClass.BasePrice) > 3000f + (1f - faction.Greed) * 10000f))
 			{
@@ -2657,9 +2657,9 @@ namespace OpenFrontier.IP.Engine
 			return num;
 		}
 
-		public int GetTotalCapacityForCargoCount(CargoClass cargoClass)
+		public long GetTotalCapacityForCargoCount(CargoClass cargoClass)
 		{
-			int num = 0;
+			long num = 0;
 			foreach (NpcPilot npcPilot in NpcPilots)
 			{
 				num += npcPilot.CurrentUnit.CargoBayComponent.GetFreeSpaceFor(cargoClass);
@@ -2739,7 +2739,7 @@ namespace OpenFrontier.IP.Engine
 				{
 					continue;
 				}
-				foreach (KeyValuePair<CargoClass, int> cargo in npcPilot.CurrentUnit.CargoBayComponent.Cargos)
+				foreach (KeyValuePair<CargoClass, long> cargo in npcPilot.CurrentUnit.CargoBayComponent.Cargos)
 				{
 					if (!npcPilot.IsCargoClassCompatible(cargo.Key))
 					{
@@ -2870,9 +2870,9 @@ namespace OpenFrontier.IP.Engine
 			return 0f;
 		}
 
-		public int GetCargoCount(CargoClass cargoClass)
+		public long GetCargoCount(CargoClass cargoClass)
 		{
-			int num = 0;
+			long num = 0;
 			foreach (NpcPilot npcPilot in NpcPilots)
 			{
 				num += npcPilot.CurrentUnit.CargoBayComponent.GetCountOf(cargoClass);

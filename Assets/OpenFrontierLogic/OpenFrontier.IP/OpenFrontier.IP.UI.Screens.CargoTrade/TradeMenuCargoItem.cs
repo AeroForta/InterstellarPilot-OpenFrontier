@@ -64,7 +64,7 @@ namespace OpenFrontier.IP.UI.Screens.CargoTrade
 		private void RefreshCargoCounts()
 		{
 			DockCargoAmountLabel.text = TradeUI.DockUnit.Components.CargoTrader.GetCargoCountStr(Item);
-			int countOf = TradeUI.DockedUnit.CargoBayComponent.GetCountOf(Item);
+			long countOf = TradeUI.DockedUnit.CargoBayComponent.GetCountOf(Item);
 			if (countOf > 0)
 			{
 				PlayerCargoAmountLabel.text = countOf.ToString();

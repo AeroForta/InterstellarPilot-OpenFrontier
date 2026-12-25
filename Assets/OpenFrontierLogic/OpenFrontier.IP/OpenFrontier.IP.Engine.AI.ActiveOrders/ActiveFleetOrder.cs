@@ -260,12 +260,12 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			return false;
 		}
 
-		public virtual float ScoreCargoToCollect(NpcPilot aIUnitController, Unit cargoUnit, CargoClass cargoClass, int availableQuantity, CargoOwnership cargoOwnership)
+		public virtual float ScoreCargoToCollect(NpcPilot aIUnitController, Unit cargoUnit, CargoClass cargoClass, long availableQuantity, CargoOwnership cargoOwnership)
 		{
 			return 0f;
 		}
 
-		protected static float ScoreCargoToCollectBasedOnValue(CargoClass cargoClass, int availableQuantity)
+		protected static float ScoreCargoToCollectBasedOnValue(CargoClass cargoClass, long availableQuantity)
 		{
 			return (float)((long)cargoClass.BasePrice * (long)availableQuantity);
 		}

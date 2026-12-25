@@ -62,7 +62,7 @@ namespace OpenFrontier.IP.UI.Screens.CargoTransfer
 			return false;
 		}
 
-		private int GetTransferUnits(CargoTransferData transferData)
+		private long GetTransferUnits(CargoTransferData transferData)
 		{
 			return transferData.TransferUnits * TransferMultiplier;
 		}
@@ -89,7 +89,7 @@ namespace OpenFrontier.IP.UI.Screens.CargoTransfer
 			return 0f;
 		}
 
-		private string GetTransferText(int transferAmount)
+		private string GetTransferText(long transferAmount)
 		{
 			if (transferAmount > 0)
 			{

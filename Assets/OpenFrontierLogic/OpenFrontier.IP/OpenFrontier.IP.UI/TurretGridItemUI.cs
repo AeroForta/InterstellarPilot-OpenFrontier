@@ -36,7 +36,7 @@ namespace OpenFrontier.IP.UI
 
 		public Image FiringArcSprite;
 
-		private int lastAmmoCount = -1;
+		private long lastAmmoCount = -1;
 
 		private float nextCheckAmmoStuff;
 
@@ -195,7 +195,7 @@ namespace OpenFrontier.IP.UI
 			{
 				return;
 			}
-			int getAvailableAmmoCount = Item.GetAvailableAmmoCount;
+			long getAvailableAmmoCount = Item.GetAvailableAmmoCount;
 			if (getAvailableAmmoCount != lastAmmoCount)
 			{
 				lastAmmoCount = getAvailableAmmoCount;

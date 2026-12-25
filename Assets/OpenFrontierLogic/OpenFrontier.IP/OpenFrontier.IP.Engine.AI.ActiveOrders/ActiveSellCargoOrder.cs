@@ -211,12 +211,12 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 					Unit unit = curTraderTarget.Unit;
 					if (unit != null)
 					{
-						int cargoCount = fleet.GetCargoCount(sellCargoClass);
+						long cargoCount = fleet.GetCargoCount(sellCargoClass);
 						if (ActiveTradeOrder.CanSellCargo(fleet.Faction, sellCargoClass, cargoCount, 0f, unit, out var maxSellable))
 						{
 							foreach (NpcPilot npcPilot in fleet.NpcPilots)
 							{
-								int num = Mathf.Min(maxSellable, npcPilot.CurrentUnit.GetCargoCountOf(sellCargoClass));
+								long num = System.Math.Min(maxSellable, npcPilot.CurrentUnit.GetCargoCountOf(sellCargoClass));
 								if (num > 0)
 								{
 									maxSellable -= num;
@@ -312,7 +312,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 				float bestTraderPriceMultiplier = 0f;
 				float bestTraderScore = 0f;
 				int actualMaxJumpDist = GetActualMaxJumpDist();
-				int cargoCount = fleet.GetCargoCount(sellCargoClass);
+				long cargoCount = fleet.GetCargoCount(sellCargoClass);
 				float cachedMinMoveSpeed = fleet.GetCachedMinMoveSpeed();
 				float distanceScorePerMetreTravelled = fleet.GetDistanceScorePerMetreTravelled(cachedMinMoveSpeed);
 				List<ShipHullType> npcShipHullTypes = fleet.NpcShipHullTypes;

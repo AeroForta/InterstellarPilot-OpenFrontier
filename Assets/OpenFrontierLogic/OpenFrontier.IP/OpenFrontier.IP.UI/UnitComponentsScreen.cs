@@ -76,7 +76,7 @@ namespace OpenFrontier.IP.UI
 			if (p.CurProjectileClass != null)
 			{
 				CargoClass ammoClass = p.CurProjectileClass.AmmoClass;
-				int cargoCountOf = p.UnitComponents.GetCargoCountOf(ammoClass);
+				long cargoCountOf = p.UnitComponents.GetCargoCountOf(ammoClass);
 				return $"{TextFormattingHelper.FormatNumber(cargoCountOf)}x {ammoClass.ClassName}";
 			}
 			return "[None]";

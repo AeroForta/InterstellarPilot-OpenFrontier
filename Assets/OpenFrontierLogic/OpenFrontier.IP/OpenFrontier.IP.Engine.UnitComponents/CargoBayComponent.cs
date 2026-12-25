@@ -6,21 +6,28 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 {
 	public class CargoBayComponent : MonoBehaviour
 	{
-		public delegate void CargoAddRemoveHandler(CargoBayComponent cargoBay, CargoClass cargoClass, int quantityChange);
+		public delegate void CargoAddRemoveHandler(CargoBayComponent cargoBay, CargoClass cargoClass, long quantityChange);
 
 		private float lastChangedTime;
 
-		private Dictionary<CargoClass, int> cargos = new Dictionary<CargoClass, int>(10);
+		private Dictionary<CargoClass, long> cargos = new Dictionary<CargoClass, long>(10);
+
+		// What a volumeless cargo class reports as free space. Far below long.MaxValue so that a fleet-wide sum cannot overflow.
+		private const long UnlimitedFreeSpace = 1L << 50;
+
+		// Slack for the last binary digit of the running total, so a hold that fits exactly is not judged one unit short.
+		private const double VolumeTolerance = 1e-6;
 
 		private UnitComponentHolder componentHolder;
 
-		private float load;
+		// Running totals are double: a float loses whole units of volume once quantities reach the tens of millions, and the error stays behind after the cargo is removed.
+		private double load;
 
-		private float equpmentLoad;
+		private double equpmentLoad;
 
-		private float tradableCargoLoad;
+		private double tradableCargoLoad;
 
-		private float tradableCargoValue;
+		private double tradableCargoValue;
 
 		public float LastChangedTime
 		{
@@ -34,34 +41,36 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 			}
 		}
 
-		public float TradableCargoValue => tradableCargoValue;
+		public float TradableCargoValue => (float)tradableCargoValue;
 
-		public float TradableCargoLoad => tradableCargoLoad;
+		public float TradableCargoLoad => (float)tradableCargoLoad;
 
-		public float EquipmentLoad => equpmentLoad;
+		public float EquipmentLoad => (float)equpmentLoad;
 
-		public float EquipmentLoad01 => equpmentLoad / Capacity;
+		public float EquipmentLoad01 => (float)(equpmentLoad / Capacity);
 
 		public float FreeSpace
 		{
 			get
 			{
-				float num = Capacity - load;
-				if (num < 0f)
-				{
-					num = 0f;
-				}
-				return num;
+				return (float)ExactFreeSpace;
 			}
 		}
 
+		private static long UnitsThatFit(double space, CargoClass cargoClass)
+		{
+			return (long)((space + VolumeTolerance) / PreciseValue.Of(cargoClass.Volume));
+		}
+
+		private double ExactFreeSpace => System.Math.Max(0.0, Capacity - load);
+
 		public float FreeSpacePercentage => FreeSpace / Capacity;
 
-		public IEnumerable<KeyValuePair<CargoClass, int>> Cargos
+		public IEnumerable<KeyValuePair<CargoClass, long>> Cargos
 		{
 			get
 			{
-				foreach (KeyValuePair<CargoClass, int> cargo in cargos)
+				foreach (KeyValuePair<CargoClass, long> cargo in cargos)
 				{
 					yield return cargo;
 				}
@@ -70,9 +79,9 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 
 		public IEnumerable<CargoClass> CargoClasses => cargos.Keys;
 
-		public float UsagePercent => load / Capacity;
+		public float UsagePercent => (float)(load / Capacity);
 
-		public float Usage => load;
+		public float Usage => (float)load;
 
 		public int DistintCount => cargos.Count;
 
@@ -109,7 +118,7 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 
 		public bool IsOverloaded => load > Capacity;
 
-		public float Load => load;
+		public float Load => (float)load;
 
 		public event CargoAddRemoveHandler CargoAddRemove;
 
@@ -127,35 +136,35 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 			return false;
 		}
 
-		public bool CanChangeCargo(CargoClass cargoType, int quantityChange)
+		public bool CanChangeCargo(CargoClass cargoType, long quantityChange)
 		{
 			if (quantityChange < 0)
 			{
-				return HasCargo(cargoType, Mathf.Abs(quantityChange));
+				return HasCargo(cargoType, System.Math.Abs(quantityChange));
 			}
-			return (int)(FreeSpace / cargoType.Volume) >= quantityChange;
+			return UnitsThatFit(ExactFreeSpace, cargoType) >= quantityChange;
 		}
 
-		public int GetFreeSpaceFor(CargoClass cargoClass)
+		public long GetFreeSpaceFor(CargoClass cargoClass)
 		{
 			if (cargoClass.Volume > 0f)
 			{
-				return Mathf.Max(0, (int)(FreeSpace / cargoClass.Volume));
+				return UnitsThatFit(ExactFreeSpace, cargoClass);
 			}
-			return int.MaxValue;
+			return UnlimitedFreeSpace;
 		}
 
-		public int GetFreeSpaceFor(CargoClass cargoClass, float cargoCapactyMultiplier)
+		public long GetFreeSpaceFor(CargoClass cargoClass, float cargoCapactyMultiplier)
 		{
 			if (cargoClass.Volume > 0f)
 			{
-				float num = Capacity * cargoCapactyMultiplier - load;
-				return Mathf.Max(0, (int)(num / cargoClass.Volume));
+				double num = Capacity * cargoCapactyMultiplier - load;
+				return UnitsThatFit(System.Math.Max(0.0, num), cargoClass);
 			}
-			return int.MaxValue;
+			return UnlimitedFreeSpace;
 		}
 
-		public bool AddToCargoIfFits(CargoClass cargoType, int amount)
+		public bool AddToCargoIfFits(CargoClass cargoType, long amount)
 		{
 			return AddToCargo(cargoType, amount, ignoreCapacity: false);
 		}
@@ -165,19 +174,19 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 			return AddToCargoIfFits(cargoBayItem.CargoClass, cargoBayItem.Quantity);
 		}
 
-		public bool AddToCargo(CargoClass cargoType, int delta, bool ignoreCapacity)
+		public bool AddToCargo(CargoClass cargoType, long delta, bool ignoreCapacity)
 		{
 			if (delta != 0)
 			{
-				int value = 0;
+				long value = 0;
 				cargos.TryGetValue(cargoType, out value);
-				int num = value;
-				if (delta < 0 && Mathf.Abs(delta) > num)
+				long num = value;
+				if (delta < 0 && System.Math.Abs(delta) > num)
 				{
 					delta = -num;
 				}
-				float num2 = (float)delta * cargoType.Volume;
-				if ((num2 <= 0f || num2 <= FreeSpace) | ignoreCapacity)
+				double num2 = delta * PreciseValue.Of(cargoType.Volume);
+				if ((num2 <= 0f || num2 <= ExactFreeSpace + VolumeTolerance) | ignoreCapacity)
 				{
 					num += delta;
 					load += num2;
@@ -188,23 +197,23 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 					if (cargoType.IsTraded)
 					{
 						tradableCargoLoad += num2;
-						tradableCargoValue += num2 * (float)cargoType.BasePrice;
+						tradableCargoValue += num2 * cargoType.BasePrice;
 					}
-					if (equpmentLoad < 0f)
+					if (equpmentLoad < 0.0)
 					{
-						equpmentLoad = 0f;
+						equpmentLoad = 0.0;
 					}
-					if (tradableCargoLoad < 0f)
+					if (tradableCargoLoad < 0.0)
 					{
-						tradableCargoLoad = 0f;
+						tradableCargoLoad = 0.0;
 					}
-					if (tradableCargoValue < 0f)
+					if (tradableCargoValue < 0.0)
 					{
-						tradableCargoValue = 0f;
+						tradableCargoValue = 0.0;
 					}
-					if (load < 0f)
+					if (load < 0.0)
 					{
-						load = 0f;
+						load = 0.0;
 					}
 					if (num <= 0)
 					{
@@ -245,14 +254,14 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 			return GetCountOf(cargoType) > 0;
 		}
 
-		public bool HasCargo(CargoClass cargoType, int amount)
+		public bool HasCargo(CargoClass cargoType, long amount)
 		{
 			return GetCountOf(cargoType) >= amount;
 		}
 
-		public int GetCountOf(CargoClass cargoType)
+		public long GetCountOf(CargoClass cargoType)
 		{
-			int value = 0;
+			long value = 0;
 			if (cargos.TryGetValue(cargoType, out value))
 			{
 				return value;
@@ -264,14 +273,14 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 		{
 			if (cargos.TryGetValue(cargoType, out var value))
 			{
-				return (float)value * cargoType.Volume;
+				return (float)(value * PreciseValue.Of(cargoType.Volume));
 			}
 			return 0f;
 		}
 
 		public float GetNormalizedCapacity()
 		{
-			return load / Capacity;
+			return (float)(load / Capacity);
 		}
 
 		public void RemoveCargoType(CargoClass cargoType)
@@ -279,9 +288,9 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 			SetCount(cargoType, 0);
 		}
 
-		public void SetCount(CargoClass cargoType, int count)
+		public void SetCount(CargoClass cargoType, long count)
 		{
-			int value = 0;
+			long value = 0;
 			cargos.TryGetValue(cargoType, out value);
 			AddToCargoIfFits(cargoType, count - value);
 		}
@@ -290,7 +299,7 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 		{
 			CargoBayItem[] array = new CargoBayItem[cargos.Count];
 			int num = 0;
-			foreach (KeyValuePair<CargoClass, int> cargo in cargos)
+			foreach (KeyValuePair<CargoClass, long> cargo in cargos)
 			{
 				array[num] = new CargoBayItem
 				{
@@ -302,7 +311,7 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 			return array;
 		}
 
-		public IEnumerable<KeyValuePair<CargoClass, int>> GetCargos()
+		public IEnumerable<KeyValuePair<CargoClass, long>> GetCargos()
 		{
 			return cargos;
 		}
@@ -310,7 +319,7 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 		public long CalculateCargoValue()
 		{
 			long num = 0L;
-			foreach (KeyValuePair<CargoClass, int> cargo in cargos)
+			foreach (KeyValuePair<CargoClass, long> cargo in cargos)
 			{
 				if (!cargo.Key.IsReserved)
 				{
@@ -323,7 +332,7 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 		public long CalculateCargoValueExcludingEquipment()
 		{
 			long num = 0L;
-			foreach (KeyValuePair<CargoClass, int> cargo in cargos)
+			foreach (KeyValuePair<CargoClass, long> cargo in cargos)
 			{
 				if (!cargo.Key.IsReserved && !cargo.Key.IsEquipment)
 				{
@@ -341,10 +350,10 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 
 		private void ClearCounts()
 		{
-			load = 0f;
-			equpmentLoad = 0f;
-			tradableCargoLoad = 0f;
-			tradableCargoValue = 0f;
+			load = 0.0;
+			equpmentLoad = 0.0;
+			tradableCargoLoad = 0.0;
+			tradableCargoValue = 0.0;
 		}
 
 		public void RemoveAllEquipment()
@@ -356,9 +365,9 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 			}
 		}
 
-		public void EjectCargo(CargoClass cargoClass, int quantity, bool playAudio = true, LootProvenance provenance = null)
+		public void EjectCargo(CargoClass cargoClass, long quantity, bool playAudio = true, LootProvenance provenance = null)
 		{
-			quantity = Mathf.Min(GetCountOf(cargoClass), quantity);
+			quantity = System.Math.Min(GetCountOf(cargoClass), quantity);
 			if (quantity > 0)
 			{
 				AddToCargoIfFits(cargoClass, -quantity);
@@ -373,16 +382,16 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 			}
 		}
 
-		public void GiveMinCargo(CargoClass cargoClass, int minAmount)
+		public void GiveMinCargo(CargoClass cargoClass, long minAmount)
 		{
-			int num = minAmount - GetCountOf(cargoClass);
+			long num = minAmount - GetCountOf(cargoClass);
 			if (num > 0)
 			{
 				AddToCargo(cargoClass, num, ignoreCapacity: true);
 			}
 		}
 
-		private Cargo CreateEjectedCargoItem(CargoClass cargoClass, int quantity, LootProvenance provenance = null)
+		private Cargo CreateEjectedCargoItem(CargoClass cargoClass, long quantity, LootProvenance provenance = null)
 		{
 			Vector3 vector = Unit.transform.TransformDirection(Vector3.back);
 			float num = 2f;
@@ -445,7 +454,7 @@ namespace OpenFrontier.IP.Engine.UnitComponents
 
 		public bool HasTradableCargos()
 		{
-			foreach (KeyValuePair<CargoClass, int> cargo in cargos)
+			foreach (KeyValuePair<CargoClass, long> cargo in cargos)
 			{
 				if (cargo.Key.IsTraded && cargo.Value > 0)
 				{

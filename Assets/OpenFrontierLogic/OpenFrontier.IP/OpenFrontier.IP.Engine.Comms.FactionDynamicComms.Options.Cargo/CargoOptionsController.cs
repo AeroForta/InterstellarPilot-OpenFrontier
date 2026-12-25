@@ -91,8 +91,8 @@ namespace OpenFrontier.IP.Engine.Comms.FactionDynamicComms.Options.Cargo
 				{
 					continue;
 				}
-				int countOf = localCargoBay.GetCountOf(cargoClass);
-				int? resultingMaxQuantityToBuy = 0;
+				long countOf = localCargoBay.GetCountOf(cargoClass);
+				long? resultingMaxQuantityToBuy = 0;
 				int price = 0;
 				if (FactionAICargoBuySellCheck.FactionWillBuyItem(targetFactionAI, targetCargoBay.Unit, cargoClass, countOf, EngineASX.Instance.LocalFaction, out price, out resultingMaxQuantityToBuy))
 				{
@@ -101,10 +101,10 @@ namespace OpenFrontier.IP.Engine.Comms.FactionDynamicComms.Options.Cargo
 						price = Mathf.CeilToInt((float)price * 1.8f);
 					}
 					int num = (int)System.Math.Min(targetFactionAI.Faction.Credits / price, (long)int.MaxValue);
-					int num2 = Mathf.Min(targetCargoBay.GetFreeSpaceFor(cargoClass), localCargoBay.GetCountOf(cargoClass), num);
+					long num2 = System.Math.Min(System.Math.Min(targetCargoBay.GetFreeSpaceFor(cargoClass), localCargoBay.GetCountOf(cargoClass)), num);
 					if (resultingMaxQuantityToBuy.HasValue)
 					{
-						num2 = Mathf.Min(resultingMaxQuantityToBuy.Value, num2);
+						num2 = System.Math.Min(resultingMaxQuantityToBuy.Value, num2);
 					}
 					if (num2 > 0)
 					{
@@ -130,15 +130,15 @@ namespace OpenFrontier.IP.Engine.Comms.FactionDynamicComms.Options.Cargo
 				{
 					continue;
 				}
-				int? maxQuantity = 0;
+				long? maxQuantity = 0;
 				int price = 0;
 				if (FactionAICargoBuySellCheck.FactionWillSellItem(targetFactionAI, targetCargoBay.Unit, cargoClass, EngineASX.Instance.LocalFaction, out price, out maxQuantity))
 				{
 					int num = (int)System.Math.Min(EngineASX.Instance.LocalFaction.Credits / price, (long)int.MaxValue);
-					int num2 = Mathf.Min(localCargoBay.GetFreeSpaceFor(cargoClass), targetCargoBay.GetCountOf(cargoClass), num);
+					long num2 = System.Math.Min(System.Math.Min(localCargoBay.GetFreeSpaceFor(cargoClass), targetCargoBay.GetCountOf(cargoClass)), num);
 					if (maxQuantity.HasValue)
 					{
-						num2 = Mathf.Min(maxQuantity.Value, num2);
+						num2 = System.Math.Min(maxQuantity.Value, num2);
 					}
 					if (num2 > 0)
 					{

@@ -119,8 +119,8 @@ MonoBehaviour:
   ProbabilityOfYield: 0.08
   MaxYieldQuantity: 5
   MinYieldQuantity: 1
-  MinTotalYield: 100000
-  MaxTotalYield: 600000
+  MinTotalYield: 100000000
+  MaxTotalYield: 600000000
   YieldExplosionClass: {fileID: 114724804207875695, guid: 9eced6144407d3a429fda9b0a090d55e, type: 3}
   AsteroidYieldItems:
   - cargoClass: {fileID: 114724804207875695, guid: 3a72a0643002b1144a4b2feb98e81203, type: 3}

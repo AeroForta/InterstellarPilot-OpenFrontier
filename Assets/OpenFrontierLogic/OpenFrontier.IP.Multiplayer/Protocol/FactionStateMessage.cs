@@ -9,7 +9,7 @@ namespace OpenFrontier.IP.Multiplayer
 		/// <summary>The cargo class's id in the host's world.</summary>
 		public int ClassId;
 
-		public int Quantity;
+		public long Quantity;
 	}
 
 	/// <summary>
@@ -31,8 +31,8 @@ namespace OpenFrontier.IP.Multiplayer
 		/// <summary>How many cargo stacks one message may carry.</summary>
 		public const int MaxStacks = 64;
 
-		/// <summary>Bytes one stack costs: two ints.</summary>
-		public const int StackBytes = 8;
+		/// <summary>Bytes one stack costs: an int class id and a long quantity.</summary>
+		public const int StackBytes = 12;
 
 		/// <summary>The faction this state belongs to.</summary>
 		public int FactionId;
@@ -123,7 +123,7 @@ namespace OpenFrontier.IP.Multiplayer
 						cargo[i] = new CargoStack
 						{
 							ClassId = reader.ReadInt32(),
-							Quantity = reader.ReadInt32()
+							Quantity = reader.ReadInt64()
 						};
 					}
 

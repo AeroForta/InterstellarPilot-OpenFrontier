@@ -112,13 +112,13 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			}
 		}
 
-		public static void ExchangeCargo(EngineASX engine, Unit localUnit, Unit dockUnit, CargoClass cargoClass, int units)
+		public static void ExchangeCargo(EngineASX engine, Unit localUnit, Unit dockUnit, CargoClass cargoClass, long units)
 		{
 			if (units != 0)
 			{
 				localUnit.CargoBayComponent.AddToCargoIfFits(cargoClass, -units);
 				dockUnit.CargoBayComponent.AddToCargoIfFits(cargoClass, units);
-				EngineASX.Instance.OnFactionTraded(localUnit.Faction, dockUnit.Faction, cargoClass, Mathf.Abs(units));
+				EngineASX.Instance.OnFactionTraded(localUnit.Faction, dockUnit.Faction, cargoClass, System.Math.Abs(units));
 			}
 		}
 
@@ -171,32 +171,32 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			return null;
 		}
 
-		public int GetAffordableCargoCount(CargoTrader unitTrader)
+		public long GetAffordableCargoCount(CargoTrader unitTrader)
 		{
 			if (fleet.Faction.IsPlayerFaction || fleet.Engine.World.AITradePurchaseRequiresCredits)
 			{
 				if (fleet.Faction == unitTrader.Unit.Faction)
 				{
-					return int.MaxValue;
+					return long.MaxValue;
 				}
 				int? buyPrice = GetBuyPrice(unitTrader);
 				if (buyPrice.HasValue)
 				{
 					if (buyPrice > 0)
 					{
-						return (int)System.Math.Min(Credits / buyPrice.Value, (long)int.MaxValue);
+						return Credits / buyPrice.Value;
 					}
-					return int.MaxValue;
+					return long.MaxValue;
 				}
 				return 0;
 			}
-			return int.MaxValue;
+			return long.MaxValue;
 		}
 
-		public int GetMaxPurchasableCargo(CargoClass cargoClass, CargoTrader unitTrader)
+		public long GetMaxPurchasableCargo(CargoClass cargoClass, CargoTrader unitTrader)
 		{
-			int cargoCountOf = unitTrader.GetCargoCountOf(tradeRoute.CargoClass);
-			return Mathf.Min(cargoCountOf, fleet.GetTotalCapacityForCargoCount(cargoClass), GetAffordableCargoCount(unitTrader));
+			long cargoCountOf = unitTrader.GetCargoCountOf(tradeRoute.CargoClass);
+			return System.Math.Min(System.Math.Min(cargoCountOf, fleet.GetTotalCapacityForCargoCount(cargoClass)), GetAffordableCargoCount(unitTrader));
 		}
 
 		public void BuyMaxCargo()
@@ -207,7 +207,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 				return;
 			}
 			Unit unit = buyLocation.Unit;
-			int num = GetMaxPurchasableCargo(tradeRoute.CargoClass, buyLocation);
+			long num = GetMaxPurchasableCargo(tradeRoute.CargoClass, buyLocation);
 			if (num <= 0)
 			{
 				return;
@@ -228,7 +228,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 				Unit currentUnit = fleet.NpcPilots[num3].CurrentUnit;
 				if (currentUnit != null)
 				{
-					int num4 = Mathf.Min(num, currentUnit.CargoBayComponent.GetFreeSpaceFor(tradeRoute.CargoClass));
+					long num4 = System.Math.Min(num, currentUnit.CargoBayComponent.GetFreeSpaceFor(tradeRoute.CargoClass));
 					ExchangeCargo(Engine, currentUnit, unit, tradeRoute.CargoClass, -num4);
 					num -= num4;
 				}
@@ -246,7 +246,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			CargoClass cargoClass = tradeRoute.CargoClass;
 			Unit dockUnit = fleet.Leader.CurrentUnit.Components.DockUnit;
 			Faction faction = fleet.Faction;
-			int cargoCount = fleet.GetCargoCount(cargoClass);
+			long cargoCount = fleet.GetCargoCount(cargoClass);
 			if (CanSellCargo(faction, cargoClass, cargoCount, tradeRoute.BuyPriceMultiplier, dockUnit, out var maxSellable))
 			{
 				foreach (NpcPilot npcPilot in fleet.NpcPilots)
@@ -254,8 +254,8 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 					Unit currentUnit = npcPilot.CurrentUnit;
 					if (currentUnit != null)
 					{
-						int cargoCountOf = currentUnit.GetCargoCountOf(cargoClass);
-						int num = Mathf.Min(maxSellable, cargoCountOf);
+						long cargoCountOf = currentUnit.GetCargoCountOf(cargoClass);
+						long num = System.Math.Min(maxSellable, cargoCountOf);
 						if (num > 0)
 						{
 							maxSellable -= num;
@@ -269,12 +269,12 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			return false;
 		}
 
-		private void SellCargoOnUnit(Faction faction, Unit localUnit, CargoClass cargoClass, int quantity, Unit dockUnit)
+		private void SellCargoOnUnit(Faction faction, Unit localUnit, CargoClass cargoClass, long quantity, Unit dockUnit)
 		{
 			SellCargo(faction, localUnit, cargoClass, quantity, dockUnit, CreditsSource);
 		}
 
-		public static void SellCargo(Faction ourFaction, Unit localUnit, CargoClass cargoClass, int quantity, Unit dockUnit, ICreditsSource creditsSource)
+		public static void SellCargo(Faction ourFaction, Unit localUnit, CargoClass cargoClass, long quantity, Unit dockUnit, ICreditsSource creditsSource)
 		{
 			CargoTrader cargoTrader = dockUnit.Components.CargoTrader;
 			if (cargoTrader != null)
@@ -294,7 +294,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			}
 		}
 
-		public static bool CanSellCargo(Faction ourFaction, CargoClass cargoClass, int quantity, float buyPriceMultiplier, Unit dockUnit, out int maxSellable)
+		public static bool CanSellCargo(Faction ourFaction, CargoClass cargoClass, long quantity, float buyPriceMultiplier, Unit dockUnit, out long maxSellable)
 		{
 			maxSellable = 0;
 			if (dockUnit.Faction != null && (ourFaction.Engine.World.AITradePurchaseRequiresCredits || dockUnit.Faction.IsPlayerFaction))
@@ -327,7 +327,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 		{
 			newBuyPriceMultiplier = 0f;
 			newSellPriceMultiplier = 0f;
-			int countOf = tradeRoute.BuyLocation.UnitComponents.CargoBayComponent.GetCountOf(tradeRoute.CargoClass);
+			long countOf = tradeRoute.BuyLocation.UnitComponents.CargoBayComponent.GetCountOf(tradeRoute.CargoClass);
 			if (QuantityFulfilsMinOrder(tradeRoute.CargoClass, countOf, fleet.GetCachedTotalCargoCapacity()) && tradeRoute.BuyLocation.GetSellPriceMultiplier(tradeRoute.CargoClass, fleet.Faction, TradeObjective.MinBuyQuantity, out newBuyPriceMultiplier) && tradeRoute.SellLocation.GetBuyPriceMultiplier(tradeRoute.CargoClass, fleet.Faction, TradeObjective.MinBuyQuantity, out newSellPriceMultiplier))
 			{
 				return true;
@@ -588,7 +588,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 
 		private bool CanBuy()
 		{
-			int maxPurchasableCargo = GetMaxPurchasableCargo(tradeRoute.CargoClass, tradeRoute.BuyLocation);
+			long maxPurchasableCargo = GetMaxPurchasableCargo(tradeRoute.CargoClass, tradeRoute.BuyLocation);
 			return QuantityFulfilsMinOrder(tradeRoute.CargoClass, maxPurchasableCargo, fleet.CalculateTotalCargoCapacity());
 		}
 
@@ -597,14 +597,14 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			return Mathf.Max(TradeObjective.MinBuyQuantity, (int)(TradeObjective.MinBuyCargoPercentage * fleetCargoCapacity / cargoClass.Volume));
 		}
 
-		public bool QuantityFulfilsMinOrder(CargoClass cargoClass, int quantity, float fleetTotalCargoCapacity)
+		public bool QuantityFulfilsMinOrder(CargoClass cargoClass, long quantity, float fleetTotalCargoCapacity)
 		{
 			return quantity >= GetMinBuyQuantity(cargoClass, fleetTotalCargoCapacity);
 		}
 
 		public bool LocationHasMinBuyQuantity(CargoTrader trader, CargoClass cargoClass)
 		{
-			int cargoCountOf = trader.GetCargoCountOf(tradeRoute.CargoClass);
+			long cargoCountOf = trader.GetCargoCountOf(tradeRoute.CargoClass);
 			return QuantityFulfilsMinOrder(cargoClass, cargoCountOf, fleet.CalculateTotalCargoCapacity());
 		}
 

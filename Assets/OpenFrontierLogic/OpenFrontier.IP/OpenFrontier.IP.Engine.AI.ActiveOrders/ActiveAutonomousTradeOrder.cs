@@ -137,7 +137,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			CurrentState = ActiveTradeOrderState.None;
 		}
 
-		public override float ScoreCargoToCollect(NpcPilot aIUnitController, Unit cargoUnit, CargoClass cargoClass, int availableQuantity, CargoOwnership cargoOwnership)
+		public override float ScoreCargoToCollect(NpcPilot aIUnitController, Unit cargoUnit, CargoClass cargoClass, long availableQuantity, CargoOwnership cargoOwnership)
 		{
 			if (AutonomousTradeObjective.TradeOnlySpecificCargoTypes)
 			{
