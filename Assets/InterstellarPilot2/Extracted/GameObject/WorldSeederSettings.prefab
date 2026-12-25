@@ -251,9 +251,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   MinAsteroidClusterCount: 1
   MaxAsteroidClusterCount: 3
-  MinDistanceBetweenAsteroidClusters: 400
-  MinAsteroidClusterRadius: 15000
-  MaxAsteroidClusterRadius: 80000
+  MinDistanceBetweenAsteroidClusters: 1750
+  MinAsteroidClusterRadius: 5000
+  MaxAsteroidClusterRadius: 26000
   AsteroidClusterRadiusPower: 1.5
   ProbabilityOfGeneratingGasCloud: 0.5
 --- !u!1 &1161607090078389
