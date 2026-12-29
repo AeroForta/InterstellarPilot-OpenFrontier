@@ -674,8 +674,8 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 8.8
-  m_Height: 60.7
+  m_Radius: 30.8
+  m_Height: 212.45
   m_Direction: 2
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!157 &126
@@ -939,11 +939,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ClassName: 
-  Mass: 3
-  RadarCrossSection: 0
+  Mass: 128.625
+  RadarCrossSection: 3019.1
   Seed: -1
   CollisionCollider: {fileID: 125}
-  Radius: 31
+  Radius: 108.5
   DamageCollider: {fileID: 125}
   asteroid: {fileID: 0}
   faction: {fileID: 0}
@@ -1069,9 +1069,9 @@ MonoBehaviour:
   ComponentBaysRoot: {fileID: 62}
   constructionProgress: 1
   constructionState: 0
-  CargoCapacity: 100
+  CargoCapacity: 350
   pilotPerson: {fileID: 0}
-  ScanRange: 50
+  ScanRange: 5000
   shipName: 
 --- !u!114 &144
 MonoBehaviour:

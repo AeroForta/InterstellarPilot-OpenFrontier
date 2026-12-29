@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using OpenFrontier.IP.Common.FleetOrders;
 using OpenFrontier.IP.Engine.Factions;
 using OpenFrontier.IP.Engine.Factions.Intel;
@@ -44,6 +45,36 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			}
 		}
 
+		// Every order that has had a mine target, so searches can spread miners across asteroids.
+		private static readonly List<ActiveMineOrder> Miners = new List<ActiveMineOrder>(64);
+
+		/// <summary>How many mine orders, of any faction, are working this asteroid.</summary>
+		public static int CountMiners(Unit asteroid)
+		{
+			int count = 0;
+			for (int i = Miners.Count - 1; i >= 0; i--)
+			{
+				ActiveMineOrder miner = Miners[i];
+				if (miner == null || miner.mineTarget == null)
+				{
+					Miners.RemoveAt(i);
+				}
+				else if (miner.mineTarget == asteroid)
+				{
+					count++;
+				}
+			}
+			return count;
+		}
+
+		private void RegisterMiner()
+		{
+			if (mineTarget != null && !Miners.Contains(this))
+			{
+				Miners.Add(this);
+			}
+		}
+
 		public Unit MineTarget
 		{
 			get
@@ -53,6 +84,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			internal set
 			{
 				mineTarget = value;
+				RegisterMiner();
 			}
 		}
 
@@ -115,12 +147,13 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			case ActiveMineOrderState.MoveToTarget:
 				if (mineTarget != null && mineTarget.IsValidAndNotDestroyed)
 				{
+					// Choose the standoff point before flying to it.
+					SetNearestMiningPosition();
 					SetTargetToMineTarget();
 				}
-				SetRandomPositionFromAsteroid();
 				break;
 			case ActiveMineOrderState.Mining:
-				SetRandomPositionFromAsteroid();
+				// Mine from where we arrived.
 				if (mineTarget != null && mineTarget.IsValidAndNotDestroyed)
 				{
 					SetTargetToMineTarget();
@@ -128,6 +161,10 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 				break;
 			}
 		}
+
+		private const float emptySearchRetryDelay = 5f;
+
+		private float nextSearchTime;
 
 		public void ClearMineTarget()
 		{
@@ -140,6 +177,7 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			{
 				_ = mineTarget;
 				mineTarget = newMineTarget;
+				RegisterMiner();
 				if (mineTarget == null)
 				{
 					ChangeState(ActiveMineOrderState.None);
@@ -151,10 +189,25 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			}
 		}
 
-		public void SetRandomPositionFromAsteroid()
+		// The closest point of the mining ring. A fleet already within mining distance stays where it is.
+		private void SetNearestMiningPosition()
 		{
-			angleFromAsteroid = Random.value * 360f;
-			distanceFromAsteroid = Random.Range(900, 1200f);
+			float ring = mineTarget.UnitClass.ShieldRingRadius;
+			float nearest = mineTarget.Radius + 100f;
+			float farthest = Mathf.Max(nearest, Random.Range(900f, 1200f) + ring);
+			if (fleet != null && fleet.Sector == mineTarget.Sector)
+			{
+				Vector3 toFleet = fleet.SectorPosition - mineTarget.SectorPosition;
+				toFleet.y = 0f;
+				angleFromAsteroid = Mathf.Atan2(toFleet.x, toFleet.z) * Mathf.Rad2Deg;
+				distanceFromAsteroid = Mathf.Clamp(toFleet.magnitude, nearest, farthest) - ring;
+			}
+			else
+			{
+				// Still in another sector: any side will do until it arrives.
+				angleFromAsteroid = Random.value * 360f;
+				distanceFromAsteroid = farthest - ring;
+			}
 		}
 
 		public override void OnReturningFromCombatState()
@@ -202,10 +255,29 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			return base.GetStatusTextInternal(localFaction);
 		}
 
+		// A sector the player chose, or else the one a player's miner was in when ordered. Null lets NPCs look around.
+		private Sector GetSearchSector()
+		{
+			if (MineObjective.TargetSector != null)
+			{
+				return MineObjective.TargetSector;
+			}
+			if (!fleet.Faction.IsPlayerFaction)
+			{
+				return null;
+			}
+			if (MineObjective.LockedSector == null)
+			{
+				MineObjective.LockedSector = fleet.Sector;
+			}
+			return MineObjective.LockedSector;
+		}
+
 		public void StartSearchForMineTarget()
 		{
 			searchOperation = new MineSearchOperation();
-			if (MineObjective.TargetSector == null)
+			Sector searchSector = GetSearchSector();
+			if (searchSector == null)
 			{
 				Sector startSector = fleet.Sector;
 				Vector3 startPosition = fleet.SectorPosition;
@@ -218,19 +290,19 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 				return;
 			}
 			Vector3 startPosition2 = Vector3.zero;
-			if (fleet.Sector == MineObjective.TargetSector)
+			if (fleet.Sector == searchSector)
 			{
 				startPosition2 = fleet.SectorPosition;
 			}
 			else
 			{
-				UniversePath universePath = fleet.Faction.Intel.GetUniversePath(fleet.Sector, MineObjective.TargetSector);
+				UniversePath universePath = fleet.Faction.Intel.GetUniversePath(fleet.Sector, searchSector);
 				if (universePath != null && universePath.Jumps > 0 && universePath.Nodes.Count > 0)
 				{
 					startPosition2 = universePath.Nodes[universePath.Nodes.Count - 1].Wormhole.GetTargetSectorPosition();
 				}
 			}
-			searchOperation.InitialiseAndStartSearch(MineObjective.TargetSector, startPosition2, fleet.Faction, 0);
+			searchOperation.InitialiseAndStartSearch(searchSector, startPosition2, fleet.Faction, 0);
 		}
 
 		public float GetSearchPercentageComplete()
@@ -293,15 +365,22 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 			{
 				ChangeMineTarget(MineObjective.ManualMineTarget.Unit);
 			}
-			else if (!IsSearching)
+			else if (!IsSearching && Time.time >= nextSearchTime)
 			{
 				StartSearchForMineTarget();
 			}
-			else if (searchOperation.HasFinished)
+			else if (IsSearching && searchOperation.HasFinished)
 			{
-				if (searchOperation.Result != null)
+				// Chosen only now, and claimed at once, so ships ordered together don't all pick the same asteroid.
+				Unit asteroid = searchOperation.PickResult();
+				if (asteroid != null)
 				{
-					ChangeMineTarget(searchOperation.Result);
+					ChangeMineTarget(asteroid);
+				}
+				else
+				{
+					// Nothing to mine here: wait before building another search.
+					nextSearchTime = Time.time + emptySearchRetryDelay;
 				}
 				searchOperation = null;
 			}

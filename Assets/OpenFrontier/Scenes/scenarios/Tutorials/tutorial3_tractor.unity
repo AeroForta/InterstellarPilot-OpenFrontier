@@ -4542,7 +4542,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 20.8
+  m_Radius: 83.2
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!135 &271
 SphereCollider:
@@ -5307,7 +5307,7 @@ MonoBehaviour:
   CompleteWhenNoObjectivesLeft: 0
   CompletionInterval: 5
   DeathCinematicTimesout: 0
-  GateDistance: 3000
+  GateDistance: 6000
   GenerateUnitLoot: 1
   InitialPlayer: {fileID: 366}
   InitialSector: {fileID: 0}
@@ -5521,7 +5521,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ClassName: X
   Mass: 0.6
-  RadarCrossSection: 0
+  RadarCrossSection: 46.3
   Seed: -1
   CollisionCollider: {fileID: 274}
   Radius: 3.84
@@ -5696,7 +5696,7 @@ MonoBehaviour:
   constructionState: 0
   CargoCapacity: 30
   pilotPerson: {fileID: 0}
-  ScanRange: 50
+  ScanRange: 5000
   shipName: Whirlwind
 --- !u!114 &326
 MonoBehaviour:
@@ -6556,9 +6556,9 @@ MonoBehaviour:
   ComponentBaysRoot: {fileID: 250}
   constructionProgress: 1
   constructionState: 0
-  CargoCapacity: 150
+  CargoCapacity: 6000
   pilotPerson: {fileID: 0}
-  ScanRange: 1
+  ScanRange: 5000
   shipName: 
 --- !u!114 &370
 MonoBehaviour:
@@ -6574,10 +6574,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ClassName: Sector HQ
   Mass: 1
-  RadarCrossSection: 0
+  RadarCrossSection: 1359.2
   Seed: -1
   CollisionCollider: {fileID: 270}
-  Radius: 20.8
+  Radius: 83.2
   DamageCollider: {fileID: 270}
   asteroid: {fileID: 0}
   faction: {fileID: 305}
@@ -6754,7 +6754,7 @@ MonoBehaviour:
   constructionState: 0
   CargoCapacity: 30
   pilotPerson: {fileID: 0}
-  ScanRange: 50
+  ScanRange: 5000
   shipName: Tazer
 --- !u!114 &380
 MonoBehaviour:
@@ -6980,7 +6980,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ClassName: X
   Mass: 0.6
-  RadarCrossSection: 0
+  RadarCrossSection: 46.3
   Seed: -1
   CollisionCollider: {fileID: 273}
   Radius: 3.84
@@ -7590,7 +7590,7 @@ MonoBehaviour:
   MinAsteroidClusterRadius: 5000
   MaxAsteroidClusterRadius: 26000
   AsteroidClusterRadiusPower: 1.5
-  ProbabilityOfGeneratingGasCloud: 0.75
+  ProbabilityOfGeneratingGasCloud: 0.5
 --- !u!114 &425
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8162,7 +8162,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   MinAsteroidCount: 3
   MaxAsteroidCount: 5
-  MinDistanceBetweenAsteroids: 175
+  MinDistanceBetweenAsteroids: 1750
   AsteroidCountReferenceRadius: 10000
 --- !u!114 &454
 MonoBehaviour:

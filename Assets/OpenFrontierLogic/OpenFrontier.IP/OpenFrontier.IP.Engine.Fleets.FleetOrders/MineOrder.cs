@@ -16,6 +16,11 @@ namespace OpenFrontier.IP.Engine.Fleets.FleetOrders
 
 		public override FleetOrderType OrderType => FleetOrderType.Mine;
 
+		// The sector a player's miner was in when it first searched. It keeps mining there, even after selling elsewhere.
+		// Not saved: after loading, the miner locks to the sector it is in then.
+		[System.NonSerialized]
+		public Sector LockedSector;
+
 		public override string GetDescription()
 		{
 			if (TargetSector != null)

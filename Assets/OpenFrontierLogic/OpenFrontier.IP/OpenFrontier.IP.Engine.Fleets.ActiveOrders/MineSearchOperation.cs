@@ -1,3 +1,4 @@
+using OpenFrontier.IP.Engine.AI.ActiveOrders;
 using System.Collections.Generic;
 using OpenFrontier.IP.Engine.Factions;
 using UnityEngine;
@@ -6,13 +7,18 @@ namespace OpenFrontier.IP.Engine.Fleets.ActiveOrders
 {
 	public class MineSearchOperation
 	{
-		private float bestMineScore = float.MinValue;
+		private struct Candidate
+		{
+			public Unit Asteroid;
+
+			public float Distance;
+		}
+
+		private readonly List<Candidate> candidates = new List<Candidate>(32);
 
 		private float bestMineDistance = float.MinValue;
 
 		private bool hasFinished;
-
-		private Unit result;
 
 		private Queue<MineSearchOperationItem> searchItems = new Queue<MineSearchOperationItem>(100);
 
@@ -36,16 +42,40 @@ namespace OpenFrontier.IP.Engine.Fleets.ActiveOrders
 
 		public float BestMineDistance => bestMineDistance;
 
-		public Unit Result => result;
+		/// <summary>
+		/// The asteroid with the fewest miners right now, and the nearest of those. Call when about to claim it.
+		/// </summary>
+		public Unit PickResult()
+		{
+			Unit best = null;
+			int bestMiners = int.MaxValue;
+			float bestDistance = float.MaxValue;
+			for (int i = 0; i < candidates.Count; i++)
+			{
+				Candidate candidate = candidates[i];
+				if (candidate.Asteroid == null || !candidate.Asteroid.IsValidAndNotDestroyed)
+				{
+					continue;
+				}
+				int miners = ActiveMineOrder.CountMiners(candidate.Asteroid);
+				if (miners < bestMiners || (miners == bestMiners && candidate.Distance < bestDistance))
+				{
+					best = candidate.Asteroid;
+					bestMiners = miners;
+					bestDistance = candidate.Distance;
+				}
+			}
+			bestMineDistance = best != null ? bestDistance : float.MinValue;
+			return best;
+		}
 
 		public bool HasFinished => hasFinished;
 
 		public void Initialise(Sector startSector, Vector3 startPosition, Faction faction, int maxJumpDistance)
 		{
 			hasFinished = false;
-			bestMineScore = float.MinValue;
 			bestMineDistance = float.MinValue;
-			result = null;
+			candidates.Clear();
 			searchItemsInitialCount = 0;
 			this.startSector = startSector;
 			this.startPosition = startPosition;
@@ -157,19 +187,17 @@ namespace OpenFrontier.IP.Engine.Fleets.ActiveOrders
 					num += Random.value * GameController.Instance.GameSettings.NpcMiningSettings.MinFuzziness;
 				}
 				num += currentSectorItem.DistanceToThisSector;
-				float num3 = 0f - num;
-				if (num3 > bestMineScore)
+				candidates.Add(new Candidate
 				{
-					result = mineSearchOperationItem.Unit;
-					bestMineDistance = num;
-					bestMineScore = num3;
-				}
+					Asteroid = mineSearchOperationItem.Unit,
+					Distance = num
+				});
 			}
 		}
 
 		private void OnNoMoreSearchItems()
 		{
-			if (result != null)
+			if (candidates.Count > 0)
 			{
 				hasFinished = true;
 			}

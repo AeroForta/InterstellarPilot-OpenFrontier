@@ -55,15 +55,16 @@ namespace OpenFrontier.IP.Engine.WorldSeeding.WorldSeedingLayers.Mining
 			}
 			mineSearchOperation.InitialiseAndStartSearch(startSector, startPosition, fleet.Faction, activeMineOrder.GetActualMaxJumpDist());
 			mineSearchOperation.ProcessUntilCompletion();
-			if (mineSearchOperation.Result != null)
+			Unit asteroid = mineSearchOperation.PickResult();
+			if (asteroid != null)
 			{
 				if (Random.value < MineOrderSeederSettings.ProbabilityOfSellingCargo)
 				{
-					SpawnFleetWithMinedCargo(activeMineOrder, fleet, mineSearchOperation.Result);
+					SpawnFleetWithMinedCargo(activeMineOrder, fleet, asteroid);
 				}
 				else
 				{
-					SpawnFleetTargettingAsteroid(activeMineOrder, fleet, mineSearchOperation.Result);
+					SpawnFleetTargettingAsteroid(activeMineOrder, fleet, asteroid);
 				}
 			}
 		}

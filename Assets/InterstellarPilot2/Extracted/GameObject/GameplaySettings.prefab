@@ -49,6 +49,7 @@ MonoBehaviour:
   ProbabilityOfFactionAIUpgradingStation: 0.05
   CaptureProbabilityMultiplier: 0.034
   WeaponsFireSensorRangeChange: 1500
+  CloakedDetectionRange: 300
   ShieldsUpWhenCloaked: 0
   DecloakWhenReceiveDamage: 1
   DecloakUnitsWhenCollisionDamage: 1

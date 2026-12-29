@@ -12689,7 +12689,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 8.12
+  m_Radius: 812
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!135 &747
 SphereCollider:
@@ -12941,7 +12941,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 8.12
+  m_Radius: 812
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!135 &759
 SphereCollider:
@@ -13340,7 +13340,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 8.12
+  m_Radius: 812
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!135 &778
 SphereCollider:
@@ -13613,7 +13613,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 62.54
+  m_Radius: 250.16
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!135 &791
 SphereCollider:
@@ -14180,8 +14180,8 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 25.6
-  m_Height: 74.35
+  m_Radius: 102.4
+  m_Height: 297.4
   m_Direction: 0
   m_Center: {x: 3.7, y: -3.39, z: -0.19}
 --- !u!136 &818
@@ -14203,8 +14203,8 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 3.9
-  m_Height: 24
+  m_Radius: 6.63
+  m_Height: 40.8
   m_Direction: 2
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!136 &819
@@ -14226,8 +14226,8 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 6.38
-  m_Height: 30.3
+  m_Radius: 15.95
+  m_Height: 75.75
   m_Direction: 2
   m_Center: {x: 0, y: 0, z: -1.05}
 --- !u!157 &820
@@ -14369,7 +14369,7 @@ MonoBehaviour:
   constructionState: 0
   CargoCapacity: 30
   pilotPerson: {fileID: 994}
-  ScanRange: 50
+  ScanRange: 5000
   shipName: Aero
 --- !u!114 &826
 MonoBehaviour:
@@ -14517,7 +14517,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ClassName: A
   Mass: 0.6
-  RadarCrossSection: 0
+  RadarCrossSection: 46.3
   Seed: -1
   CollisionCollider: {fileID: 816}
   Radius: 3.84
@@ -14907,7 +14907,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ClassName: X
   Mass: 0.6
-  RadarCrossSection: 0
+  RadarCrossSection: 46.3
   Seed: -1
   CollisionCollider: {fileID: 814}
   Radius: 3.84
@@ -15004,7 +15004,7 @@ MonoBehaviour:
   constructionState: 0
   CargoCapacity: 30
   pilotPerson: {fileID: 0}
-  ScanRange: 50
+  ScanRange: 5000
   shipName: Revenge
 --- !u!114 &856
 MonoBehaviour:
@@ -15496,7 +15496,7 @@ MonoBehaviour:
   RadarCrossSection: 0
   Seed: -1
   CollisionCollider: {fileID: 746}
-  Radius: 8.12
+  Radius: 812
   DamageCollider: {fileID: 746}
   asteroid: {fileID: 874}
   faction: {fileID: 0}
@@ -16162,9 +16162,9 @@ MonoBehaviour:
   ComponentBaysRoot: {fileID: 662}
   constructionProgress: 1
   constructionState: 0
-  CargoCapacity: 110
+  CargoCapacity: 275
   pilotPerson: {fileID: 1070}
-  ScanRange: 50
+  ScanRange: 5000
   shipName: 
 --- !u!114 &911
 MonoBehaviour:
@@ -16179,11 +16179,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ClassName: A
-  Mass: 2
-  RadarCrossSection: 0
+  Mass: 31.25
+  RadarCrossSection: 633.5
   Seed: -1
   CollisionCollider: {fileID: 819}
-  Radius: 14.2
+  Radius: 35.5
   DamageCollider: {fileID: 819}
   asteroid: {fileID: 0}
   faction: {fileID: 1190}
@@ -16650,7 +16650,7 @@ MonoBehaviour:
   RadarCrossSection: 0
   Seed: -1
   CollisionCollider: {fileID: 758}
-  Radius: 8.12
+  Radius: 812
   DamageCollider: {fileID: 758}
   asteroid: {fileID: 937}
   faction: {fileID: 0}
@@ -17687,7 +17687,7 @@ MonoBehaviour:
   CompleteWhenNoObjectivesLeft: 0
   CompletionInterval: 5
   DeathCinematicTimesout: 0
-  GateDistance: 3000
+  GateDistance: 6000
   GenerateUnitLoot: 1
   InitialPlayer: {fileID: 1071}
   InitialSector: {fileID: 0}
@@ -18628,7 +18628,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ClassName: A
   Mass: 0.6
-  RadarCrossSection: 0
+  RadarCrossSection: 28.3
   Seed: -1
   CollisionCollider: {fileID: 775}
   Radius: 3
@@ -18703,7 +18703,7 @@ MonoBehaviour:
   constructionState: 0
   CargoCapacity: 15
   pilotPerson: {fileID: 1280}
-  ScanRange: 50
+  ScanRange: 5000
   shipName: Zippy
 --- !u!114 &1035
 MonoBehaviour:
@@ -18897,7 +18897,7 @@ MonoBehaviour:
   RadarCrossSection: 0
   Seed: -1
   CollisionCollider: {fileID: 777}
-  Radius: 8.12
+  Radius: 812
   DamageCollider: {fileID: 777}
   asteroid: {fileID: 1044}
   faction: {fileID: 0}
@@ -19572,9 +19572,9 @@ MonoBehaviour:
   ComponentBaysRoot: {fileID: 0}
   constructionProgress: 1
   constructionState: 0
-  CargoCapacity: 65
+  CargoCapacity: 120
   pilotPerson: {fileID: 1007}
-  ScanRange: 50
+  ScanRange: 5000
   shipName: Eliza
 --- !u!114 &1077
 MonoBehaviour:
@@ -19765,11 +19765,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ClassName: A
-  Mass: 1
-  RadarCrossSection: 0
+  Mass: 4.913
+  RadarCrossSection: 452.4
   Seed: -1
   CollisionCollider: {fileID: 818}
-  Radius: 12
+  Radius: 20.4
   DamageCollider: {fileID: 818}
   asteroid: {fileID: 0}
   faction: {fileID: 1124}
@@ -20199,7 +20199,7 @@ MonoBehaviour:
   constructionState: 0
   CargoCapacity: 8
   pilotPerson: {fileID: 0}
-  ScanRange: 50
+  ScanRange: 5000
   shipName: Owl
 --- !u!114 &1100
 MonoBehaviour:
@@ -20227,7 +20227,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ClassName: A
   Mass: 0.4
-  RadarCrossSection: 0
+  RadarCrossSection: 32.6
   Seed: -1
   CollisionCollider: {fileID: 780}
   Radius: 3.22
@@ -20568,9 +20568,9 @@ MonoBehaviour:
   ComponentBaysRoot: {fileID: 647}
   constructionProgress: 1
   constructionState: 0
-  CargoCapacity: 800
+  CargoCapacity: 32000
   pilotPerson: {fileID: 0}
-  ScanRange: 1
+  ScanRange: 5000
   shipName: 
 --- !u!114 &1120
 MonoBehaviour:
@@ -20599,10 +20599,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ClassName: Rations Factory
   Mass: 1
-  RadarCrossSection: 0
+  RadarCrossSection: 2846.3
   Seed: -1
   CollisionCollider: {fileID: 817}
-  Radius: 30.1
+  Radius: 120.4
   DamageCollider: {fileID: 817}
   asteroid: {fileID: 0}
   faction: {fileID: 982}
@@ -20871,7 +20871,7 @@ MonoBehaviour:
   constructionState: 0
   CargoCapacity: 30
   pilotPerson: {fileID: 977}
-  ScanRange: 50
+  ScanRange: 5000
   shipName: Snake
 --- !u!114 &1132
 MonoBehaviour:
@@ -21031,7 +21031,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ClassName: X
   Mass: 0.6
-  RadarCrossSection: 0
+  RadarCrossSection: 46.3
   Seed: -1
   CollisionCollider: {fileID: 813}
   Radius: 3.84
@@ -21667,9 +21667,9 @@ MonoBehaviour:
   ComponentBaysRoot: {fileID: 701}
   constructionProgress: 1
   constructionState: 0
-  CargoCapacity: 3000
+  CargoCapacity: 120000
   pilotPerson: {fileID: 0}
-  ScanRange: 1
+  ScanRange: 5000
   shipName: 
 --- !u!114 &1173
 MonoBehaviour:
@@ -21685,10 +21685,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ClassName: Trade Station
   Mass: 1
-  RadarCrossSection: 0
+  RadarCrossSection: 12287.6
   Seed: -1
   CollisionCollider: {fileID: 790}
-  Radius: 62.54
+  Radius: 250.16
   DamageCollider: {fileID: 790}
   asteroid: {fileID: 0}
   faction: {fileID: 982}
@@ -22322,7 +22322,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ClassName: A
   Mass: 0.6
-  RadarCrossSection: 0
+  RadarCrossSection: 28.3
   Seed: -1
   CollisionCollider: {fileID: 793}
   Radius: 3
@@ -22485,7 +22485,7 @@ MonoBehaviour:
   constructionState: 0
   CargoCapacity: 15
   pilotPerson: {fileID: 956}
-  ScanRange: 50
+  ScanRange: 5000
   shipName: Dagger
 --- !u!114 &1207
 MonoBehaviour:
@@ -23091,7 +23091,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ClassName: A
   Mass: 0.6
-  RadarCrossSection: 0
+  RadarCrossSection: 28.3
   Seed: -1
   CollisionCollider: {fileID: 799}
   Radius: 3
@@ -23210,7 +23210,7 @@ MonoBehaviour:
   constructionState: 0
   CargoCapacity: 15
   pilotPerson: {fileID: 1104}
-  ScanRange: 50
+  ScanRange: 5000
   shipName: Orion
 --- !u!114 &1245
 MonoBehaviour:
@@ -23741,7 +23741,7 @@ MonoBehaviour:
   constructionState: 0
   CargoCapacity: 8
   pilotPerson: {fileID: 1277}
-  ScanRange: 50
+  ScanRange: 5000
   shipName: Token
 --- !u!114 &1269
 MonoBehaviour:
@@ -23757,7 +23757,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ClassName: A
   Mass: 0.4
-  RadarCrossSection: 0
+  RadarCrossSection: 32.6
   Seed: -1
   CollisionCollider: {fileID: 803}
   Radius: 3.22
@@ -25039,7 +25039,7 @@ MonoBehaviour:
   MinAsteroidClusterRadius: 5000
   MaxAsteroidClusterRadius: 26000
   AsteroidClusterRadiusPower: 1.5
-  ProbabilityOfGeneratingGasCloud: 0.75
+  ProbabilityOfGeneratingGasCloud: 0.5
 --- !u!114 &1335
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -26663,7 +26663,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   MinAsteroidCount: 3
   MaxAsteroidCount: 5
-  MinDistanceBetweenAsteroids: 175
+  MinDistanceBetweenAsteroids: 1750
   AsteroidCountReferenceRadius: 10000
 --- !u!114 &1423
 MonoBehaviour:

@@ -231,6 +231,7 @@ namespace OpenFrontier.IP.UI
 			case UnitType.Cargo:
 				return distance < CargoSmallBracketstDrawDist;
 			case UnitType.Ship:
+			case UnitType.Asteroid:
 			case UnitType.Wormhole:
 			case UnitType.NavBuoy:
 			case UnitType.Waypoint:

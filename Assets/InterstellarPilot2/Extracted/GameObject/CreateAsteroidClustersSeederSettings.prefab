@@ -45,7 +45,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   MinAsteroidClusterCount: 1
-  MaxAsteroidClusterCount: 10
+  MaxAsteroidClusterCount: 3
   MinDistanceBetweenAsteroidClusters: 1750
   MinAsteroidClusterRadius: 5000
   MaxAsteroidClusterRadius: 26000

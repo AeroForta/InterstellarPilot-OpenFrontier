@@ -894,10 +894,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ClassName: Scrapyard
   Mass: 1
-  RadarCrossSection: 0
+  RadarCrossSection: 2846.3
   Seed: -1
   CollisionCollider: {fileID: 136703931505913403}
-  Radius: 30.1
+  Radius: 120.4
   DamageCollider: {fileID: 136703931505913403}
   asteroid: {fileID: 0}
   faction: {fileID: 114518489005915545}
@@ -923,7 +923,7 @@ MonoBehaviour:
   ComponentBaysRoot: {fileID: 4121005239445321}
   constructionProgress: 1
   constructionState: 0
-  CargoCapacity: 800
+  CargoCapacity: 32000
   pilotPerson: {fileID: 0}
   ScanRange: 5000
   shipName: 
@@ -1011,7 +1011,7 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 25.6
+  m_Radius: 102.4
   m_Height: 74.35
   m_Direction: 0
   m_Center: {x: 3.7, y: -3.39, z: -0.19}
@@ -1851,11 +1851,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ClassName: H
-  Mass: 1
-  RadarCrossSection: 0
+  Mass: 4.913
+  RadarCrossSection: 452.4
   Seed: -1
   CollisionCollider: {fileID: 136436073260064126}
-  Radius: 12
+  Radius: 20.4
   DamageCollider: {fileID: 136436073260064126}
   asteroid: {fileID: 0}
   faction: {fileID: 0}
@@ -1881,7 +1881,7 @@ MonoBehaviour:
   ComponentBaysRoot: {fileID: 0}
   constructionProgress: 1
   constructionState: 0
-  CargoCapacity: 85
+  CargoCapacity: 150
   pilotPerson: {fileID: 114534704304255049}
   ScanRange: 5000
   shipName: Mighty Manya
@@ -1931,8 +1931,8 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 3.9
-  m_Height: 24
+  m_Radius: 6.63
+  m_Height: 40.8
   m_Direction: 2
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &114693329660128220

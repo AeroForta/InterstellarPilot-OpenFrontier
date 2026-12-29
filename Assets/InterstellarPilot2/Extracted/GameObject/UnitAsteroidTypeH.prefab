@@ -51,7 +51,7 @@ MonoBehaviour:
   Mass: 1
   RadarCrossSection: 0
   Seed: -1
-  CollisionCollider: {fileID: 0}
+  CollisionCollider: {fileID: 135703437598541787}
   Radius: 812
   DamageCollider: {fileID: 135703437598541787}
   asteroid: {fileID: 114618682377417806}

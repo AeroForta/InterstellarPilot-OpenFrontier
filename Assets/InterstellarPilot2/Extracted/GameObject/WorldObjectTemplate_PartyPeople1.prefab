@@ -314,7 +314,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ClassName: P
   Mass: 0.62
-  RadarCrossSection: 0
+  RadarCrossSection: 38.5
   Seed: -1
   CollisionCollider: {fileID: 135799762105739359}
   Radius: 3.5
@@ -1888,7 +1888,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ClassName: P
   Mass: 0.62
-  RadarCrossSection: 0
+  RadarCrossSection: 38.5
   Seed: -1
   CollisionCollider: {fileID: 135089843903986396}
   Radius: 3.5

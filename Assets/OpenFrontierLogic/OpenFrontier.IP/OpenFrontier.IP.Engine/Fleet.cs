@@ -2524,16 +2524,20 @@ namespace OpenFrontier.IP.Engine
 
 		private bool NavigateToWaypoint(ref WorldNavpoint worldNavpoint, float elapsedTime, bool isLastWaypoint)
 		{
-			Vector3 zero = Vector3.zero;
-			Vector3 vector = worldNavpoint.SectorPosition;
-			if (worldNavpoint.TargetType == WorldNavpointTargetType.Gate)
+			Vector3 vector = GetWaypointSectorPosition(ref worldNavpoint);
+			// On screen the leader flies the route itself and the fleet position follows it. Sliding the fleet ahead instead
+			// capped every ship at the fleet's cached speed and dragged them straight through anything in the way.
+			bool followsLeader = IsDrivenByLeader;
+			if (followsLeader)
 			{
-				vector = worldNavpoint.TargetSectorObject.SectorPosition + worldNavpoint.TargetSectorObject.transform.forward * 200f + worldNavpoint.TargetSectorObject.transform.right * offsetFromJumpgate;
+				Vector3 leaderPosition = leader.CurrentUnit.SectorPosition;
+				leaderPosition.y = 0f;
+				transform.localPosition = leaderPosition;
+				transform.localRotation = leader.CurrentUnit.transform.localRotation;
 			}
-			vector.y = 0f;
-			zero = vector - SectorPosition;
+			Vector3 zero = vector - SectorPosition;
 			float magnitude = zero.magnitude;
-			float num = movementSpeed * elapsedTime;
+			float num = followsLeader ? 0f : movementSpeed * elapsedTime;
 			if (!Sector.IsActive)
 			{
 				num *= engine.GameSettings.InactiveGroupMoveSpdMultiplier;
@@ -2581,7 +2585,32 @@ namespace OpenFrontier.IP.Engine
 			return false;
 		}
 
-		private float GetRequiredDistToTarget(ref WorldNavpoint worldNavpoint)
+		/// <summary>True while the leader is a live ship flying this fleet's route in the active sector.</summary>
+		public bool IsDrivenByLeader
+		{
+			get
+			{
+				if (curState != FleetState.MoveToTarget || Sector == null || !Sector.IsActive || leader == null)
+				{
+					return false;
+				}
+				Unit unit = leader.CurrentUnit;
+				return unit != null && unit.Sector == Sector && unit.IsActiveInEngine && leader.CurrentUnitComponents != null && !leader.CurrentUnitComponents.IsDocked && leader.CurrentUnitComponents.IsMobile;
+			}
+		}
+
+		public Vector3 GetWaypointSectorPosition(ref WorldNavpoint worldNavpoint)
+		{
+			Vector3 position = worldNavpoint.SectorPosition;
+			if (worldNavpoint.TargetType == WorldNavpointTargetType.Gate)
+			{
+				position = worldNavpoint.TargetSectorObject.SectorPosition + worldNavpoint.TargetSectorObject.transform.forward * Mathf.Max(200f, worldNavpoint.TargetSectorObject.ObjectRadius + 60f) + worldNavpoint.TargetSectorObject.transform.right * offsetFromJumpgate;
+			}
+			position.y = 0f;
+			return position;
+		}
+
+		public float GetRequiredDistToTarget(ref WorldNavpoint worldNavpoint)
 		{
 			float num = worldNavpoint.ArrivalThreshold + VeryBasicFleetRadiusCalculation();
 			if (worldNavpoint.TargetSectorObject != null)

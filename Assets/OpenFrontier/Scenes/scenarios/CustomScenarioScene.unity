@@ -1388,7 +1388,7 @@ MonoBehaviour:
   CompleteWhenNoObjectivesLeft: 0
   CompletionInterval: 5
   DeathCinematicTimesout: 0
-  GateDistance: 3000
+  GateDistance: 6000
   GenerateUnitLoot: 1
   InitialPlayer: {fileID: 0}
   InitialSector: {fileID: 0}
@@ -1524,7 +1524,7 @@ MonoBehaviour:
   MinAsteroidClusterRadius: 5000
   MaxAsteroidClusterRadius: 26000
   AsteroidClusterRadiusPower: 1.5
-  ProbabilityOfGeneratingGasCloud: 0.75
+  ProbabilityOfGeneratingGasCloud: 0.5
 --- !u!114 &85
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1898,7 +1898,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   MinAsteroidCount: 3
   MaxAsteroidCount: 5
-  MinDistanceBetweenAsteroids: 175
+  MinDistanceBetweenAsteroids: 1750
   AsteroidCountReferenceRadius: 10000
 --- !u!114 &103
 MonoBehaviour:

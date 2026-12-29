@@ -2139,7 +2139,16 @@ namespace OpenFrontier.IP.Engine
 		public float VisibleRangeTo(Unit scanner)
 		{
 			float reach = scanner != null ? scanner.SensorReach : SensorReach;
-			return reach + CalculateDetectionRange() * (reach / SensorReferenceRange);
+			float range = reach + CalculateDetectionRange() * (reach / SensorReferenceRange);
+			CloakComponent cloak = Components != null ? Components.CloakComponent : null;
+			if (cloak == null || cloak.State == CloakState.Decloaked)
+			{
+				return range;
+			}
+			// Shrinks toward the cloaked range while cloaking, and grows back while decloaking.
+			float hidden = Mathf.Min(range, GameController.Instance.GameSettings.GameplaySettings.CloakedDetectionRange);
+			float progress = cloak.State == CloakState.Cloaked ? 1f : Mathf.Clamp01(cloak.CloakProgress);
+			return Mathf.Lerp(range, hidden, progress);
 		}
 
 		/// <summary>

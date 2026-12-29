@@ -45,6 +45,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   MinAsteroidCount: 3
-  MaxAsteroidCount: 20
+  MaxAsteroidCount: 5
   MinDistanceBetweenAsteroids: 1750
   AsteroidCountReferenceRadius: 10000

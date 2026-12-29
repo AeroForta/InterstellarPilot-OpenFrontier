@@ -18,6 +18,10 @@ namespace OpenFrontier.IP.Engine.Settings
 		public float CaptureProbabilityMultiplier = 0.2f;
 
 		[Tooltip("Flat sensor-range bonus, in metres, while the unit is NOT cloaked and has fired its weapons in the last 6 seconds. The 6 seconds is a hardcoded constant in UnitComponentHolder, not a setting - this only sizes the bonus it grants.")]
+		// How close a scanner must be to pick up a fully cloaked unit, measured hull to hull (both radii are added on top).
+		// The scanner's own reach must not apply to cloaked targets, or raising ScanRange reveals them from that far away.
+		public float CloakedDetectionRange = 300f;
+
 		public float WeaponsFireSensorRangeChange = 1500f;
 
 		[Tooltip("Raises shields automatically while the unit is cloaked. Off means a cloaking unit keeps its shields down, which leaves it fragile if it is decloaked early.")]

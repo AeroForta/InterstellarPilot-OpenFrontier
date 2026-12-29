@@ -1,3 +1,4 @@
+using OpenFrontier.IP.Engine.NpcPathfinding;
 using System;
 using System.Collections.Generic;
 using OpenFrontier.IP.Common;
@@ -157,6 +158,8 @@ namespace OpenFrontier.IP.Engine
 		private NpcPilotNavpointType targetNavpointType;
 
 		private float lastPathfindTime = -100f;
+
+		private readonly ObstacleFollower obstacleFollower = new ObstacleFollower();
 
 		private bool isNavpointFromPathfind;
 
@@ -1433,7 +1436,9 @@ namespace OpenFrontier.IP.Engine
 
 		private float GetShipNewDesiredTurn(ActiveUnitShip activeUnitShip)
 		{
-			return Mathf.MoveTowards(activeUnitShip.DesiredTurn, newDesiredTurn, Engine.GameSettings.AIActivePilotTurnChangeRate * Time.deltaTime);
+			// The slow ramp (0.5 per second) makes a navigating ship overshoot its heading; TurnAcceleration still limits it.
+			float changeRate = targetNavpointType == NpcPilotNavpointType.Fleet ? 4f : Engine.GameSettings.AIActivePilotTurnChangeRate;
+			return Mathf.MoveTowards(activeUnitShip.DesiredTurn, newDesiredTurn, changeRate * Time.deltaTime);
 		}
 
 		private void UpdateCombat()
@@ -1696,6 +1701,15 @@ namespace OpenFrontier.IP.Engine
 				if (navTarget.waypoints.Count > 0)
 				{
 					WorldNavpoint worldNavpoint = navTarget.waypoints[0];
+					if (IsFleetLeader && fleet.IsDrivenByLeader)
+					{
+						SetNavpointToArriveAtSectorPosition(fleet.GetWaypointSectorPosition(ref worldNavpoint));
+						// Must get closer than the fleet requires, or the fleet would never count this waypoint as reached.
+						targetNavpoint.ArrivalThreshold = Mathf.Max(5f, Mathf.Min(targetNavpoint.ArrivalThreshold, fleet.GetRequiredDistToTarget(ref worldNavpoint) * 0.5f));
+						// Keep speed through intermediate waypoints.
+						targetNavpoint.Arrive = navTarget.waypoints.Count == 1 || worldNavpoint.TargetType == WorldNavpointTargetType.Dock;
+						return true;
+					}
 					switch (worldNavpoint.TargetType)
 					{
 					case WorldNavpointTargetType.Dock:
@@ -1744,7 +1758,8 @@ namespace OpenFrontier.IP.Engine
 				if (CurrentUnit.Sector != fleet.WormholeBeingEntered.ActualTargetSector && fleet.RequestGateEntry(this))
 				{
 					SetNavpointToArriveAtSectorPosition(fleet.WormholeBeingEntered.Unit.SectorPosition);
-					targetNavpoint.ArrivalThreshold = 80f;
+					// Enter on reaching the edge, as the player does, instead of flying on toward the centre.
+					targetNavpoint.ArrivalThreshold = Mathf.Max(80f, fleet.WormholeBeingEntered.Unit.Radius + 20f);
 					return true;
 				}
 				break;
@@ -2344,103 +2359,44 @@ namespace OpenFrontier.IP.Engine
 
 		private void MoveToNavpointInActiveSector(ref float newDesiredThrottle)
 		{
-			bool flag = false;
 			NpcPilotNavpoint navpoint = targetNavpoint;
 			Vector3 navPointVector = targetNavpoint.SectorPosition - SectorPosition;
 			lastNavPointDistance = navPointVector.magnitude;
-			if (NavpointType == NpcPilotNavpointType.Fleet)
+			bool drivesFleet = NavpointType == NpcPilotNavpointType.Fleet && IsFleetLeader && fleet.IsDrivenByLeader;
+			// The leader's distance to a far destination is not a sign that the fleet has scattered.
+			if (NavpointType == NpcPilotNavpointType.Fleet && !drivesFleet)
 			{
 				fleet.NotifyNpcPilotDistanceFromNavpoint(this, lastNavPointDistance);
 			}
-			bool flag2 = false;
-			if (CanPathfind(lastNavPointDistance))
+			isNavpointFromPathfind = false;
+			Unit dockUnit = NavpointType == NpcPilotNavpointType.Fleet ? fleet.CurrentNavpointTargetUnit : null;
+			if (dockUnit != null && dockUnit.Sector == Sector && IsWithinArrivalRange(dockUnit, drivesFleet))
 			{
-				Unit unit = null;
-				Vector3 forward = CurrentUnit.transform.forward;
-				Vector3 currentVelocity = CurrentUnit.Velocity;
-				Vector3 startRayPosition = CurrentUnit.transform.position;
-				if (NavpointType == NpcPilotNavpointType.Fleet)
-				{
-					unit = fleet.CurrentNavpointTargetUnit;
-					if (unit != null && unit.Sector == Sector && fleet.NavTarget.waypoints[0].TargetType == WorldNavpointTargetType.Dock && Vector3.Distance(CurrentUnit.SectorPosition, unit.SectorPosition) < CurrentUnit.UnitClass.ShieldRingRadius + unit.UnitClass.ShieldRingRadius + 5f)
-					{
-						newDesiredThrottle = 0f;
-						ArrivedAtNavpoint(targetNavpointType);
-						return;
-					}
-				}
-				float width = currentUnitComponents.Width;
-				if (Physics.SphereCast(new Ray(startRayPosition, forward), width / 2f, out var hitInfo, Mathf.Min(lastNavPointDistance, 80f), GameController.Instance.StaticNonOverlappingMask, QueryTriggerInteraction.Ignore))
-				{
-					Unit component = hitInfo.collider.GetComponent<Unit>();
-					if (component.IsStatic && component != CurrentUnit && component != unit)
-					{
-						flag2 = true;
-					}
-				}
-				if (RequiresNewPathfind())
-				{
-					if (pathfindResult == null)
-					{
-						pathfindResult = new List<Vector3>(8);
-					}
-					pathfindResult.Clear();
-					float collisionDistance = 0f;
-					if (flag2 || PathToNavpointIsBlocked(unit, ref startRayPosition, ref navPointVector, ref currentVelocity, width, out collisionDistance))
-					{
-						Vector3 startSectorPosition = CurrentUnit.SectorPosition + forward * currentUnit.Radius;
-						if (collisionDistance > 0f && currentVelocity != Vector3.zero)
-						{
-							Vector3 vector = currentVelocity * 2f;
-							if (vector.magnitude > collisionDistance)
-							{
-								vector = vector.normalized * collisionDistance / 2f;
-							}
-							startSectorPosition += vector;
-						}
-						EngineASX.Instance.NpcPathfindingController.NpcPathfinder.GetPathSectorPositionsNonAlloc(startSectorPosition, navpoint.SectorPosition, forward, CurrentUnit, fleet, pathfindResult);
-						lastPathfindTime = Time.time;
-						if (pathfindResult.Count == 0)
-						{
-							newDesiredThrottle = 0f;
-							ArrivedAtNavpoint(targetNavpointType);
-							return;
-						}
-					}
-					else
-					{
-						ClearPathfindingData();
-					}
-				}
-				if (pathfindResult != null && pathfindResult.Count > 0)
-				{
-					ResetNavpointArrivalDefaults(ref navpoint);
-					flag = true;
-					navpoint.ArrivalThreshold *= 1.2f;
-					navpoint.SectorPosition = pathfindResult[0];
-					navpoint.Arrive = true;
-				}
+				newDesiredThrottle = 0f;
+				ArrivedAtNavpoint(targetNavpointType);
+				return;
 			}
-			navPointVector = navpoint.SectorPosition - SectorPosition;
-			lastNavPointDistance = navPointVector.magnitude;
+			if (CanPathfind(lastNavPointDistance) && SteerAroundObstacle(navpoint, dockUnit, ref newDesiredThrottle))
+			{
+				return;
+			}
 			if (lastNavPointDistance > navpoint.ArrivalThreshold)
 			{
-				SetDesiredBearingFromTargetSectorPosition(navpoint.SectorPosition);
-				if (!flag2 | flag)
+				bool enteringGate = NavpointType == NpcPilotNavpointType.Fleet && fleet.CurState == FleetState.EnteringGate;
+				if ((drivesFleet || enteringGate) && UnitRigidBody != null)
 				{
+					float speedLimit = float.MaxValue;
+					if (navpoint.Arrive && !enteringGate)
+					{
+						// The fastest a damped ship can go and still stop in time.
+						speedLimit = lastNavPointDistance * UnitRigidBody.linearDamping / Engine.GameSettings.NpcPiilotArrivalSettings.AIArrive_StoppingDistMultiplier;
+					}
+					newDesiredThrottle = SteerToward(navpoint.SectorPosition, getPreferredThrottle(), speedLimit);
+				}
+				else
+				{
+					SetDesiredBearingFromTargetSectorPosition(navpoint.SectorPosition);
 					SetDesiredThrottle(navpoint, navPointVector, lastNavPointDistance, ref newDesiredThrottle);
-				}
-			}
-			else if (flag)
-			{
-				if (pathfindResult.Count > 0)
-				{
-					pathfindResult.RemoveAt(0);
-				}
-				if (pathfindResult.Count == 0)
-				{
-					newDesiredThrottle = 0f;
-					ArrivedAtNavpoint(targetNavpointType);
 				}
 			}
 			else
@@ -2448,48 +2404,86 @@ namespace OpenFrontier.IP.Engine
 				newDesiredThrottle = 0f;
 				ArrivedAtNavpoint(targetNavpointType);
 			}
-			isNavpointFromPathfind = flag;
 		}
 
-		private bool PathToNavpointIsBlocked(Unit fleetNavpointUnit, ref Vector3 startRayPosition, ref Vector3 navPointVector, ref Vector3 currentVelocity, float width, out float collisionDistance)
+		// Same range the fleet itself counts as having reached a station or wormhole, which allows for its size.
+		private bool IsWithinArrivalRange(Unit target, bool drivesFleet)
 		{
-			collisionDistance = 0f;
-			Vector3 normalized = navPointVector.normalized;
-			if (Physics.SphereCast(new Ray(startRayPosition, navPointVector.normalized), width / 2f, out var hitInfo, lastNavPointDistance, GameController.Instance.NonOVerlappingUnitsMask, QueryTriggerInteraction.Ignore))
+			WorldNavpoint worldNavpoint = fleet.NavTarget.waypoints[0];
+			// Only a leader on its way through a wormhole may start the entry early. Without this a fast ship overshoots
+			// the small approach point and bounces off the wormhole until it happens to hit it.
+			bool isGate = drivesFleet && worldNavpoint.TargetType == WorldNavpointTargetType.Gate;
+			if (worldNavpoint.TargetType != WorldNavpointTargetType.Dock && !isGate)
 			{
-				collisionDistance = hitInfo.distance;
-				float magnitude = currentVelocity.magnitude;
-				Unit component = hitInfo.collider.GetComponent<Unit>();
-				if (component == fleetNavpointUnit)
-				{
-					return false;
-				}
-				if (combatMode == AIControllerCombatMode.Offensive && component == combatTarget)
-				{
-					return false;
-				}
-				if (component.IsStatic)
-				{
-					return true;
-				}
-				if (fleet == null || component.GetFleet() != fleet || fleet.MoveSpeed < 5f)
-				{
-					if (component.Velocity != Vector3.zero)
-					{
-						float num = Vector3.Dot(normalized, component.Velocity.normalized);
-						if (Mathf.Abs(num) < 0.8f)
-						{
-							return false;
-						}
-						if (num > 0.8f && collisionDistance > magnitude * 2f)
-						{
-							return false;
-						}
-					}
-					return true;
-				}
+				return false;
 			}
-			return false;
+			return Vector3.Distance(SectorPosition, target.SectorPosition) < fleet.GetRequiredDistToTarget(ref worldNavpoint);
+		}
+
+		// Aims the nose so that thrust also cancels sideways drift, and returns the throttle to use.
+		private float SteerToward(Vector3 target, float maxThrottle, float speedLimit)
+		{
+			Vector3 toTarget = target - SectorPosition;
+			toTarget.y = 0f;
+			float distance = toTarget.magnitude;
+			float maxSpeed = currentUnitComponents.CurrentMaxSpeed;
+			if (distance < 0.01f || maxSpeed <= 0f)
+			{
+				return 0f;
+			}
+			Vector3 direction = toTarget / distance;
+			Vector3 velocity = UnitRigidBody.linearVelocity;
+			velocity.y = 0f;
+			float drag = Mathf.Max(0.01f, UnitRigidBody.linearDamping);
+			float turnSpeed = currentUnitComponents.UnitClass.turnRate * Mathf.Deg2Rad;
+			float speed = Mathf.Min(maxSpeed * maxThrottle, speedLimit);
+			// Slow down only while moving the wrong way, so a straight run stays at full speed.
+			float moving = velocity.magnitude;
+			float along = moving > 1f ? Vector3.Dot(velocity, direction) / moving : 1f;
+			float sin = along > 0f ? Mathf.Sqrt(Mathf.Max(0f, 1f - along * along)) : 1f;
+			if (sin > 0.05f)
+			{
+				speed = Mathf.Min(speed, distance * Mathf.Min(drag, turnSpeed) * 0.25f / sin);
+			}
+			Vector3 desired = direction * speed;
+			// Thrust that holds the desired velocity, plus a correction for the difference from the current one.
+			Vector3 thrust = desired * drag + (desired - velocity) * (drag * 2f);
+			if (Vector3.Dot(thrust, direction) <= 0f)
+			{
+				// Only braking is needed: drag does that, without turning the ship around.
+				SetDesiredBearingFromTargetSectorPosition(target);
+				return 0f;
+			}
+			SetDesiredBearingFromTargetSectorPosition(SectorPosition + thrust);
+			float strength = thrust.magnitude;
+			float facing = Vector3.Dot(CurrentUnit.transform.forward, thrust / strength);
+			return Mathf.Min(maxThrottle, strength / (drag * maxSpeed)) * Mathf.InverseLerp(0.7f, 0.98f, facing);
+		}
+
+		// Escorts aim at a formation slot, which can fall inside an obstacle the leader went around.
+		private bool IsFormationFollower => NavpointType == NpcPilotNavpointType.Fleet && !IsFleetLeader;
+
+		private bool SteerAroundObstacle(NpcPilotNavpoint navpoint, Unit dockUnit, ref float newDesiredThrottle)
+		{
+			float maxSpeed = currentUnitComponents.CurrentMaxSpeed;
+			float turnSpeed = currentUnitComponents.UnitClass.turnRate * Mathf.Deg2Rad;
+			if (maxSpeed <= 0f || turnSpeed <= 0f || UnitRigidBody == null)
+			{
+				return false;
+			}
+			float speed = UnitRigidBody.linearVelocity.magnitude;
+			float drag = Mathf.Max(0.01f, UnitRigidBody.linearDamping);
+			// Far enough ahead to stop or turn away at the current speed.
+			// A parked ship with a powerful engine gains speed fast, so top speed counts even while slow.
+			float lookAhead = Mathf.Max(speed / drag + speed / turnSpeed + speed * 0.3f, maxSpeed * 0.5f);
+			Unit attackUnit = combatMode == AIControllerCombatMode.Offensive ? combatTarget : null;
+			if (!obstacleFollower.TryGetWaypoint(CurrentUnit, SectorPosition, navpoint.SectorPosition, currentUnitComponents.Width / 2f, lookAhead, GameController.Instance.StaticNonOverlappingMask, dockUnit, attackUnit, IsFormationFollower, out var waypoint))
+			{
+				return false;
+			}
+			float allowedSpeed = Mathf.Min(turnSpeed, drag) * obstacleFollower.Clearance * 0.5f + obstacleFollower.DistanceToCircle * drag * 0.25f;
+			newDesiredThrottle = SteerToward(waypoint, getPreferredThrottle(), allowedSpeed);
+			return true;
 		}
 
 		private bool CanPathfind(float targetDistance)
@@ -2498,31 +2492,15 @@ namespace OpenFrontier.IP.Engine
 			{
 				return false;
 			}
-			if (currentUnitComponents.Unit.CollisionCollider == null || currentUnitComponents.Unit.CollisionCollider.isTrigger)
+			// Trigger colliders count too: ships away from the camera have theirs switched to triggers to save physics,
+			// and they still need to steer around things.
+			if (currentUnitComponents.Unit.CollisionCollider == null)
 			{
 				return false;
 			}
 			if (targetDistance < GameController.Instance.GameSettings.AiUnitControllerSettings.RequirePathfindThresholdDistance)
 			{
 				return false;
-			}
-			return true;
-		}
-
-		private bool RequiresNewPathfind()
-		{
-			float num = Time.time - lastPathfindTime;
-			if (num < GameController.Instance.GameSettings.AiUnitControllerSettings.PathfindFrequency)
-			{
-				return false;
-			}
-			if (num > 8f)
-			{
-				return true;
-			}
-			if (isNavpointFromPathfind && pathfindResult != null)
-			{
-				return pathfindResult.Count == 0;
 			}
 			return true;
 		}
@@ -2657,25 +2635,31 @@ namespace OpenFrontier.IP.Engine
 
 		private float Arrive(float maxThrottle, float estimatedMaxSpd, float npThrottleDotThreshold, float navPointDistance, float dotToNp)
 		{
-			if (dotToNp > npThrottleDotThreshold)
+			// Facing too far away: turn before thrusting.
+			if (dotToNp <= npThrottleDotThreshold)
 			{
-				float num = 0f;
-				if (UnitRigidBody != null)
-				{
-					num = UnitRigidBody.linearVelocity.magnitude;
-				}
-				if (num == 0f)
-				{
-					return maxThrottle;
-				}
-				float num2 = num / UnitRigidBody.linearDamping * Engine.GameSettings.NpcPiilotArrivalSettings.AIArrive_StoppingDistMultiplier;
-				if (num2 > navPointDistance)
-				{
-					return maxThrottle * Mathf.Pow(navPointDistance / num2, Engine.GameSettings.NpcPiilotArrivalSettings.AIArrive_StoppingPower) * Mathf.Pow(dotToNp, Engine.GameSettings.NpcPiilotArrivalSettings.AIArrive_TurnThrottlePower);
-				}
-				return maxThrottle * Mathf.Pow(dotToNp, Engine.GameSettings.NpcPiilotArrivalSettings.AIArrive_TurnThrottlePower);
+				return 0f;
 			}
-			return 0f;
+			if (UnitRigidBody == null || estimatedMaxSpd <= 0f)
+			{
+				return maxThrottle;
+			}
+			// A damped ship coasts speed / damping further, so this is the fastest it can go and still stop in time.
+			NpcPiilotArrivalSettings settings = Engine.GameSettings.NpcPiilotArrivalSettings;
+			float allowedSpeed = navPointDistance * UnitRigidBody.linearDamping / settings.AIArrive_StoppingDistMultiplier;
+			// A wormhole is flown into, not stopped at.
+			if (NavpointType == NpcPilotNavpointType.Fleet && (fleet.CurState == FleetState.EnteringGate || (fleet.NavTarget != null && fleet.NavTarget.waypoints.Count > 0 && fleet.NavTarget.waypoints[0].TargetType == WorldNavpointTargetType.Gate)))
+			{
+				allowedSpeed = float.MaxValue;
+			}
+			// Slow for a turn only when the point lies inside the ship's turning circle: radius = distance / (2 sin angle).
+			float sin = dotToNp > 0f ? Mathf.Sqrt(Mathf.Max(0f, 1f - dotToNp * dotToNp)) : 1f;
+			if (sin > 0.01f)
+			{
+				float turnSpeed = currentUnitComponents.UnitClass.turnRate * Mathf.Deg2Rad;
+				allowedSpeed = Mathf.Min(allowedSpeed, turnSpeed * navPointDistance / (2f * sin));
+			}
+			return Mathf.Min(maxThrottle, allowedSpeed / estimatedMaxSpd);
 		}
 
 		private float getPreferredThrottle()
@@ -2689,6 +2673,11 @@ namespace OpenFrontier.IP.Engine
 				}
 				return Engine.GameSettings.AIPreferredThrottleWhenAvoiding;
 			case NpcPilotNavpointType.Fleet:
+				if (IsFleetLeader && fleet.IsDrivenByLeader)
+				{
+					// Alone, fly flat out. With escorts, stay a little under the slowest ship so they can keep up.
+					return fleet.NpcPilots.Count <= 1 ? 1f : Mathf.Min(1f, fleet.GetCachedMinMoveSpeed() * 0.9f / CurrentUnit.Components.CurrentMaxSpeed);
+				}
 				return fleet.PreferredSpeed / CurrentUnit.Components.CurrentMaxSpeed;
 			case NpcPilotNavpointType.Combat:
 				if (combatNavigator != null)
