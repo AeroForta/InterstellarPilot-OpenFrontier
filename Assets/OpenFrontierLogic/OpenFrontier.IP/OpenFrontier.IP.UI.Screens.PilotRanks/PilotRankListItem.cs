@@ -10,8 +10,9 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 		public override void Refresh()
 		{
 			base.Refresh();
-			int number = ParentList.ActiveItems.IndexOf(Item) + 1;
-			Label.text = number + ". " + Item.Name + "  -  " + Item.Kills + (Item.Kills == 1 ? " kill" : " kills");
+			bool lowest = ParentList.ActiveItems[ParentList.ActiveItems.Count - 1] == Item;
+			string target = lowest ? "starting rank" : Item.Kills + (Item.Kills == 1 ? " kill" : " kills");
+			Label.text = "#" + Item.Number + "  " + Item.Name + "  -  " + target;
 		}
 	}
 }

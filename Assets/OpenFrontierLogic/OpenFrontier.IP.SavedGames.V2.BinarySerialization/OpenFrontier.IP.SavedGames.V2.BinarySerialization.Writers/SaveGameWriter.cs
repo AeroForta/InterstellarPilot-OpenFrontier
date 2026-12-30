@@ -245,6 +245,7 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Writers
 				writer.WriteStringOrEmpty(level.Name);
 				writer.WriteStringOrEmpty(level.ShortName);
 				writer.Write(level.Kills);
+				writer.Write(level.Number);
 			}
 			List<ModelPerson> locked = savedGame.People.Where((ModelPerson e) => e.LockedRankLevel >= 0).ToList();
 			writer.Write(locked.Count);

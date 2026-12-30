@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using OpenFrontier.IP.Engine;
 using OpenFrontier.IP.Engine.Factions;
@@ -9,7 +10,7 @@ using UnityEngine.UI;
 
 namespace OpenFrontier.IP.UI.Screens.PilotRanks
 {
-	/// <summary>Where the player names their pilot ranks and sets the kills each one needs.</summary>
+	/// <summary>Where the player names their pilot ranks, orders them and sets the kills each one needs.</summary>
 	public class PilotRankSettingsScreen : EngineScreen
 	{
 		private const int NameMaxChars = 20;
@@ -27,6 +28,12 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 		public Button ResetButton;
 
 		public Button OkButton;
+
+		private Button numberButton;
+
+		private Button upButton;
+
+		private Button downButton;
 
 		private Faction faction;
 
@@ -47,14 +54,26 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 			RemoveButton.onClick.AddListener(RemoveButtonClick);
 			ResetButton.onClick.AddListener(ResetButtonClick);
 			OkButton.onClick.AddListener(NavigateBack);
+			// A third row above the prefab's two.
+			downButton = CreateButtonAbove(AddButton, "Move down", () => MoveSelected(-1));
+			numberButton = CreateButtonAbove(RenameButton, "Number", NumberButtonClick);
+			upButton = CreateButtonAbove(KillsButton, "Move up", () => MoveSelected(1));
 			RankList.SelectedItemChanged += (list, oldItem, newItem) => RefreshButtons();
+		}
+
+		private static Button CreateButtonAbove(Button source, string text, Action onClick)
+		{
+			Button button = ButtonCopy.Create(source, source.transform.parent, text, onClick);
+			RectTransform rect = (RectTransform)button.transform;
+			rect.anchoredPosition += Vector2.up * (rect.sizeDelta.y + 6f);
+			return button;
 		}
 
 		private void Reload(ModelPilotRankLevel select)
 		{
 			levels = PlayerPilotRanks.GetLevels(faction);
 			RankList.SetItems(levels);
-			RankList.FirstSelectedItem = select ?? RankList.FirstSelectedItem ?? levels[0];
+			RankList.FirstSelectedItem = select ?? RankList.FirstSelectedItem ?? levels[levels.Count - 1];
 			RankList.RefreshAllItems();
 			RefreshButtons();
 		}
@@ -62,18 +81,62 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 		private void RefreshButtons()
 		{
 			ModelPilotRankLevel selected = RankList.FirstSelectedItem;
-			AddButton.interactable = levels.Count < PlayerPilotRanks.MaxLevels;
+			AddButton.interactable = CanAdd();
 			RenameButton.interactable = selected != null;
 			// Everyone starts at the first rank, so it has no kill target.
 			KillsButton.interactable = selected != null && levels.IndexOf(selected) > 0;
 			RemoveButton.interactable = selected != null && levels.Count > 1;
+			int index = levels.IndexOf(selected);
+			numberButton.interactable = index >= 0;
+			upButton.interactable = index >= 0 && index < levels.Count - 1;
+			downButton.interactable = index > 0;
+		}
+
+		private bool CanAdd()
+		{
+			return levels.Count < PlayerPilotRanks.MaxLevels && levels[levels.Count - 1].Number < PlayerPilotRanks.MaxNumber;
+		}
+
+		// Swaps the selected rank with its neighbour: +1 is the next higher, -1 the next lower.
+		private void MoveSelected(int step)
+		{
+			ModelPilotRankLevel level = RankList.FirstSelectedItem;
+			int index = levels.IndexOf(level);
+			int other = index + step;
+			if (index >= 0 && other >= 0 && other < levels.Count)
+			{
+				PlayerPilotRanks.SetNumber(faction, level, levels[other].Number);
+				Reload(level);
+			}
+		}
+
+		private void NumberButtonClick()
+		{
+			ModelPilotRankLevel level = RankList.FirstSelectedItem;
+			if (level == null)
+			{
+				return;
+			}
+			UIController.Instance.ScreenNavigator.ShowEnterNumberScreen(level.Number, (EnterNumberScreen sender, bool entered, long? value) =>
+			{
+				if (entered && value.HasValue && this != null)
+				{
+					PlayerPilotRanks.SetNumber(faction, level, (int)value.Value);
+					Reload(level);
+				}
+			}, "Rank number for " + level.Name + " (higher outranks)", screen =>
+			{
+				screen.Min = 1;
+				screen.Max = PlayerPilotRanks.MaxNumber;
+			});
 		}
 
 		private void AddButtonClick()
 		{
-			if (levels.Count < PlayerPilotRanks.MaxLevels)
+			if (CanAdd())
 			{
-				ModelPilotRankLevel level = new ModelPilotRankLevel { Name = "Rank " + (levels.Count + 1), Kills = levels[levels.Count - 1].Kills + 5 };
+				ModelPilotRankLevel highest = levels[levels.Count - 1];
+				ModelPilotRankLevel level = new ModelPilotRankLevel { Name = "Rank " + (highest.Number + 1), Kills = highest.Kills + 5, Number = highest.Number + 1 };
 				levels.Add(level);
 				Reload(level);
 			}
@@ -109,6 +172,7 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 				if (entered && value.HasValue && this != null)
 				{
 					level.Kills = (int)value.Value;
+					KeepKillsRising(levels.IndexOf(level));
 					Reload(level);
 				}
 			}, "Kills needed for " + level.Name, screen =>
@@ -118,6 +182,19 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 			});
 		}
 
+		// A higher rank never needs fewer kills than a lower one, or the lower one could not be reached.
+		private void KeepKillsRising(int changed)
+		{
+			for (int i = changed + 1; i < levels.Count; i++)
+			{
+				levels[i].Kills = Mathf.Max(levels[i].Kills, levels[i - 1].Kills);
+			}
+			for (int i = changed - 1; i > 0; i--)
+			{
+				levels[i].Kills = Mathf.Min(levels[i].Kills, levels[i + 1].Kills);
+			}
+		}
+
 		private void RemoveButtonClick()
 		{
 			int index = levels.IndexOf(RankList.FirstSelectedItem);
@@ -125,16 +202,7 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 			{
 				return;
 			}
-			levels.RemoveAt(index);
-			levels[0].Kills = 0;
-			// Locked pilots remember a position in the list, so keep those above on the same rank.
-			foreach (Person person in faction.People)
-			{
-				if (person != null && person.LockedRankLevel > index)
-				{
-					person.LockedRankLevel--;
-				}
-			}
+			PlayerPilotRanks.Remove(faction, levels[index]);
 			Reload(levels[Mathf.Min(index, levels.Count - 1)]);
 		}
 

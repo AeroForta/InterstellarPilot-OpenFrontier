@@ -78,9 +78,8 @@ namespace OpenFrontier.IP.UI.Screens.FactionSettings
 			RectTransform source = (RectTransform)RenamePilotButton.transform;
 			pilotRanksButton = ButtonCopy.Create(RenamePilotButton, source.parent, "Ranks", () => UIController.Instance.ScreenNavigator.ShowPilotRankSettingsScreen(faction));
 			RectTransform copy = (RectTransform)pilotRanksButton.transform;
-			const float width = 100f;
-			copy.sizeDelta = new Vector2(width, source.sizeDelta.y);
-			copy.anchoredPosition = source.anchoredPosition + Vector2.right * (source.sizeDelta.x * (1f - source.pivot.x) + width * source.pivot.x + 6f);
+			// Same size as Rename: its label is placed for that width and spills out of a narrower copy.
+			copy.anchoredPosition = source.anchoredPosition + Vector2.right * (source.sizeDelta.x + 6f);
 		}
 
 		private void TradeIllegalCargoToggle_ValueChanged(bool value)

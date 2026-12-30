@@ -314,13 +314,13 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 			if (savedVersion >= new Version(2, 0, 47))
 			{
 				reader.ReadString();
-				ReadPilotRanks(reader, savedGame);
+				ReadPilotRanks(reader, savedGame, savedVersion);
 				PrintStatus("Loaded pilot ranks", reader);
 			}
 			return savedGame;
 		}
 
-		private void ReadPilotRanks(BinaryReader reader, SavedGame savedGame)
+		private void ReadPilotRanks(BinaryReader reader, SavedGame savedGame, Version savedVersion)
 		{
 			int levelCount = reader.ReadInt32();
 			if (levelCount > 0)
@@ -332,7 +332,9 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 					{
 						Name = reader.ReadString(),
 						ShortName = reader.ReadString(),
-						Kills = reader.ReadInt32()
+						Kills = reader.ReadInt32(),
+						// 2.0.47 saved the ladder lowest first, without numbers.
+						Number = savedVersion >= new Version(2, 0, 48) ? reader.ReadInt32() : i + 1
 					});
 				}
 			}
