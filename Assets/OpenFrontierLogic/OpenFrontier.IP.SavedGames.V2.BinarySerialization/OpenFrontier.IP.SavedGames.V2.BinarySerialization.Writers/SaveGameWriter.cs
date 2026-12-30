@@ -231,7 +231,28 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Writers
 			writer.Write("[CustomUnitClassNames]");
 			WriteReadCustomUnitClasses(writer, savedGame2.Units);
 			PrintStatus("Saved custom unit class names", writer, logger);
+			writer.Write("[PilotRanks]");
+			WritePilotRanks(writer, savedGame2);
+			PrintStatus("Saved pilot ranks", writer, logger);
 			writer.Write("[HappyModding_OpenFrontier2022]");
+		}
+
+		private void WritePilotRanks(BinaryWriter writer, SavedGame savedGame)
+		{
+			writer.Write(savedGame.PlayerPilotRanks?.Count ?? 0);
+			foreach (ModelPilotRankLevel level in savedGame.PlayerPilotRanks ?? new List<ModelPilotRankLevel>())
+			{
+				writer.WriteStringOrEmpty(level.Name);
+				writer.WriteStringOrEmpty(level.ShortName);
+				writer.Write(level.Kills);
+			}
+			List<ModelPerson> locked = savedGame.People.Where((ModelPerson e) => e.LockedRankLevel >= 0).ToList();
+			writer.Write(locked.Count);
+			foreach (ModelPerson person in locked)
+			{
+				writer.Write(person.Id);
+				writer.Write(person.LockedRankLevel);
+			}
 		}
 
 		private void WriteReadCustomUnitClasses(BinaryWriter writer, IEnumerable<ModelUnit> units)

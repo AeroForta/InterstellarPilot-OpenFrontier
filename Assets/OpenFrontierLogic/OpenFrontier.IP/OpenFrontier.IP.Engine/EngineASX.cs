@@ -5280,11 +5280,11 @@ namespace OpenFrontier.IP.Engine
 
 		public bool CanPlayerRenameUnitNpcPilot(Unit unit)
 		{
-			if (unit != null && unit.IsOwnedByPlayer && unit.GetPilot() != null)
+			if (PlayerPilotRanks.CanHavePilot(unit))
 			{
-				return !unit.GetPilot().IsLocalPlayer;
+				return PlayerPilotRanks.GetPilot(unit) != null;
 			}
-			return false;
+			return unit != null && unit.IsOwnedByPlayer && unit.GetPilot() != null && !unit.GetPilot().IsLocalPlayer;
 		}
 
 		public void RenameUnit(Unit unit, string newName)

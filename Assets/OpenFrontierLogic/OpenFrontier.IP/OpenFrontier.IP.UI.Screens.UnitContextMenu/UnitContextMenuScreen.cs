@@ -90,6 +90,30 @@ namespace OpenFrontier.IP.UI.Screens.UnitContextMenu
 
 		public Button CommsButton;
 
+		private Button rankButton;
+
+		// The assigned pilot for the player's own units, even while the player is at the controls.
+		private Person GetShownPilot()
+		{
+			return PlayerPilotRanks.GetPilot(Unit) ?? Unit.GetPilot();
+		}
+
+		private void RankButtonClick()
+		{
+			Person pilot = PlayerPilotRanks.GetPilot(Unit);
+			if (pilot != null)
+			{
+				UIController.Instance.ScreenNavigator.ShowPilotRankSelectScreen(new List<Person> { pilot }, () =>
+				{
+					// This menu may have closed when the rank screen opened.
+					if (this != null)
+					{
+						RefreshPilot();
+					}
+				});
+			}
+		}
+
 		protected override void awake()
 		{
 			base.awake();
@@ -110,6 +134,8 @@ namespace OpenFrontier.IP.UI.Screens.UnitContextMenu
 			BuyShipButton.onClick.AddListener(BuyShipButtonClick);
 			RenamePilotButton.onClick.AddListener(RenamePilotButtonClick);
 			ScanUnitButton.onClick.AddListener(ScanUnitButtonClick);
+			rankButton = ButtonCopy.Create(RenamePilotButton, RenamePilotButton.transform.parent, "Pilot Rank", RankButtonClick);
+			rankButton.transform.SetSiblingIndex(RenamePilotButton.transform.GetSiblingIndex() + 1);
 			PayBountyButton.onClick.AddListener(PayBountyButtonClick);
 			FactionRoot.gameObject.SetActive(value: false);
 			PilotRoot.gameObject.SetActive(value: false);
@@ -175,6 +201,7 @@ namespace OpenFrontier.IP.UI.Screens.UnitContextMenu
 			RefreshSelfDestructButtonInteractable();
 			RefreshRenameButtonEnabled();
 			RefreshRenamePilotButtonEnabled();
+			rankButton.gameObject.SetActive(PlayerPilotRanks.CanHavePilot(Unit));
 			RefreshShipComponentsButtonInteractable();
 			RefreshOrdersButtonEnabled();
 			RefreshCargoButtonInteractable();
@@ -424,10 +451,10 @@ namespace OpenFrontier.IP.UI.Screens.UnitContextMenu
 
 		private void RefreshPilot()
 		{
-			bool flag = Unit != null && Unit.UnitClass.IsPilottable;
+			bool flag = Unit != null && (Unit.UnitClass.IsPilottable || PlayerPilotRanks.CanHavePilot(Unit));
 			if (flag)
 			{
-				Person pilot = Unit.GetPilot();
+				Person pilot = GetShownPilot();
 				string text = ((pilot != null) ? pilot.GetNameAndTitleOrFullRank(shortName: false) : "-");
 				if (pilot != null)
 				{
@@ -528,14 +555,14 @@ namespace OpenFrontier.IP.UI.Screens.UnitContextMenu
 
 		private void RenamePilotButtonClick()
 		{
-			UIController.Instance.ScreenNavigator.ShowRenameScreen(Unit.GetPilot().Name, GameController.Instance.GameSettings.PilotNameMinChars, GameController.Instance.GameSettings.PilotNameMaxChars, OnRenamePilot);
+			UIController.Instance.ScreenNavigator.ShowRenameScreen(GetShownPilot().Name, GameController.Instance.GameSettings.PilotNameMinChars, GameController.Instance.GameSettings.PilotNameMaxChars, OnRenamePilot);
 		}
 
 		private void OnRenamePilot(RenameUnitScreen handler, bool rename, string newName)
 		{
 			if (rename)
 			{
-				Person pilot = Unit.GetPilot();
+				Person pilot = GetShownPilot();
 				pilot.ClearGeneratedName();
 				pilot.CustomName = newName;
 				pilot.RefreshName();

@@ -311,7 +311,42 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 			reader.ReadString();
 			ReadCustomUnitClasses(reader, savedGame);
 			PrintStatus("Loaded custom unit class names", reader);
+			if (savedVersion >= new Version(2, 0, 47))
+			{
+				reader.ReadString();
+				ReadPilotRanks(reader, savedGame);
+				PrintStatus("Loaded pilot ranks", reader);
+			}
 			return savedGame;
+		}
+
+		private void ReadPilotRanks(BinaryReader reader, SavedGame savedGame)
+		{
+			int levelCount = reader.ReadInt32();
+			if (levelCount > 0)
+			{
+				savedGame.PlayerPilotRanks = new List<ModelPilotRankLevel>(levelCount);
+				for (int i = 0; i < levelCount; i++)
+				{
+					savedGame.PlayerPilotRanks.Add(new ModelPilotRankLevel
+					{
+						Name = reader.ReadString(),
+						ShortName = reader.ReadString(),
+						Kills = reader.ReadInt32()
+					});
+				}
+			}
+			Dictionary<int, ModelPerson> people = savedGame.People.ToDictionary((ModelPerson e) => e.Id);
+			int lockedCount = reader.ReadInt32();
+			for (int i = 0; i < lockedCount; i++)
+			{
+				int id = reader.ReadInt32();
+				int level = reader.ReadInt32();
+				if (people.TryGetValue(id, out ModelPerson person))
+				{
+					person.LockedRankLevel = level;
+				}
+			}
 		}
 
 		private void ReadCustomUnitClasses(BinaryReader reader, SavedGame savedGame)

@@ -1123,6 +1123,14 @@ namespace OpenFrontier.IP.UI.Screens
 			return fleet;
 		}
 
+		/// <summary>A new pilot who is aboard but not flying; orders pick them up like any other crew pilot.</summary>
+		public static Person CreateCrewPilot(Unit unit)
+		{
+			Person person = CreateNpcPilot(unit).Person;
+			person.BoardAsCrew(unit);
+			return person;
+		}
+
 		private static NpcPilot CreateNpcPilot(Unit unit)
 		{
 			Person person = UnityObjectHelper.InstantiateAndGetComponent(unit.Engine.WingmenPilotPrefab);

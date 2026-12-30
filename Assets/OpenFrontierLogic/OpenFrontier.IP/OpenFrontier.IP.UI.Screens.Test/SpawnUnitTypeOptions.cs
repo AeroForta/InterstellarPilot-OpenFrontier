@@ -1,3 +1,5 @@
+using OpenFrontier.IP.Engine.CustomUnitVariants;
+using OpenFrontier.IP.UI.Screens.CreateUnitVariant;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -74,36 +76,73 @@ namespace OpenFrontier.IP.UI.Screens.Test
 			});
 		}
 
+		private readonly Dictionary<UnitClass, Button> classButtons = new Dictionary<UnitClass, Button>();
+
+		private readonly List<Button> variantButtons = new List<Button>();
+
+		// Rebuilt each time the panel is shown, so variants saved or deleted since are reflected.
+		private void OnEnable()
+		{
+			foreach (Button button in variantButtons)
+			{
+				if (button != null)
+				{
+					button.gameObject.SetActive(false);
+					Object.Destroy(button.gameObject);
+				}
+			}
+			variantButtons.Clear();
+			// Read from disk once for the whole panel.
+			List<CustomUnitVariant> variants = CustomUnitVariantIO.LoadCustomVariantsWithFileName().Select((ManageUnitVariantItemWrapper e) => e.CustomUnitVariant).Where((CustomUnitVariant e) => e.IsValid()).ToList();
+			foreach (KeyValuePair<UnitClass, Button> pair in classButtons)
+			{
+				UnitClass unitClass = pair.Key;
+				int index = pair.Value.transform.GetSiblingIndex();
+				foreach (CustomUnitVariant variant in variants.Where((CustomUnitVariant e) => e.UnitClass == unitClass).OrderBy((CustomUnitVariant e) => e.Name))
+				{
+					Button button = CreateButton($"- {variant.Name} ({unitClass.GetClassAndSeriesName()} variant)");
+					button.transform.SetSiblingIndex(++index);
+					button.onClick.AddListener(() => SpawnButtonClick(unitClass, variant));
+					variantButtons.Add(button);
+				}
+			}
+		}
+
 		private void CreateButtons()
 		{
 			foreach (UnitClass unitClass in GetSpawnableUnitClasses())
 			{
-				CreateButtonForUnitClass(unitClass).onClick.AddListener(() =>
-				{
-					string text = ValidateSpawnUnitClass(unitClass, SpawnUnitCount);
-					if (!string.IsNullOrWhiteSpace(text))
-					{
-						UIController.Instance.ShowMessageBox(text, MessageBoxButtons.Ok, null, MessageBoxIcon.Error);
-					}
-					else
-					{
-						List<Unit> list = TrySpawnUnitClass(unitClass, out var spawnFaction);
-						if (list.Count > 0)
-						{
-							string text2 = null;
-							text2 = ((!(spawnFaction == null)) ? $"{list.Count}x {unitClass.GetClassAndSeriesName()} spawned in current sector for {spawnFaction.GetShortNameElseLong()} ({spawnFaction.UniqueId})" : $"{list.Count}x abandoned {unitClass.GetClassAndSeriesName()} spawned");
-							UIController.Instance.ShowMessageBox(text2, MessageBoxButtons.Ok, null, MessageBoxIcon.Ok);
-						}
-						else
-						{
-							UIController.Instance.ShowError("Failed to spawn any units");
-						}
-					}
-				});
+				Button button = CreateButton($"{unitClass.GetClassAndSeriesName()} (ID: {unitClass.UniqueID})");
+				classButtons[unitClass] = button;
+				button.onClick.AddListener(() => SpawnButtonClick(unitClass, null));
 			}
 		}
 
-		private List<Unit> TrySpawnUnitClass(UnitClass unitClass, out Faction spawnFaction)
+		private void SpawnButtonClick(UnitClass unitClass, CustomUnitVariant variant)
+		{
+			string spawnedName = ((variant == null) ? unitClass.GetClassAndSeriesName() : variant.Name);
+			string text = ValidateSpawnUnitClass(unitClass, SpawnUnitCount);
+			if (!string.IsNullOrWhiteSpace(text))
+			{
+				UIController.Instance.ShowMessageBox(text, MessageBoxButtons.Ok, null, MessageBoxIcon.Error);
+			}
+			else
+			{
+				List<Unit> list = TrySpawnUnitClass(unitClass, variant, out var spawnFaction);
+				if (list.Count > 0)
+				{
+					string text2 = null;
+					text2 = ((!(spawnFaction == null)) ? $"{list.Count}x {spawnedName} spawned in current sector for {spawnFaction.GetShortNameElseLong()} ({spawnFaction.UniqueId})" : $"{list.Count}x abandoned {spawnedName} spawned");
+					UIController.Instance.ShowMessageBox(text2, MessageBoxButtons.Ok, null, MessageBoxIcon.Ok);
+				}
+				else
+				{
+					UIController.Instance.ShowError("Failed to spawn any units");
+				}
+			}
+		}
+
+		private List<Unit> TrySpawnUnitClass(UnitClass unitClass, CustomUnitVariant variant, out Faction spawnFaction)
 		{
 			spawnFaction = null;
 			List<Unit> list = new List<Unit>();
@@ -114,7 +153,7 @@ namespace OpenFrontier.IP.UI.Screens.Test
 				for (int i = 0; i < SpawnUnitCount; i++)
 				{
 					Vector3 sectorPosition = spawnSectorPositionFromLocalUnit + Vector3.right * ((float)i * Spacing);
-					Unit unit = SpawnUtils.SpawnUnit(unitClass.UnitPrefab, EngineASX.Instance.LocalPlayerSector, sectorPosition, spawnFaction, addCargoLoadout: true, isUnderConstruction: false, unitClass.UnitType != UnitType.Station || unitClass.StationPurpose != StationPurpose.SectorControl);
+					Unit unit = SpawnUtils.SpawnUnit(unitClass.UnitPrefab, EngineASX.Instance.LocalPlayerSector, sectorPosition, spawnFaction, addCargoLoadout: variant == null, isUnderConstruction: false, unitClass.UnitType != UnitType.Station || unitClass.StationPurpose != StationPurpose.SectorControl, variant);
 					if (unit != null)
 					{
 						list.Add(unit);
@@ -197,12 +236,12 @@ namespace OpenFrontier.IP.UI.Screens.Test
 			}
 		}
 
-		private Button CreateButtonForUnitClass(UnitClass unitClass)
+		private Button CreateButton(string text)
 		{
 			Button button = UnityEngine.Object.Instantiate(ButtonPrefab);
 			button.transform.SetParent(ButtonsTransform);
 			button.transform.localScale = Vector3.one;
-			button.SetText($"{unitClass.GetClassAndSeriesName()} (ID: {unitClass.UniqueID})");
+			button.SetText(text);
 			return button;
 		}
 

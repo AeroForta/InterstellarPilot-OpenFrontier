@@ -32,6 +32,7 @@ using OpenFrontier.IP.UI.Screens.Hypersleep;
 using OpenFrontier.IP.UI.Screens.LoadGame;
 using OpenFrontier.IP.UI.Screens.MultiCargoPicker;
 using OpenFrontier.IP.UI.Screens.NewFleetOrder;
+using OpenFrontier.IP.UI.Screens.PilotRanks;
 using OpenFrontier.IP.UI.Screens.Orders.PatrolOrderCreator;
 using OpenFrontier.IP.UI.Screens.RenameUnit;
 using OpenFrontier.IP.UI.Screens.RequestTaxi;
@@ -237,6 +238,10 @@ namespace OpenFrontier.IP.UI
 
 		public ScreenBase ChangeUnitCargoScreen;
 
+		public ScreenBase PilotRankSettingsScreenPrefab;
+
+		public ScreenBase PilotRankSelectScreenPrefab;
+
 		private void Awake()
 		{
 			if (ScreenNavigator != null)
@@ -334,6 +339,8 @@ namespace OpenFrontier.IP.UI
 			ScreenNavigator.ScreenNameMapping.Add(typeof(ManageUnitVariantsScreen), ManageCustomVariantsScreen);
 			ScreenNavigator.ScreenNameMapping.Add(typeof(MultiCargoPickerScreen), MultiCargoPickerScreen);
 			ScreenNavigator.ScreenNameMapping.Add(typeof(ChangeUnitCargoScreen), ChangeUnitCargoScreen);
+			ScreenNavigator.ScreenNameMapping.Add(typeof(PilotRankSettingsScreen), PilotRankSettingsScreenPrefab);
+			ScreenNavigator.ScreenNameMapping.Add(typeof(PilotRankSelectScreen), PilotRankSelectScreenPrefab);
 		}
 	}
 }

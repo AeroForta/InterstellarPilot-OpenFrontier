@@ -1,3 +1,4 @@
+using OpenFrontier.IP.Engine.CustomUnitVariants;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -279,10 +280,15 @@ namespace OpenFrontier.IP.Testing.Spawning
 			return null;
 		}
 
-		public static Unit SpawnUnit(Unit unitPrefab, Sector sector, Vector3 sectorPosition, Faction faction, bool addCargoLoadout = true, bool isUnderConstruction = false, bool silent = false)
+		public static Unit SpawnUnit(Unit unitPrefab, Sector sector, Vector3 sectorPosition, Faction faction, bool addCargoLoadout = true, bool isUnderConstruction = false, bool silent = false, CustomUnitVariant variant = null)
 		{
 			sectorPosition.y = 0f;
 			Unit unit = WorldHelper.SpawnUnitAndInstallComponentsAtSafePosition(unitPrefab, sector, sectorPosition, 0f, addCargoLoadout, isUnderConstruction);
+			// Before the turrets are automated below, so the variant's turrets are the ones that get controllers.
+			if (variant != null && unit.Components != null)
+			{
+				CustomUnitVariantHelper.ApplyToSpawnedUnit(variant, unit);
+			}
 			unit.Faction = faction;
 			if (unit.Faction != null && unit.Faction.Intel != null && unit.IsDiscoverableType)
 			{

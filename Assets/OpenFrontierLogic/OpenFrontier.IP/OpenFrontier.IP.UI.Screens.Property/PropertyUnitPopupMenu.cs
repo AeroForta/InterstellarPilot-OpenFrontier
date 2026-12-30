@@ -38,12 +38,30 @@ namespace OpenFrontier.IP.UI.Screens.Property
 
 		private PopupMenu popupMenu;
 
+		private Button rankButton;
+
+		private void RankButtonClick()
+		{
+			List<Person> pilots = new List<Person>();
+			foreach (Unit unit in PropertyList.SelectedItems)
+			{
+				Person pilot = PlayerPilotRanks.GetPilot(unit);
+				if (pilot != null)
+				{
+					pilots.Add(pilot);
+				}
+			}
+			UIController.Instance.ScreenNavigator.ShowPilotRankSelectScreen(pilots, PropertyScreen.Invalidate);
+		}
+
 		public PlayerPropertyList PropertyList => PropertyScreen.PropertyList;
 
 		private void Awake()
 		{
 			popupMenu = GetComponent<PopupMenu>();
 			popupMenu.Opening += PopupMenu_Opening;
+			rankButton = ButtonCopy.Create(OrdersButton, OrdersButton.transform.parent, "Pilot Rank", RankButtonClick);
+			rankButton.transform.SetSiblingIndex(OrdersButton.transform.GetSiblingIndex() + 1);
 			AssignToFleetButton.onClick.AddListener(AssignToFleetButtonClick);
 			RemoveFromFleetButton.onClick.AddListener(RemoveFromFleetButtonClick);
 			NewOrderButton.onClick.AddListener(NewOrderButtonClick);
@@ -68,6 +86,7 @@ namespace OpenFrontier.IP.UI.Screens.Property
 			RefreshViewButtonEnabled();
 			RefreshViewCargoButtonEnabled();
 			RefreshOrdersButtonEnabled();
+			rankButton.gameObject.SetActive(PropertyList.SelectedItems.Any(PlayerPilotRanks.CanHavePilot));
 			UnitContextButton.SetUnit(PropertyList.SingleSelectedItem);
 			return true;
 		}

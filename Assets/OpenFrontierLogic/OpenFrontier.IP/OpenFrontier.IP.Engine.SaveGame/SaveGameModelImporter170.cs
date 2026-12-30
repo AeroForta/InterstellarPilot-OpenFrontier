@@ -138,6 +138,10 @@ namespace OpenFrontier.IP.Engine.SaveGame
 			ImportEngineData();
 			ImportPlayerUnitFleetSettings();
 			ImportDefaultPlayerFleetSettings();
+			if (savedGame.PlayerPilotRanks != null && EngineASX.Instance.LocalFaction != null)
+			{
+				EngineASX.Instance.LocalFaction.PilotRankLevels = savedGame.PlayerPilotRanks;
+			}
 			ImportTractoringUnits();
 			if (savedGame.Header.Version < new Version(2, 0, 13))
 			{
@@ -2368,6 +2372,7 @@ namespace OpenFrontier.IP.Engine.SaveGame
 			}
 			person.Seed = modelPerson.Seed;
 			person.Kills = modelPerson.Kills;
+			person.LockedRankLevel = modelPerson.LockedRankLevel;
 			person.Deaths = modelPerson.Deaths;
 			person.Properness = modelPerson.Properness;
 			person.Aggression = modelPerson.Aggression;

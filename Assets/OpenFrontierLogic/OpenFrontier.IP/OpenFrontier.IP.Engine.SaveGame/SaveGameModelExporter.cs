@@ -133,6 +133,7 @@ namespace OpenFrontier.IP.Engine.SaveGame
 			ExportDitchedUnits();
 			ExportPlayerUnitFleetSettings();
 			ExportPlayerDefaultFleetSettings();
+			savedGame.PlayerPilotRanks = EngineASX.Instance.LocalFaction?.PilotRankLevels;
 			ExportTractoringUnits();
 			return savedGame;
 		}
@@ -947,6 +948,7 @@ namespace OpenFrontier.IP.Engine.SaveGame
 			modelPerson.IsMale = person.IsMale;
 			modelPerson.IsAutoPilot = person.IsAutoPilot;
 			modelPerson.Kills = person.Kills;
+			modelPerson.LockedRankLevel = person.LockedRankLevel;
 			modelPerson.Deaths = person.Deaths;
 			modelPerson.Properness = person.Properness;
 			modelPerson.Aggression = person.Aggression;

@@ -45,6 +45,8 @@ namespace OpenFrontier.IP.SavedGames.V2.Model
 
 		public ModelPlayerFleetSettingsCombined PlayerDefaultFleetSettings { get; set; }
 
+		public System.Collections.Generic.List<ModelPilotRankLevel> PlayerPilotRanks { get; set; }
+
 		public List<ModelTractorerDataItem> TractorerDataItems { get; set; } = new List<ModelTractorerDataItem>();
 	}
 }

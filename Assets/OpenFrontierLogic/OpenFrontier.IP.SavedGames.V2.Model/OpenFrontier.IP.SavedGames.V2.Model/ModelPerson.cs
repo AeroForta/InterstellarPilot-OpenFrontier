@@ -46,6 +46,8 @@ namespace OpenFrontier.IP.SavedGames.V2.Model
 
 		public int RankId { get; set; } = -1;
 
+		public int LockedRankLevel { get; set; } = -1;
+
 		public int AvatarProfileId { get; set; } = -1;
 
 		public sbyte DialogProfileId { get; set; } = -1;

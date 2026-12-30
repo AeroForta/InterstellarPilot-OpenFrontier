@@ -32,6 +32,9 @@ namespace OpenFrontier.IP.Engine
 
 		public int Deaths;
 
+		/// <summary>Rank level picked by the player, or -1 to rank up by kills. Only used for the player faction.</summary>
+		public int LockedRankLevel = -1;
+
 		[SerializeField]
 		private int kills;
 
@@ -592,7 +595,8 @@ namespace OpenFrontier.IP.Engine
 			if (currentUnit != null)
 			{
 				currentUnit.Components.Crew.Add(this);
-				if (NpcPilot != null)
+				// A player station's pilot is only crew: there is nothing for them to fly.
+				if (NpcPilot != null && !(currentUnit.UnitType == UnitType.Station && faction != null && faction.IsPlayerFaction))
 				{
 					NpcPilot.CurrentUnitComponents = currentUnit.Components;
 				}
@@ -670,8 +674,20 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
+		/// <summary>Puts a new pilot aboard without handing them the controls.</summary>
+		public void BoardAsCrew(Unit unit)
+		{
+			currentUnit = unit;
+			unit.Components.Crew.Add(this);
+			SetParent();
+		}
+
 		public string GetNameAndRank(bool shortName = true, bool shortRank = true)
 		{
+			if (faction != null && faction.IsPlayerFaction && !IsAutoPilot && !IsLocalPlayer)
+			{
+				return PlayerPilotRanks.GetRankName(this, shortRank) + ". " + ((shortName && !string.IsNullOrWhiteSpace(ShortName)) ? ShortName : Name);
+			}
 			if (Rank != null)
 			{
 				if (shortRank)

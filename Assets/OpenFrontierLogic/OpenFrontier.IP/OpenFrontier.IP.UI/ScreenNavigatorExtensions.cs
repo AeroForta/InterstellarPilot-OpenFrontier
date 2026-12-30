@@ -13,6 +13,7 @@ using OpenFrontier.IP.Engine.WorldGeneration.Models;
 using OpenFrontier.IP.Engine.WorldSeeding;
 using OpenFrontier.IP.Engine.WorldSeeding.WorldSeedingLayers;
 using OpenFrontier.IP.Scratchcard.UI;
+using OpenFrontier.IP.UI.Screens.PilotRanks;
 using OpenFrontier.IP.UI.Screens;
 using OpenFrontier.IP.UI.Screens.ActiveMission;
 using OpenFrontier.IP.UI.Screens.AdjustSafeArea;
@@ -1011,6 +1012,24 @@ namespace OpenFrontier.IP.UI
 			resultConcrete.FleetOrder = fleetOrder;
 			resultConcrete.Fleet = fleet;
 			resultConcrete.Refresh();
+		}
+
+		public static void ShowPilotRankSettingsScreen(this ScreenNavigator uiController, Faction faction)
+		{
+			ScreenNavigationRequest<PilotRankSettingsScreen> request = new ScreenNavigationRequest<PilotRankSettingsScreen>();
+			uiController.NavigateToScreen(request);
+			request.ResultConcrete.Show(faction);
+		}
+
+		public static void ShowPilotRankSelectScreen(this ScreenNavigator uiController, List<Person> pilots, Action onApplied)
+		{
+			if (pilots.Count == 0)
+			{
+				return;
+			}
+			ScreenNavigationRequest<PilotRankSelectScreen> request = new ScreenNavigationRequest<PilotRankSelectScreen>();
+			uiController.NavigateToScreen(request);
+			request.ResultConcrete.Show(pilots, onApplied);
 		}
 
 		public static void ShowRenameSectorScreen(this ScreenNavigator uiController, Sector sector, RenameUnitScreen.RenameConfirmedHandler callback)

@@ -2883,6 +2883,8 @@ MonoBehaviour:
   ManageCustomVariantsScreen: {fileID: 114919942235722503, guid: 17964555230ae494f9d020d8e0bebcf6, type: 2}
   MultiCargoPickerScreen: {fileID: 114634108722742392, guid: 85331edf1fbf71b409566323ecccd2e8, type: 2}
   ChangeUnitCargoScreen: {fileID: 114801075752484240, guid: 0d30ae379606e7744a7625634b5ac11d, type: 2}
+  PilotRankSettingsScreenPrefab: {fileID: 114985305603660343, guid: 8e6ca896c98d146a554285b339dbd40f, type: 2}
+  PilotRankSelectScreenPrefab: {fileID: 114985305603660343, guid: 751692d9995def87c6a235aed4b82f51, type: 2}
 --- !u!114 &135
 MonoBehaviour:
   m_ObjectHideFlags: 0
