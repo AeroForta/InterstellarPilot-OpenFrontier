@@ -24,6 +24,9 @@ namespace OpenFrontier.IP.UI.Screens.BuildModePlacement
 
 		public RepeatableButton TranslateRightButton;
 
+		/// <summary>A finger or the mouse is holding one of the move or turn buttons.</summary>
+		public bool IsButtonHeld => RotateLeftButton.IsPressed || RotateRightButton.IsPressed || TranslateUpButton.IsPressed || TranslateDownButton.IsPressed || TranslateLeftButton.IsPressed || TranslateRightButton.IsPressed;
+
 		private void Update()
 		{
 			if (Target != null)

@@ -1,3 +1,4 @@
+using OpenFrontier.Gestures;
 using OpenFrontier.IP.UI.Screens.CreateUnitVariant;
 using OpenFrontier.IP.Engine.CustomUnitVariants;
 using System.Collections.Generic;
@@ -8,6 +9,7 @@ using OpenFrontier.IP.UI.Screens.BuildMode;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Input = OpenFrontier.LegacyInput;
 
 namespace OpenFrontier.IP.UI.Screens.BuildModePlacement
 {
@@ -63,6 +65,30 @@ namespace OpenFrontier.IP.UI.Screens.BuildModePlacement
 
 		public Transform TargetTransform;
 
+		[Tooltip("Closest zoom, as a multiple of the starting camera distance.")]
+		public float MinZoom = 0.4f;
+
+		[Tooltip("Farthest zoom, as a multiple of the starting camera distance.")]
+		public float MaxZoom = 4f;
+
+		[Tooltip("Zoom change for each inch the fingers move apart or together.")]
+		public float PinchZoomRate = 0.7f;
+
+		[Tooltip("Zoom change for each mouse wheel step.")]
+		public float WheelZoomStep = 0.1f;
+
+		private const float MinPitch = 10f;
+
+		private const float MaxPitch = 85f;
+
+		private float zoom = 1f;
+
+		private float pitch;
+
+		private ScaleGestureRecognizer zoomGesture;
+
+		private PanGestureRecognizer orbitGesture;
+
 		public UnitClass UnitClass { get; set; }
 
 		public event OnBuiltHandler OnBuilt;
@@ -89,6 +115,8 @@ namespace OpenFrontier.IP.UI.Screens.BuildModePlacement
 			activeUnitPreview.ActiveUnitRenderMode = ActiveUnitRenderMode.Fade;
 			activeUnitPreview.SetFadeAlpha(0.5f, null);
 			distanceFromNewStation = DefaultDistanceFromNewStation + PreviewRadius * CameraDistanceRadiusMultiplier;
+			zoom = 1f;
+			pitch = CamAngleX;
 			Vector3 position = EngineASX.Instance.LocalUnit.transform.position;
 			Vector3 position2 = activeUnitPreview.transform.position;
 			position.y = 0f;
@@ -270,9 +298,81 @@ namespace OpenFrontier.IP.UI.Screens.BuildModePlacement
 			}
 		}
 
+		// The camera only turns or zooms when the player does it: one finger (or mouse) drag orbits, pinch or wheel zooms.
+		protected override void onEnable()
+		{
+			base.onEnable();
+			zoomGesture = new ScaleGestureRecognizer();
+			zoomGesture.StateUpdated += ZoomGestureUpdated;
+			GestureScript.Instance.AddGesture(zoomGesture);
+			orbitGesture = new PanGestureRecognizer();
+			orbitGesture.StateUpdated += OrbitGestureUpdated;
+			GestureScript.Instance.AddGesture(orbitGesture);
+		}
+
+		protected override void onDisable()
+		{
+			if (GestureScript.HasInstance)
+			{
+				GestureScript.Instance.RemoveGesture(orbitGesture);
+				GestureScript.Instance.RemoveGesture(zoomGesture);
+			}
+			base.onDisable();
+		}
+
+		private bool CanMoveCamera => IsCurrentScreen && activeUnitPreview != null && !PlacementUnitTransformer.IsButtonHeld;
+
+		private void ZoomGestureUpdated(GestureRecognizer gesture)
+		{
+			if (gesture.State == GestureRecognizerState.Executing && CanMoveCamera)
+			{
+				// Full distance between the fingers, so a sideways pinch works too.
+				SetZoom(zoom * Mathf.Exp((0f - zoomGesture.ScaleDistanceDelta) * PinchZoomRate));
+			}
+			else if (gesture.State == GestureRecognizerState.Ended)
+			{
+				EngineASX.Instance.OnCameraMoved();
+			}
+		}
+
+		private void OrbitGestureUpdated(GestureRecognizer gesture)
+		{
+			if (gesture.State == GestureRecognizerState.Executing && CanMoveCamera)
+			{
+				// Same drag speed as the station view camera, including the player's sensitivity setting.
+				float rate = Mathf.Lerp(1f, 2f, GameController.Instance.CameraDragRotateSensitivity) * 10f * GameController.Instance.GetCameraDragRotateSensitivityMultiplier();
+				CamAngleY += GestureUnits.PixelsToUnits(gesture.VelocityX * RealTime.deltaTime) * rate;
+				pitch = Mathf.Clamp(pitch - GestureUnits.PixelsToUnits(gesture.VelocityY * RealTime.deltaTime) * rate, MinPitch, MaxPitch);
+			}
+			else if (gesture.State == GestureRecognizerState.Ended)
+			{
+				EngineASX.Instance.OnCameraMoved();
+			}
+		}
+
+		private void SetZoom(float value)
+		{
+			zoom = Mathf.Clamp(value, MinZoom, MaxZoom);
+		}
+
+		private void ZoomWithMouseWheel()
+		{
+			float wheel = Input.mouseScrollDelta.y;
+			if (wheel != 0f)
+			{
+				// Only the direction is used: the size of a wheel step differs between platforms.
+				SetZoom(zoom * (1f - Mathf.Sign(wheel) * WheelZoomStep));
+				EngineASX.Instance.OnCameraMoved();
+			}
+		}
+
 		protected override void update()
 		{
 			base.update();
+			if (IsCurrentScreen && activeUnitPreview != null)
+			{
+				ZoomWithMouseWheel();
+			}
 			if (activeUnitPreview != null)
 			{
 				BuildAndExitButton.interactable = EngineASX.Instance.LocalFaction.Credits >= BuildCost && PlacementValidator.IsValid;
@@ -318,8 +418,10 @@ namespace OpenFrontier.IP.UI.Screens.BuildModePlacement
 
 		private Vector3 GetCameraPosition()
 		{
-			Quaternion quaternion = Quaternion.Euler(0f - CamAngleX, CamAngleY, 0f);
-			return activeUnitPreview.transform.position + quaternion * cameraInitialDirectionFromNewStation * distanceFromNewStation;
+			Quaternion quaternion = Quaternion.Euler(0f - pitch, CamAngleY, 0f);
+			// Never closer than just outside the station, however far the player zooms in.
+			float distance = Mathf.Max(PreviewRadius * 1.1f, distanceFromNewStation * zoom);
+			return activeUnitPreview.transform.position + quaternion * cameraInitialDirectionFromNewStation * distance;
 		}
 
 		public bool TryBuildNewStation(bool preferExit)
