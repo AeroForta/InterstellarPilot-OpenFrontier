@@ -175,6 +175,7 @@ namespace OpenFrontier.IP.UI.Screens.UniverseMap
 			RefreshNameLabel();
 			RefreshAsteroidImage();
 			RefreshPlanetImage();
+			ArrangeSectorTypeIcons();
 			RefreshSectorImageScale();
 			RefreshGasCloudImage();
 			RefreshSectorDisplayIconsStatic();
@@ -209,6 +210,15 @@ namespace OpenFrontier.IP.UI.Screens.UniverseMap
 			{
 				UniverseMapUI.TrySelect(this);
 			}
+		}
+
+		// Planet first, then asteroids, side by side. A lone icon sits in the middle.
+		private void ArrangeSectorTypeIcons()
+		{
+			bool both = PlanetImage.gameObject.activeSelf && AsteroidIconImage.gameObject.activeSelf;
+			float offset = both ? 13f : 0f;
+			PlanetImage.rectTransform.anchoredPosition = new Vector2(0f - offset, -4.7f);
+			AsteroidIconImage.rectTransform.anchoredPosition = new Vector2(offset, -4.7f);
 		}
 
 		private void RefreshPlanetImage()

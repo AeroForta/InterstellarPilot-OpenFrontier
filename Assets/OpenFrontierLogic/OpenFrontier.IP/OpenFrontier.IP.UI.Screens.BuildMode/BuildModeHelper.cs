@@ -48,7 +48,7 @@ namespace OpenFrontier.IP.UI.Screens.BuildMode
 			EngineASX.Instance.TrySetHudCameraEnabled(enabled: false);
 			UIController.Instance.ScreenNavigator.ShowBuildModePlacementScreen(unitClass, (BuildModePlacementScreen screen) =>
 			{
-				screen.RequestBuild += Screen_RequestBuild;
+				screen.RequestBuild += (UnitClass requested) => Screen_RequestBuild(screen.BuildCost);
 				screen.OnBuilt += Screen_OnBuilt;
 			});
 		}
@@ -80,9 +80,9 @@ namespace OpenFrontier.IP.UI.Screens.BuildMode
 			return true;
 		}
 
-		private static bool Screen_RequestBuild(UnitClass unitClass)
+		private static bool Screen_RequestBuild(long cost)
 		{
-			if (!CanAffordToBuild(unitClass))
+			if (EngineASX.Instance.LocalFaction.Credits < cost)
 			{
 				UIController.Instance.ShowInsufficientCreditsMessageBox();
 				return false;

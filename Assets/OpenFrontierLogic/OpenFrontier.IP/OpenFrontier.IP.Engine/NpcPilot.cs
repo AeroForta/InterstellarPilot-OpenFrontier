@@ -2406,18 +2406,17 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
-		// Same range the fleet itself counts as having reached a station or wormhole, which allows for its size.
+		// Uses the fleet's own test, so the ship never stops somewhere the fleet does not count as arrived.
 		private bool IsWithinArrivalRange(Unit target, bool drivesFleet)
 		{
 			WorldNavpoint worldNavpoint = fleet.NavTarget.waypoints[0];
-			// Only a leader on its way through a wormhole may start the entry early. Without this a fast ship overshoots
-			// the small approach point and bounces off the wormhole until it happens to hit it.
+			// Only a leader on its way through a wormhole may start the entry early.
 			bool isGate = drivesFleet && worldNavpoint.TargetType == WorldNavpointTargetType.Gate;
 			if (worldNavpoint.TargetType != WorldNavpointTargetType.Dock && !isGate)
 			{
 				return false;
 			}
-			return Vector3.Distance(SectorPosition, target.SectorPosition) < fleet.GetRequiredDistToTarget(ref worldNavpoint);
+			return worldNavpoint.TargetSectorObject == target && fleet.HasReachedWaypoint(CurrentUnit, ref worldNavpoint);
 		}
 
 		// Aims the nose so that thrust also cancels sideways drift, and returns the throttle to use.

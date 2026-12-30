@@ -1,3 +1,6 @@
+using OpenFrontier.IP.UI.Screens.CreateUnitVariant;
+using OpenFrontier.IP.Engine.CustomUnitVariants;
+using System.Collections.Generic;
 using OpenFrontier.IP.Common.Factions;
 using OpenFrontier.IP.Engine;
 using OpenFrontier.IP.UI.Screens.BuildMode;
@@ -78,13 +81,13 @@ namespace OpenFrontier.IP.UI.Screens.BuildModePlacement
 			base.refresh();
 			Cleanup();
 			activeUnitPreview = EngineASX.Instance.InstantiateActiveUnit(UnitClass);
-			activeUnitPreview.transform.SetParent(TargetTransform);
-			activeUnitPreview.transform.localScale = Vector3.one;
+			// Parent without touching scale: the prefab's own scale is the size the finished station will be.
+			activeUnitPreview.transform.SetParent(TargetTransform, worldPositionStays: false);
 			activeUnitPreview.transform.localPosition = Vector3.zero;
 			SetInitialPlacementPosition();
 			activeUnitPreview.ActiveUnitRenderMode = ActiveUnitRenderMode.Fade;
 			activeUnitPreview.SetFadeAlpha(0.5f, null);
-			distanceFromNewStation = DefaultDistanceFromNewStation + UnitClass.ShieldRingRadius * CameraDistanceRadiusMultiplier;
+			distanceFromNewStation = DefaultDistanceFromNewStation + PreviewRadius * CameraDistanceRadiusMultiplier;
 			Vector3 position = EngineASX.Instance.LocalUnit.transform.position;
 			Vector3 position2 = activeUnitPreview.transform.position;
 			position.y = 0f;
@@ -97,6 +100,125 @@ namespace OpenFrontier.IP.UI.Screens.BuildModePlacement
 			PlacementValidator.TargetTransform = TargetTransform;
 			EngineASX.Instance.TrySetCameraSpectatorEnabled(enabled: false);
 			RefreshCreditsLabel();
+			CreateVariantButtons();
+			RefreshVariants();
+		}
+
+		// The class's ring radius was not scaled along with the station models, the prefab's unit radius was.
+		private float PreviewRadius => Mathf.Max(UnitClass.ShieldRingRadius, UnitClass.UnitPrefab.Radius);
+
+		// Last variant picked for each station class, so it doesn't need choosing again.
+		private static readonly Dictionary<int, string> lastVariantNames = new Dictionary<int, string>();
+
+		private readonly List<CustomUnitVariant> variants = new List<CustomUnitVariant>();
+
+		private readonly Dictionary<CustomUnitVariant, string> variantFileNames = new Dictionary<CustomUnitVariant, string>();
+
+		private CustomUnitVariant selectedVariant;
+
+		private Button variantButton;
+
+		private Button customizeButton;
+
+		private Button manageButton;
+
+		/// <summary>Price of what would be built right now. Cached: working it out walks the prefab's component bays.</summary>
+		public long BuildCost { get; private set; }
+
+		// The placement screen prefab has no variant buttons, so they are copied from the build button and stacked above it.
+		private void CreateVariantButtons()
+		{
+			if (variantButton == null)
+			{
+				variantButton = CloneBuildButton(1, VariantButtonClick);
+				customizeButton = CloneBuildButton(2, CustomizeButtonClick);
+				manageButton = CloneBuildButton(3, ManageButtonClick);
+				SetLabel(customizeButton, "Customize");
+				SetLabel(manageButton, "Manage variants");
+			}
+		}
+
+		private Button CloneBuildButton(int row, UnityEngine.Events.UnityAction onClick)
+		{
+			Button button = Object.Instantiate(BuildAndContinueButton, BuildAndContinueButton.transform.parent);
+			button.onClick = new Button.ButtonClickedEvent();
+			button.onClick.AddListener(onClick);
+			button.interactable = true;
+			button.gameObject.SetActive(true);
+			RectTransform source = (RectTransform)BuildAndContinueButton.transform;
+			RectTransform copy = (RectTransform)button.transform;
+			float spacing = source.anchoredPosition.y - ((RectTransform)BuildAndExitButton.transform).anchoredPosition.y;
+			copy.anchoredPosition = source.anchoredPosition + Vector2.up * (spacing * row);
+			return button;
+		}
+
+		private static void SetLabel(Button button, string text)
+		{
+			TMP_Text label = button.GetComponentInChildren<TMP_Text>(includeInactive: true);
+			if (label != null)
+			{
+				label.text = text;
+			}
+		}
+
+		private void RefreshVariants()
+		{
+			variants.Clear();
+			variantFileNames.Clear();
+			foreach (ManageUnitVariantItemWrapper item in CustomUnitVariantIO.LoadCustomVariantsWithFileName())
+			{
+				if (item.CustomUnitVariant.IsValid() && item.CustomUnitVariant.UnitClass == UnitClass)
+				{
+					variants.Add(item.CustomUnitVariant);
+					variantFileNames[item.CustomUnitVariant] = item.FileNameWithoutDirectory;
+				}
+			}
+			lastVariantNames.TryGetValue(UnitClass.UniqueID, out var name);
+			SelectVariant(variants.Find((CustomUnitVariant e) => e.Name == name));
+		}
+
+		private void SelectVariant(CustomUnitVariant variant)
+		{
+			selectedVariant = variant;
+			lastVariantNames[UnitClass.UniqueID] = variant?.Name;
+			BuildCost = ((variant == null) ? UnitClass.SaleCost : System.Math.Max(0L, CustomUnitVariantHelper.CalculateMoneyValue(variant)));
+			SetLabel(variantButton, ((variant == null) ? "Standard" : variant.Name) + "  " + TextFormattingHelper.FormatCredits(BuildCost, includeSuffix: true));
+		}
+
+		private void VariantButtonClick()
+		{
+			// Standard, then each saved variant, then round again.
+			int next = ((selectedVariant == null) ? 0 : (variants.IndexOf(selectedVariant) + 1));
+			SelectVariant((next < variants.Count) ? variants[next] : null);
+		}
+
+		private void CustomizeButtonClick()
+		{
+			if (selectedVariant != null && variantFileNames.TryGetValue(selectedVariant, out var fileName))
+			{
+				UIController.Instance.ScreenNavigator.ShowCreateCustomVariantScreen(selectedVariant, isNewItem: false, fileName);
+				return;
+			}
+			CustomUnitVariant variant = CustomUnitVariantHelper.CreateFromUnitClass(UnitClass);
+			variant.Name = CustomUnitVariantHelper.GetNewUnitVariantName(UnitClass);
+			// Picked once it has been saved.
+			lastVariantNames[UnitClass.UniqueID] = variant.Name;
+			UIController.Instance.ScreenNavigator.ShowCreateCustomVariantScreen(variant, isNewItem: true, null);
+		}
+
+		private void ManageButtonClick()
+		{
+			UIController.Instance.ScreenNavigator.ShowManageCustomUnitVariantsScreen();
+		}
+
+		protected override void onMadeCurrentPanel(bool navigatedForward)
+		{
+			base.onMadeCurrentPanel(navigatedForward);
+			// Back from editing or managing: pick up what was saved or deleted.
+			if (!navigatedForward && variantButton != null)
+			{
+				RefreshVariants();
+			}
 		}
 
 		private void RefreshCreditsLabel()
@@ -106,7 +228,7 @@ namespace OpenFrontier.IP.UI.Screens.BuildModePlacement
 
 		private void SetInitialPlacementPosition()
 		{
-			TargetTransform.position = EngineASX.Instance.LocalUnit.transform.position + EngineASX.Instance.LocalUnit.transform.forward * (EngineASX.Instance.LocalUnit.UnitClass.ShieldRingRadius + UnitClass.ShieldRingRadius + InitialPlacementOffsetFromLocalUnit);
+			TargetTransform.position = EngineASX.Instance.LocalUnit.transform.position + EngineASX.Instance.LocalUnit.transform.forward * (EngineASX.Instance.LocalUnit.UnitClass.ShieldRingRadius + PreviewRadius + InitialPlacementOffsetFromLocalUnit);
 		}
 
 		private void BuildAndExitButtonClick()
@@ -139,7 +261,7 @@ namespace OpenFrontier.IP.UI.Screens.BuildModePlacement
 			if (activeUnitPreview != null)
 			{
 				BuildAndExitButton.interactable = PlacementValidator.IsValid;
-				BuildAndContinueButton.interactable = BuildModeHelper.CanBuildMultiple(UnitClass) && BuildModeHelper.CanAffordToBuildMultiple(UnitClass) && PlacementValidator.IsValid;
+				BuildAndContinueButton.interactable = BuildModeHelper.CanBuildMultiple(UnitClass) && EngineASX.Instance.LocalFaction.Credits >= BuildCost * 2 && PlacementValidator.IsValid;
 				UpdatePlacementWidget();
 			}
 			if (oldCredits != EngineASX.Instance.LocalFaction.Credits)
@@ -152,9 +274,9 @@ namespace OpenFrontier.IP.UI.Screens.BuildModePlacement
 		private void UpdatePlacementWidget()
 		{
 			PlacementRadiusRenderer.material.color = (PlacementValidator.IsValid ? PlacementRadiusRendererValidColor : PlacementRadiusRendererInvalidColor);
-			float num = UnitClass.ShieldRingRadius * PlacementRadiusRendererRadiusMultiplier;
+			float num = PreviewRadius * PlacementRadiusRendererRadiusMultiplier;
 			PlacementRadiusRenderer.transform.localScale = new Vector3(num, 0f, num);
-			PlacementRadiusRenderer.transform.localPosition = Vector3.down * Mathf.Max(3f, UnitClass.ShieldRingRadius * 0.5f);
+			PlacementRadiusRenderer.transform.localPosition = Vector3.down * Mathf.Max(3f, PreviewRadius * 0.5f);
 		}
 
 		protected override void lateUpdate()
@@ -201,8 +323,12 @@ namespace OpenFrontier.IP.UI.Screens.BuildModePlacement
 			sectorPosition.y = 0f;
 			Unit unit = WorldHelper.SpawnUnitAndInstallComponents(UnitClass.UnitPrefab, EngineASX.Instance.LocalPlayerSector, sectorPosition, 10f, addCargoLoadout: false, UnitClass.UnitType != UnitType.Ship);
 			unit.transform.localRotation = Quaternion.LookRotation(activeUnitPreview.transform.forward, Vector3.up);
+			if (selectedVariant != null && unit.Components != null)
+			{
+				CustomUnitVariantHelper.ApplyToSpawnedUnit(selectedVariant, unit);
+			}
 			unit.Faction = EngineASX.Instance.LocalFaction;
-			EngineASX.Instance.LocalFaction.ApplyTransaction(-UnitClass.SaleCost, FactionTransactionType.StationBuild, null, null, null, UnitClass);
+			EngineASX.Instance.LocalFaction.ApplyTransaction(-BuildCost, FactionTransactionType.StationBuild, null, null, null, UnitClass);
 			EngineASX.Instance.CreditsAnimation.AllowCreditBeepAudio = true;
 			EngineASX.Instance.NotifyNewStationConstructionStarted(unit);
 			if (preferExit)

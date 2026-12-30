@@ -2543,7 +2543,9 @@ namespace OpenFrontier.IP.Engine
 				num *= engine.GameSettings.InactiveGroupMoveSpdMultiplier;
 			}
 			float requiredDistToTarget = GetRequiredDistToTarget(ref worldNavpoint);
-			if (num > magnitude - requiredDistToTarget)
+			// A led fleet must use the same test as its leader, or the leader can stop to wait for a fleet that never agrees.
+			bool reached = followsLeader ? HasReachedWaypoint(leader.CurrentUnit, ref worldNavpoint) : num > magnitude - requiredDistToTarget;
+			if (reached)
 			{
 				if (isLastWaypoint)
 				{
@@ -2608,6 +2610,46 @@ namespace OpenFrontier.IP.Engine
 			}
 			position.y = 0f;
 			return position;
+		}
+
+		/// <summary>Whether a ship flying this route is close enough to count as having reached the waypoint.</summary>
+		public bool HasReachedWaypoint(Unit ship, ref WorldNavpoint worldNavpoint)
+		{
+			float required = GetRequiredDistToTarget(ref worldNavpoint);
+			Vector3 position = ship.SectorPosition;
+			position.y = 0f;
+			if (Vector3.Distance(position, GetWaypointSectorPosition(ref worldNavpoint)) < required)
+			{
+				return true;
+			}
+			Unit target = worldNavpoint.TargetSectorObject as Unit;
+			if (target == null || target.Sector != ship.Sector)
+			{
+				return false;
+			}
+			switch (worldNavpoint.TargetType)
+			{
+			case WorldNavpointTargetType.Gate:
+				// The waypoint is a point in front of the wormhole; reaching the wormhole itself counts too.
+				return Vector3.Distance(position, target.SectorPosition) < required;
+			case WorldNavpointTargetType.Dock:
+				return Vector3.Distance(position, target.SectorPosition) < required || IsWithinDockableDistance(ship, target);
+			}
+			return false;
+		}
+
+		// Measured from the station's actual collider, so long or uneven shapes work from every side.
+		private bool IsWithinDockableDistance(Unit ship, Unit station)
+		{
+			Collider collider = station.CollisionCollider;
+			// ClosestPoint returns the point itself for a disabled collider, and does not support concave meshes.
+			if (collider == null || !collider.enabled || !collider.gameObject.activeInHierarchy || (collider is MeshCollider mesh && !mesh.convex))
+			{
+				return false;
+			}
+			Vector3 shipPosition = ship.transform.position;
+			float range = ship.Radius + engine.GameSettings.DockableDistance;
+			return (collider.ClosestPoint(shipPosition) - shipPosition).sqrMagnitude < range * range;
 		}
 
 		public float GetRequiredDistToTarget(ref WorldNavpoint worldNavpoint)

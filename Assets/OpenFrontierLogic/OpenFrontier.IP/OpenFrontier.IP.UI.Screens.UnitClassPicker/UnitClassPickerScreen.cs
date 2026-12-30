@@ -47,8 +47,8 @@ namespace OpenFrontier.IP.UI.Screens.UnitClassPicker
 				return;
 			}
 			UnitClassPickerList.SetItems(from e in EngineASX.Instance.UnitClasses
-				where e.UnitType == UnitType.Ship && e.ShipType == ShipType.Normal && e.IsUsable && e.SeedInSandbox && !e.IsBarebonesShip
-				orderby e.UnitSeries.DisplayOrder, e.SaleCost
+				where e.IsUsable && ((e.UnitType == UnitType.Ship && e.ShipType == ShipType.Normal && e.SeedInSandbox && !e.IsBarebonesShip) || (e.UnitType == UnitType.Station && e.AllowBuildByPlayer))
+				orderby (e.UnitType == UnitType.Station) ? 1 : 0, (e.UnitSeries != null) ? e.UnitSeries.DisplayOrder : 0, e.SaleCost
 				select e);
 		}
 

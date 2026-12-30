@@ -92,7 +92,7 @@ namespace OpenFrontier.IP.UI.Screens.CreateUnitVariant
 		{
 			if (EngineASX.Instance.UnitClasses.Any((UnitClass e) => e.UnitSeries == CustomUnitVariant.UnitClass.UnitSeries && e.className == CustomUnitVariant.Name))
 			{
-				UIController.Instance.ShowMessageBox("Name \"" + CustomUnitVariant.UnitClass.UnitSeries.Name + "-" + CustomUnitVariant.Name + "\" is already in use", MessageBoxButtons.Ok, null, MessageBoxIcon.Warning);
+				UIController.Instance.ShowMessageBox("Name \"" + CustomUnitVariant.UnitClass.GetSeriesName() + "-" + CustomUnitVariant.Name + "\" is already in use", MessageBoxButtons.Ok, null, MessageBoxIcon.Warning);
 				return;
 			}
 			try

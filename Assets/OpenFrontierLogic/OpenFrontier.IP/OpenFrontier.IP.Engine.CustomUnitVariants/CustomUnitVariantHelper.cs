@@ -218,6 +218,19 @@ namespace OpenFrontier.IP.Engine.CustomUnitVariants
 			newUnit.Components.RefreshIsModded();
 		}
 
+		/// <summary>For a unit that already has its default components: also empties the bays the variant leaves empty.</summary>
+		public static void ApplyToSpawnedUnit(CustomUnitVariant customUnitVariant, Unit unit)
+		{
+			foreach (ComponentBay bay in unit.Components.Bays)
+			{
+				if (GetBayComponentClass(customUnitVariant, bay) == null)
+				{
+					bay.DestroyInstalledComponent();
+				}
+			}
+			InstallComponentsAddCargoAndRename(customUnitVariant, unit);
+		}
+
 		public static string GetNewUnitVariantName(UnitClass unitClass)
 		{
 			StringBuilder stringBuilder = new StringBuilder();

@@ -46,7 +46,7 @@ namespace OpenFrontier.IP.UI.Screens.CreateUnitVariant
 			base.refresh();
 			RefreshSelectedItemInfo();
 			IOrderedEnumerable<ManageUnitVariantItemWrapper> items = from e in CustomUnitVariantIO.LoadCustomVariantsWithFileName()
-				orderby e.CustomUnitVariant.UnitClass.UnitSeries.DisplayOrder, CustomUnitVariantHelper.CalculateMoneyValue(e.CustomUnitVariant)
+				orderby (e.CustomUnitVariant.UnitClass.UnitSeries != null) ? e.CustomUnitVariant.UnitClass.UnitSeries.DisplayOrder : 0, CustomUnitVariantHelper.CalculateMoneyValue(e.CustomUnitVariant)
 				select e;
 			VariantsList.SetItems(items);
 		}
