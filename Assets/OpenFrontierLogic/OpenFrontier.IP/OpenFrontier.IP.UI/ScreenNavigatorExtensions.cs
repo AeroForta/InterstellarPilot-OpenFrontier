@@ -702,10 +702,11 @@ namespace OpenFrontier.IP.UI
 			ScreenNavigationRequest<BuildModeScreen> screenNavigationRequest = new ScreenNavigationRequest<BuildModeScreen>();
 			uiController.NavigateToScreen(screenNavigationRequest);
 			BuildModeScreen resultConcrete = screenNavigationRequest.ResultConcrete;
-			resultConcrete.BuildModeItemSelected += (BuildModeScreen sender, UnitClass unitClass) =>
+			resultConcrete.BuildModeItemSelected += (BuildModeScreen sender, BuildModeEntry entry) =>
 			{
-				BuildModeHelper.AttemptToBuildStation(unitClass);
+				BuildModeHelper.AttemptToBuildStation(entry.UnitClass, entry.Variant);
 			};
+			resultConcrete.IncludeVariants = true;
 			resultConcrete.Refresh();
 		}
 
@@ -715,6 +716,7 @@ namespace OpenFrontier.IP.UI
 			uiController.NavigateToScreen(screenNavigationRequest);
 			BuildModeScreen resultConcrete = screenNavigationRequest.ResultConcrete;
 			resultConcrete.BuildModeItemSelected += itemSelectedHandler;
+			resultConcrete.IncludeVariants = false;
 			resultConcrete.Refresh();
 		}
 

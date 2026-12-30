@@ -30,8 +30,9 @@ namespace OpenFrontier.IP.UI.Screens.Orders.Buttons
 			UIController.Instance.ScreenNavigator.ShowCustomBuildModeScreen(BuildModeScreenItemSelected);
 		}
 
-		private void BuildModeScreenItemSelected(BuildModeScreen buildModeScreen, UnitClass unitClass)
+		private void BuildModeScreenItemSelected(BuildModeScreen buildModeScreen, BuildModeEntry entry)
 		{
+			UnitClass unitClass = entry.UnitClass;
 			unitClassToBuild = unitClass;
 			if (EngineASX.Instance.LocalFaction.Credits < unitClass.SaleCost)
 			{

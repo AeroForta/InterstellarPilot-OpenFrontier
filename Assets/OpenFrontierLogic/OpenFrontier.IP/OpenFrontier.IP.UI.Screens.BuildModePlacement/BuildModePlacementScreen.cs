@@ -1,6 +1,7 @@
 using OpenFrontier.IP.UI.Screens.CreateUnitVariant;
 using OpenFrontier.IP.Engine.CustomUnitVariants;
 using System.Collections.Generic;
+using System.Linq;
 using OpenFrontier.IP.Common.Factions;
 using OpenFrontier.IP.Engine;
 using OpenFrontier.IP.UI.Screens.BuildMode;
@@ -107,7 +108,7 @@ namespace OpenFrontier.IP.UI.Screens.BuildModePlacement
 		// The class's ring radius was not scaled along with the station models, the prefab's unit radius was.
 		private float PreviewRadius => Mathf.Max(UnitClass.ShieldRingRadius, UnitClass.UnitPrefab.Radius);
 
-		// Last variant picked for each station class, so it doesn't need choosing again.
+		// The variant to build for each station class: set by the build screen, or by saving a new one from here.
 		private static readonly Dictionary<int, string> lastVariantNames = new Dictionary<int, string>();
 
 		private readonly List<CustomUnitVariant> variants = new List<CustomUnitVariant>();
@@ -115,8 +116,6 @@ namespace OpenFrontier.IP.UI.Screens.BuildModePlacement
 		private readonly Dictionary<CustomUnitVariant, string> variantFileNames = new Dictionary<CustomUnitVariant, string>();
 
 		private CustomUnitVariant selectedVariant;
-
-		private Button variantButton;
 
 		private Button customizeButton;
 
@@ -128,11 +127,10 @@ namespace OpenFrontier.IP.UI.Screens.BuildModePlacement
 		// The placement screen prefab has no variant buttons, so they are copied from the build button and stacked above it.
 		private void CreateVariantButtons()
 		{
-			if (variantButton == null)
+			if (customizeButton == null)
 			{
-				variantButton = CloneBuildButton(1, VariantButtonClick);
-				customizeButton = CloneBuildButton(2, CustomizeButtonClick);
-				manageButton = CloneBuildButton(3, ManageButtonClick);
+				customizeButton = CloneBuildButton(1, CustomizeButtonClick);
+				manageButton = CloneBuildButton(2, ManageButtonClick);
 				SetLabel(customizeButton, "Customize");
 				SetLabel(manageButton, "Manage variants");
 			}
@@ -177,19 +175,17 @@ namespace OpenFrontier.IP.UI.Screens.BuildModePlacement
 			SelectVariant(variants.Find((CustomUnitVariant e) => e.Name == name));
 		}
 
+		/// <summary>The variant picked on the build screen; null for the standard station. Set before the first refresh.</summary>
+		public void PreselectVariant(CustomUnitVariant variant)
+		{
+			lastVariantNames[UnitClass.UniqueID] = variant?.Name;
+		}
+
 		private void SelectVariant(CustomUnitVariant variant)
 		{
 			selectedVariant = variant;
 			lastVariantNames[UnitClass.UniqueID] = variant?.Name;
 			BuildCost = ((variant == null) ? UnitClass.SaleCost : System.Math.Max(0L, CustomUnitVariantHelper.CalculateMoneyValue(variant)));
-			SetLabel(variantButton, ((variant == null) ? "Standard" : variant.Name) + "  " + TextFormattingHelper.FormatCredits(BuildCost, includeSuffix: true));
-		}
-
-		private void VariantButtonClick()
-		{
-			// Standard, then each saved variant, then round again.
-			int next = ((selectedVariant == null) ? 0 : (variants.IndexOf(selectedVariant) + 1));
-			SelectVariant((next < variants.Count) ? variants[next] : null);
 		}
 
 		private void CustomizeButtonClick()
@@ -215,9 +211,28 @@ namespace OpenFrontier.IP.UI.Screens.BuildModePlacement
 		{
 			base.onMadeCurrentPanel(navigatedForward);
 			// Back from editing or managing: pick up what was saved or deleted.
-			if (!navigatedForward && variantButton != null)
+			if (!navigatedForward && customizeButton != null)
 			{
+				FollowRename();
 				RefreshVariants();
+			}
+		}
+
+		// Renaming the picked variant in the editor would otherwise drop the build back to the standard station.
+		private void FollowRename()
+		{
+			if (selectedVariant == null)
+			{
+				return;
+			}
+			List<string> names = CustomUnitVariantIO.LoadCustomVariantsWithFileName()
+				.Where(e => e.CustomUnitVariant.IsValid() && e.CustomUnitVariant.UnitClass == UnitClass)
+				.Select(e => e.CustomUnitVariant.Name)
+				.ToList();
+			List<string> added = names.Where(name => !variants.Exists(e => e.Name == name)).ToList();
+			if (!names.Contains(selectedVariant.Name) && added.Count == 1)
+			{
+				lastVariantNames[UnitClass.UniqueID] = added[0];
 			}
 		}
 
@@ -260,7 +275,7 @@ namespace OpenFrontier.IP.UI.Screens.BuildModePlacement
 			base.update();
 			if (activeUnitPreview != null)
 			{
-				BuildAndExitButton.interactable = PlacementValidator.IsValid;
+				BuildAndExitButton.interactable = EngineASX.Instance.LocalFaction.Credits >= BuildCost && PlacementValidator.IsValid;
 				BuildAndContinueButton.interactable = BuildModeHelper.CanBuildMultiple(UnitClass) && EngineASX.Instance.LocalFaction.Credits >= BuildCost * 2 && PlacementValidator.IsValid;
 				UpdatePlacementWidget();
 			}

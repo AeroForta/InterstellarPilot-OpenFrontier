@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace OpenFrontier.IP.UI.Screens.BuildMode
 {
-	public class BuildModeListItem : ScrollListItem<UnitClass>
+	public class BuildModeListItem : ScrollListItem<BuildModeEntry>
 	{
 		public TextMeshProUGUI ClassLabel;
 
@@ -21,6 +21,8 @@ namespace OpenFrontier.IP.UI.Screens.BuildMode
 
 		public RequiredProductItem RequiredProductItem;
 
+		private bool? wasAffordable;
+
 		public override void Refresh()
 		{
 			base.Refresh();
@@ -30,6 +32,7 @@ namespace OpenFrontier.IP.UI.Screens.BuildMode
 				RefreshNameLabel();
 				RefreshDescriptionLabel();
 				RefreshCostLabel();
+				wasAffordable = null;
 				RefreshAffordableLabelColor();
 				RefreshClassLabel();
 				RefreshProductInfo();
@@ -42,7 +45,7 @@ namespace OpenFrontier.IP.UI.Screens.BuildMode
 
 		private void RefreshClassLabel()
 		{
-			ClassLabel.text = GetStationClassName(Item.UnitPrefab);
+			ClassLabel.text = GetStationClassName(Item.UnitClass.UnitPrefab);
 		}
 
 		private string GetStationClassName(Unit unitPrefab)
@@ -63,33 +66,40 @@ namespace OpenFrontier.IP.UI.Screens.BuildMode
 
 		private void RefreshIconSprite()
 		{
-			StationImage.sprite = EngineASX.Instance.EngineResources.GetUnitClassRenderSpriteOrDefault(Item);
+			StationImage.sprite = EngineASX.Instance.EngineResources.GetUnitClassRenderSpriteOrDefault(Item.UnitClass);
 		}
 
 		private void RefreshNameLabel()
 		{
-			NameLabel.text = Item.GetClassAndSeriesName();
+			if (Item.Variant == null)
+			{
+				NameLabel.text = Item.UnitClass.GetClassAndSeriesName();
+				return;
+			}
+			// A new station variant's name already starts with the class name ("Trade Station-411P"), so don't repeat it.
+			string series = Item.UnitClass.GetSeriesName();
+			bool hasSeries = !string.IsNullOrEmpty(series) && Item.Variant.Name.StartsWith(series);
+			NameLabel.text = hasSeries ? Item.Variant.Name : Item.Variant.FullName;
 		}
 
 		private void RefreshDescriptionLabel()
 		{
-			DescriptionLabel.text = Item.GetShortDescriptionElseLong();
+			DescriptionLabel.text = string.IsNullOrWhiteSpace(Item.Variant?.Description) ? Item.UnitClass.GetShortDescriptionElseLong() : Item.Variant.Description;
 		}
 
 		private void RefreshCostLabel()
 		{
-			CostLabel.text = TextFormattingHelper.FormatCredits(GetCost(), includeSuffix: true);
-		}
-
-		private int GetCost()
-		{
-			return Item.SaleCost;
+			CostLabel.text = TextFormattingHelper.FormatCredits(Item.Cost, includeSuffix: true);
 		}
 
 		private void RefreshAffordableLabelColor()
 		{
-			int cost = GetCost();
-			bool flag = EngineASX.Instance.LocalPlayer.Credits >= cost;
+			bool flag = EngineASX.Instance.LocalPlayer.Credits >= Item.Cost;
+			if (flag == wasAffordable)
+			{
+				return;
+			}
+			wasAffordable = flag;
 			CostLabel.color = (flag ? GameController.Instance.GameSettings.AffordableColor : GameController.Instance.GameSettings.UnaffordableColor);
 		}
 
@@ -97,19 +107,18 @@ namespace OpenFrontier.IP.UI.Screens.BuildMode
 		{
 			if (Item != null)
 			{
-				RefreshCostLabel();
 				RefreshAffordableLabelColor();
 			}
 		}
 
 		private void RefreshProductInfo()
 		{
-			bool flag = BuildModeHelper.ItemRequiresIAP(Item);
+			bool flag = BuildModeHelper.ItemRequiresIAP(Item.UnitClass);
 			RequiredProductItem.gameObject.SetActive(flag);
 			if (flag)
 			{
 				RequiredProductItem.RequiredProducts = new List<IPProduct>();
-				RequiredProductItem.RequiredProducts.Add(Item.RequiredProduct);
+				RequiredProductItem.RequiredProducts.Add(Item.UnitClass.RequiredProduct);
 				RequiredProductItem.Refresh();
 			}
 		}

@@ -1,4 +1,5 @@
 using OpenFrontier.IP.Engine;
+using OpenFrontier.IP.Engine.CustomUnitVariants;
 using OpenFrontier.IP.UI.Screens.BuildModePlacement;
 using OpenFrontier.IP.UI.Screens.MessageBox;
 using OpenFrontier.IP.billing;
@@ -7,19 +8,19 @@ namespace OpenFrontier.IP.UI.Screens.BuildMode
 {
 	public static class BuildModeHelper
 	{
-		public static void AttemptToBuildStation(UnitClass unitClass)
+		public static void AttemptToBuildStation(UnitClass unitClass, CustomUnitVariant variant = null)
 		{
 			if (!BuildStationValidator.CanBuildInSector(unitClass, EngineASX.Instance.LocalPlayerSector, out var errorMessage))
 			{
 				UIController.Instance.ShowMessageBox(errorMessage, MessageBoxButtons.Ok, null, MessageBoxIcon.Warning);
 			}
-			else if (!CanAffordToBuild(unitClass))
+			else if (EngineASX.Instance.LocalFaction.Credits < BuildModeEntry.GetCost(unitClass, variant))
 			{
 				UIController.Instance.ShowInsufficientCreditsMessageBox();
 			}
 			else if (!ShowStoreScreenIfRequiresIAP(unitClass))
 			{
-				NavigateToBuildPlacementScreen(unitClass);
+				NavigateToBuildPlacementScreen(unitClass, variant);
 			}
 		}
 
@@ -43,11 +44,12 @@ namespace OpenFrontier.IP.UI.Screens.BuildMode
 			return false;
 		}
 
-		private static void NavigateToBuildPlacementScreen(UnitClass unitClass)
+		private static void NavigateToBuildPlacementScreen(UnitClass unitClass, CustomUnitVariant variant)
 		{
 			EngineASX.Instance.TrySetHudCameraEnabled(enabled: false);
 			UIController.Instance.ScreenNavigator.ShowBuildModePlacementScreen(unitClass, (BuildModePlacementScreen screen) =>
 			{
+				screen.PreselectVariant(variant);
 				screen.RequestBuild += (UnitClass requested) => Screen_RequestBuild(screen.BuildCost);
 				screen.OnBuilt += Screen_OnBuilt;
 			});
