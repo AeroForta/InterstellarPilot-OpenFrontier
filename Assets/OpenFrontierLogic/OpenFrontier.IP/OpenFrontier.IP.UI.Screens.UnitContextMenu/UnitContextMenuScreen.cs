@@ -92,10 +92,28 @@ namespace OpenFrontier.IP.UI.Screens.UnitContextMenu
 
 		private Button rankButton;
 
+		private Button genderButton;
+
 		// The assigned pilot for the player's own units, even while the player is at the controls.
 		private Person GetShownPilot()
 		{
 			return PlayerPilotRanks.GetPilot(Unit) ?? Unit.GetPilot();
+		}
+
+		private void GenderButtonClick()
+		{
+			Person pilot = GetShownPilot();
+			if (pilot != null)
+			{
+				UIController.Instance.ScreenNavigator.ShowGenderSelectScreen(pilot, () =>
+				{
+					// This menu may have closed when the picker opened.
+					if (this != null)
+					{
+						RefreshPilot();
+					}
+				});
+			}
 		}
 
 		private void RankButtonClick()
@@ -136,6 +154,9 @@ namespace OpenFrontier.IP.UI.Screens.UnitContextMenu
 			ScanUnitButton.onClick.AddListener(ScanUnitButtonClick);
 			rankButton = ButtonCopy.Create(RenamePilotButton, RenamePilotButton.transform.parent, "Pilot Rank", RankButtonClick);
 			rankButton.transform.SetSiblingIndex(RenamePilotButton.transform.GetSiblingIndex() + 1);
+			// Added after Rank, so it sits directly under Rename Pilot.
+			genderButton = ButtonCopy.Create(RenamePilotButton, RenamePilotButton.transform.parent, "Gender", GenderButtonClick);
+			genderButton.transform.SetSiblingIndex(RenamePilotButton.transform.GetSiblingIndex() + 1);
 			PayBountyButton.onClick.AddListener(PayBountyButtonClick);
 			FactionRoot.gameObject.SetActive(value: false);
 			PilotRoot.gameObject.SetActive(value: false);
@@ -201,6 +222,7 @@ namespace OpenFrontier.IP.UI.Screens.UnitContextMenu
 			RefreshSelfDestructButtonInteractable();
 			RefreshRenameButtonEnabled();
 			RefreshRenamePilotButtonEnabled();
+			genderButton.gameObject.SetActive(EngineASX.Instance.CanPlayerRenameUnitNpcPilot(Unit) && GetShownPilot() != null);
 			rankButton.gameObject.SetActive(PlayerPilotRanks.CanHavePilot(Unit));
 			if (Unit != null)
 			{

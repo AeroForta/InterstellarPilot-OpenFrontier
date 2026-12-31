@@ -34,6 +34,8 @@ namespace OpenFrontier.IP.UI.Screens.FactionSettings
 
 		private Button pilotRanksButton;
 
+		private Button genderButton;
+
 		public Button RenameFactionButton;
 
 		public Button RenameFactionShortNameButton;
@@ -69,17 +71,23 @@ namespace OpenFrontier.IP.UI.Screens.FactionSettings
 			PreferredFormationButton.onClick.AddListener(PreferredFormationButtonClick);
 			RandomizePilotTitleButton.onClick.AddListener(RandomizePilotTitleButtonClick);
 			TradeIllegalCargoToggle.onValueChanged.AddListener(TradeIllegalCargoToggle_ValueChanged);
-			CreatePilotRanksButton();
+			CreateExtraButtons();
 		}
 
-		// Sits beside the pilot's rename button; the screen prefab has no button of its own for it.
-		private void CreatePilotRanksButton()
+		// The screen prefab has no buttons of its own for these.
+		private void CreateExtraButtons()
 		{
-			RectTransform source = (RectTransform)RenamePilotButton.transform;
-			pilotRanksButton = ButtonCopy.Create(RenamePilotButton, source.parent, "Ranks", () => UIController.Instance.ScreenNavigator.ShowPilotRankSettingsScreen(faction));
-			RectTransform copy = (RectTransform)pilotRanksButton.transform;
+			genderButton = CreateButtonBeside(RenamePilotButton, "Gender", () => UIController.Instance.ScreenNavigator.ShowGenderSelectScreen(Eng.LocalPlayer.Person, Refresh));
+			pilotRanksButton = CreateButtonBeside(RenameFactionButton, "Ranks", () => UIController.Instance.ScreenNavigator.ShowPilotRankSettingsScreen(faction));
+		}
+
+		private static Button CreateButtonBeside(Button beside, string text, System.Action onClick)
+		{
+			RectTransform source = (RectTransform)beside.transform;
+			Button button = ButtonCopy.Create(beside, source.parent, text, onClick);
 			// Same size as Rename: its label is placed for that width and spills out of a narrower copy.
-			copy.anchoredPosition = source.anchoredPosition + Vector2.right * (source.sizeDelta.x + 6f);
+			((RectTransform)button.transform).anchoredPosition = source.anchoredPosition + Vector2.right * (source.sizeDelta.x + 6f);
+			return button;
 		}
 
 		private void TradeIllegalCargoToggle_ValueChanged(bool value)
@@ -116,6 +124,7 @@ namespace OpenFrontier.IP.UI.Screens.FactionSettings
 			TradeIllegalCargoToggle.isOn = faction.TradeIllegalGoods;
 			TradeIllegalCargoToggle.onValueChanged.AddListener(TradeIllegalCargoToggle_ValueChanged);
 			pilotRanksButton.gameObject.SetActive(faction != null && faction.IsPlayerFaction);
+			genderButton.gameObject.SetActive(Eng.LocalPlayer != null && faction != null && faction.IsPlayerFaction);
 			AutopilotExcludeSectorsButton.interactable = Eng.LocalFaction.Intel.DiscoveredSectorIds.Count > 1;
 		}
 

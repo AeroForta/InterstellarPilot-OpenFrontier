@@ -352,13 +352,12 @@ namespace OpenFrontier.IP.Engine
 				{
 					return GameController.Instance.DefaultPilotTitle;
 				}
-				if (IsMale)
-				{
-					return "Sir";
-				}
-				return "Maam";
+				return Honorific;
 			}
 		}
+
+		/// <summary>Sir or Ma'am by gender, whatever title this person goes by.</summary>
+		public string Honorific => IsMale ? "Sir" : "Ma'am";
 
 		public event FactionChangedHandler FactionChanged;
 
@@ -420,6 +419,25 @@ namespace OpenFrontier.IP.Engine
 		{
 			IsMale = UnityEngine.Random.value < probabilityOfMale;
 			AutoAssignName(characterNames);
+		}
+
+		/// <summary>
+		/// Changes gender. A generated name is replaced with one that fits; a name someone typed, and the player's, stay.
+		/// </summary>
+		public void SetGender(bool isMale)
+		{
+			if (IsMale == isMale)
+			{
+				return;
+			}
+			IsMale = isMale;
+			if (!IsLocalPlayer && HasGeneratedName && string.IsNullOrWhiteSpace(CustomName))
+			{
+				HasGeneratedName = false;
+				AutoAssignName();
+				// Keep the old name if no new one could be made.
+				HasGeneratedName = true;
+			}
 		}
 
 		public void AssignRandomSeed()

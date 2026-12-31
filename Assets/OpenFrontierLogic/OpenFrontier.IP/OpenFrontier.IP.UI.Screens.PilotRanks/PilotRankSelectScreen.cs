@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace OpenFrontier.IP.UI.Screens.PilotRanks
 {
-	/// <summary>Gives one or several pilots a rank, and says whether kills may change it.</summary>
+	/// <summary>Gives one or several pilots a rank, and says whether kills may change it. Also picks a gender.</summary>
 	public class PilotRankSelectScreen : EngineScreen
 	{
 		public TextMeshProUGUI TitleText;
@@ -26,8 +26,33 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 
 		private bool loading;
 
+		// Set while picking a gender instead of a rank.
+		private Person genderPerson;
+
+		public void ShowGender(Person person, Action applied)
+		{
+			genderPerson = person;
+			pilots = null;
+			onApplied = applied;
+			// Highest number is listed first.
+			levels = new List<ModelPilotRankLevel>
+			{
+				new ModelPilotRankLevel { Name = "Female", Kills = -1, Number = 1 },
+				new ModelPilotRankLevel { Name = "Male", Kills = -1, Number = 2 }
+			};
+			TitleText.text = "Select Gender";
+			loading = true;
+			RankList.SetItems(levels);
+			RankList.FirstSelectedItem = levels[person.IsMale ? 1 : 0];
+			RankList.RefreshAllItems();
+			LockToggle.gameObject.SetActive(false);
+			loading = false;
+		}
+
 		public void Show(List<Person> pilotsToRank, Action applied)
 		{
+			genderPerson = null;
+			LockToggle.gameObject.SetActive(true);
 			pilots = pilotsToRank;
 			onApplied = applied;
 			bool station = PlayerPilotRanks.IsStationLeader(pilots[0]);
@@ -72,6 +97,16 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 		private void OkButtonClick()
 		{
 			int selected = levels.IndexOf(RankList.FirstSelectedItem);
+			if (genderPerson != null)
+			{
+				if (selected >= 0)
+				{
+					genderPerson.SetGender(selected == 1);
+				}
+				NavigateBack();
+				onApplied?.Invoke();
+				return;
+			}
 			foreach (Person pilot in pilots)
 			{
 				if (pilot == null)

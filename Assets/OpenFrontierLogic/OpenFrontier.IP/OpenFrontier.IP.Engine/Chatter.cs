@@ -125,7 +125,7 @@ namespace OpenFrontier.IP.Engine
 			if (Random.value < bumpEvent.HandledProbability * 2f)
 			{
 				string rank = superior.IsLocalPlayer ? superior.Title : PilotSeniority.GetRankName(superior);
-				string message = Pick(lines).Replace("{title}", superior.Title).Replace("{rank}", rank);
+				string message = Pick(lines).Replace("{title}", superior.Title).Replace("{pronounce}", superior.Honorific).Replace("{rank}", rank);
 				if (Say(pilot, message))
 				{
 					nextBumpTime = Time.time + BumpCooldown;
@@ -179,7 +179,7 @@ namespace OpenFrontier.IP.Engine
 			}
 			else if (parts.Length > 2)
 			{
-				string reply = parts[2].Replace("{title}", speaker.Title).Replace("{rank}", PilotSeniority.GetRankName(speaker));
+				string reply = parts[2].Replace("{title}", speaker.Title).Replace("{pronounce}", speaker.Honorific).Replace("{rank}", PilotSeniority.GetRankName(speaker));
 				Add(speech, responder, reply, ReplyDelay);
 			}
 		}

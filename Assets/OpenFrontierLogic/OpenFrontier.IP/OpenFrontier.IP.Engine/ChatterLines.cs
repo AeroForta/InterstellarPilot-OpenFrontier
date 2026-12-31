@@ -4,7 +4,8 @@ namespace OpenFrontier.IP.Engine
 	/// The lines used by Chatter. Add as many as you like.
 	/// In idle lines "question|answer|respectful answer" makes a second pilot of the same faction reply. The third part
 	/// is used when the one replying ranks below the one who spoke ({title} and {rank} are the speaker's).
-	/// In bump lines {title} is Sir, Ma'am or the custom title, and {rank} is the superior's rank name.
+	/// In bump lines {title} is the custom title (Sir or Ma'am if there is none), {pronounce} is always Sir or Ma'am by
+	/// gender, and {rank} is the superior's rank name. {pronounce} works in respectful answers too.
 	/// </summary>
 	public static class ChatterLines
 	{
@@ -16,7 +17,7 @@ namespace OpenFrontier.IP.Engine
 		{
             (2, new[] {
 				"Sorry about that, {rank}.",
-				"My fault, {title}. Adjusting course.",
+				"My fault, {pronounce}. Adjusting course.",
 				"Didn't see you there, {rank}.",
 				"Apologies, {rank}. A little close there.",
 				"Whoops. Correcting my trajectory.",
@@ -24,7 +25,7 @@ namespace OpenFrontier.IP.Engine
 			}),
             (5, new[] {
 				"My apologies, {rank}! It won't happen again.",
-				"Deepest apologies, {title}. Backing off.",
+				"Deepest apologies, {pronounce}. Backing off.",
 				"That one is on me, {rank}. Sorry!",
 				"I wasn't watching my approach, {rank}.",
 				"Sorry, {title}. I'll give you more room.",
@@ -32,7 +33,7 @@ namespace OpenFrontier.IP.Engine
 			}),
             (10, new[] {
 				"{rank}! Please forgive me, I'm moving out of your way.",
-				"I am so sorry, {title}. I wasn't watching my sensors.",
+				"I am so sorry, {pronounce}. I wasn't watching my sensors.",
 				"Oh no. {rank}, I can explain.",
 				"Please accept my apologies, {rank}.",
 				"I swear I had control of the ship, {title}.",
@@ -40,7 +41,7 @@ namespace OpenFrontier.IP.Engine
 			}),
             (25, new[] {
 				"I just rammed a {rank}. My career is over.",
-				"{title}, please don't put this in my record!",
+				"{pronounce}, please don't put this in my record!",
 				"Mortified, {rank}. I'll scrub your hull personally.",
 				"I would like to formally apologise before the report is filed.",
 				"Please tell me nobody recorded that, {title}.",
@@ -48,7 +49,7 @@ namespace OpenFrontier.IP.Engine
 			}),
             (50, new[] {
 				"It was an honour to serve, {rank}. Goodbye.",
-				"{title}! I will report myself to the brig at once!",
+				"{pronounce}! I will report myself to the brig at once!",
 				"Please, {rank}, I have a family and a very small ship.",
 				"I accept full responsibility, {title}.",
 				"I suppose this is where my career ends.",
@@ -58,37 +59,37 @@ namespace OpenFrontier.IP.Engine
 
 		public static readonly string[] BumpedCommander =
 		{
-			"{title}! My sincerest apologies!",
+			"{pronounce}! My sincerest apologies!",
 			"I did not just hit the {title}'s ship. Please tell me I didn't.",
 			"Forgive me, {title}. Standing by for whatever punishment you see fit.",
-			"All my fault, {title}. Are you hurt?",
+			"All my fault, {pronounce}. Are you hurt?",
             "Please tell me your ship is alright, {title}!",
 			"That was entirely accidental, I swear!",
-			"I sincerely hope the damage wasn't too serious, {title}.",
+			"I sincerely hope the damage wasn't too serious, {pronounce}.",
 			"I apologise, {title}. My navigation systems failed me.",
-			"I wasn't expecting you to be there, {title}!",
+			"I wasn't expecting you to be there, {pronounce}!",
 			"That was embarrassing. My apologies, {title}.",
 			"I promise I usually fly better than that!",
-			"I'll take full responsibility, {title}.",
+			"I'll take full responsibility, {pronounce}.",
 			"Please don't make me write the incident report.",
 			"{title}, are you alright? I didn't mean to hit you!",
 			"I should probably have checked my surroundings first.",
-			"That was a terrible mistake on my part, {title}.",
+			"That was a terrible mistake on my part, {pronounce}.",
 			"I'm moving away immediately. Sorry!",
 			"I hope nobody saw that. Especially command.",
 			"I owe you a new coat of paint, {title}.",
 			"I really need to pay more attention to my sensors.",
-			"My apologies, {title}. I'll give you plenty of room.",
+			"My apologies, {pronounce}. I'll give you plenty of room.",
 			"I think I'll just quietly disappear now.",
 			"Please accept my apologies. I'll be more careful.",
 			"I can explain! Actually, no, I really can't.",
 			"That was not my finest moment, {title}.",
-			"I'll report the collision myself, {title}.",
+			"I'll report the collision myself, {pronounce}.",
 			"I hope this doesn't affect my next assignment.",
 			"I think we should pretend that never happened.",
 			"I'm going to blame the navigation computer. Sorry, {title}.",
 			"I assure you, that was not an attempt on your life!",
-			"I'll have the repair costs deducted from my pay, {title}.",
+			"I'll have the repair costs deducted from my pay, {pronounce}.",
 			"I wasn't trying to challenge your authority, {title}!",
 			"I'll be keeping a very respectful distance from now on.",
 			"I think I just ruined everyone's day.",
@@ -180,9 +181,9 @@ namespace OpenFrontier.IP.Engine
 
 		public static readonly string[] Anyone =
 		{
-			"Comms check.|Loud and clear.|Loud and clear, {title}.",
+			"Comms check.|Loud and clear.|Loud and clear, {pronounce}.",
 			"Anyone else hear that rattle?|That's your ship. It's always your ship.|Negative, {title}. Want me to take a look?",
-			"Long shift today.|They're all long shifts.|Yes, {title}. Holding steady.",
+			"Long shift today.|They're all long shifts.|Yes, {pronounce}. Holding steady.",
 			"Scanners are quiet.|Don't jinx it.|Confirmed, {rank}. Nothing on mine.",
 			"I could really use a coffee.",
 			"All systems green.",
@@ -207,58 +208,58 @@ namespace OpenFrontier.IP.Engine
 			"Remember to check your fuel before complaining about the distance.",
 			"I haven't had a proper day off in weeks.",
 			"At least nobody's shooting at us today.",
-            "Did you get any sleep last night?|Define sleep.|I managed a few hours, {title}.",
+            "Did you get any sleep last night?|Define sleep.|I managed a few hours, {pronounce}.",
 			"How's your ship holding up?|Better than yours, apparently.|Everything's operational, {rank}.",
 			"Ever wonder what's beyond the edge of the chart?|Every now and then.|Quite often, actually, {title}.",
-			"What's your favourite station?|The one with the cheapest drinks.|Whichever one has the best docking facilities, {title}.",
+			"What's your favourite station?|The one with the cheapest drinks.|Whichever one has the best docking facilities, {pronounce}.",
 			"Do you think we'll ever retire?|Not if we keep spending our pay.|I'd certainly like to, {rank}.",
 			"Did you hear about the incident last week?|Which one?|The one involving three ships and a cargo container, {title}.",
-			"How long have you been flying?|Long enough to regret it.|Long enough to know what I'm doing, {title}.",
+			"How long have you been flying?|Long enough to regret it.|Long enough to know what I'm doing, {pronounce}.",
 			"What's that smell?|Probably the ventilation system.|I'll have maintenance inspect it, {rank}.",
 			"Anyone bringing snacks?|I thought you were.|I brought enough for myself, {title}.",
 			"Do you ever get bored out here?|Only when someone starts talking.|Not particularly, {rank}.",
-			"Have you ever seen a nebula up close?|No, but I've seen plenty of radiation warnings.|They're quite beautiful from a distance, {title}.",
+			"Have you ever seen a nebula up close?|No, but I've seen plenty of radiation warnings.|They're quite beautiful from a distance, {pronounce}.",
 			"How's the coffee today?|Terrible. Just how I like it.|I haven't had any yet, {title}.",
-			"What's the plan after this shift?|Find somewhere to sleep.|Return to duty when required, {title}.",
+			"What's the plan after this shift?|Find somewhere to sleep.|Return to duty when required, {pronounce}.",
 			"Did you remember to refuel?|...I knew I forgot something.|Fuel reserves are sufficient, {title}.",
-			"Are we there yet?|You ask that every five minutes.|Almost, {title}.",
+			"Are we there yet?|You ask that every five minutes.|Almost, {pronounce}.",
 			"What's your biggest fear?|Running out of fuel.|Losing control of my ship, {rank}.",
 			"Have you ever crashed a ship?|No comment.|Once. A long time ago, {title}.",
-			"Do you believe in luck?|I believe in good maintenance.|Preparation is preferable to luck, {title}.",
+			"Do you believe in luck?|I believe in good maintenance.|Preparation is preferable to luck, {pronounce}.",
 			"Why is everyone so quiet today?|Because you're talking enough for everyone.|Just monitoring the channels, {title}.",
-			"Anyone got a good story?|Depends how much you're paying.|I have a few, {title}.",
+			"Anyone got a good story?|Depends how much you're paying.|I have a few, {pronounce}.",
 			"How's the weather back home?|Still better than out here.|I haven't checked in a while, {title}.",
-			"Do you think we're being watched?|I hope so. Maybe someone will rescue us.|No suspicious contacts detected, {title}.",
+			"Do you think we're being watched?|I hope so. Maybe someone will rescue us.|No suspicious contacts detected, {pronounce}.",
             "Nice flying back there.|I know. Try to keep up.|Thank you, {title}.",
 			"You're flying a little too close.|Maybe you're flying too slowly.|I'll adjust my distance, {rank}.",
-			"That landing was terrible.|You should've seen the last one.|I'll pretend I didn't see it, {title}.",
+			"That landing was terrible.|You should've seen the last one.|I'll pretend I didn't see it, {pronounce}.",
 			"Are you always this grumpy?|Only when I'm awake.|I'll keep that in mind, {title}.",
-			"You owe me a drink.|For what?|For putting up with you all day, {title}.",
+			"You owe me a drink.|For what?|For putting up with you all day, {pronounce}.",
 			"I think your engine is making a strange noise.|That's just the engine.|I'd recommend having it checked, {title}.",
 			"You're getting slow.|I'm getting experienced.|Of course, {rank}.",
-			"Bet I can reach the station before you.|You're on.|I would advise against racing, {title}.",
+			"Bet I can reach the station before you.|You're on.|I would advise against racing, {pronounce}.",
 			"Your paint job is peeling.|It's called character.|It certainly has plenty of it, {rank}.",
 			"Did you change your hairstyle?|No. Why?|It looks different under the cockpit lighting, {title}.",
 			"You're unusually quiet today.|I'm enjoying the silence.|A wise decision, {rank}.",
-			"How do you always get the best assignments?|I know people.|I'll remember that, {title}.",
+			"How do you always get the best assignments?|I know people.|I'll remember that, {pronounce}.",
 			"Your ship looks expensive.|It was. Don't ask.|It certainly looks well maintained, {rank}.",
 			"You're late again.|I'm fashionably late.|I'll make a note of it, {title}.",
 			"That was a terrible joke.|And yet you laughed.|I was being polite, {rank}.",
-			"Do you ever stop talking?|Do you ever stop listening?|Only when necessary, {title}.",
+			"Do you ever stop talking?|Do you ever stop listening?|Only when necessary, {pronounce}.",
             "Ever been to the outer colonies?|Once. Never again.|I visited a few years ago, {title}.",
-			"I used to fly cargo ships.|Really? What happened?|I eventually found something more interesting, {title}.",
+			"I used to fly cargo ships.|Really? What happened?|I eventually found something more interesting, {pronounce}.",
 			"My first ship was a complete wreck.|Mine wasn't much better.|I remember my first assignment, {title}.",
-			"I once got stranded for three days.|What happened?|A navigation failure. Thankfully, I had emergency supplies, {title}.",
+			"I once got stranded for three days.|What happened?|A navigation failure. Thankfully, I had emergency supplies, {pronounce}.",
 			"My family thinks I'm crazy for doing this.|They're probably right.|Mine worries too, {title}.",
-			"I haven't visited home in years.|You should make time.|Perhaps after this assignment, {title}.",
+			"I haven't visited home in years.|You should make time.|Perhaps after this assignment, {pronounce}.",
 			"I met an old friend at the last station.|Still flying?|No, they've settled down, {title}.",
-			"I almost became a station mechanic.|What stopped you?|I wanted to see the stars, {title}.",
+			"I almost became a station mechanic.|What stopped you?|I wanted to see the stars, {pronounce}.",
 			"I remember my first combat mission.|I barely remember mine.|Some experiences stay with you, {title}.",
-			"My grandfather used to tell me stories about Earth.|Did you ever visit?|Not yet, {title}.",
+			"My grandfather used to tell me stories about Earth.|Did you ever visit?|Not yet, {pronounce}.",
 			"I used to hate flying.|What changed?|I realised I hated being stuck on the ground, {title}.",
-			"Ever regret joining the fleet?|Sometimes.|There are days I wonder, {title}.",
+			"Ever regret joining the fleet?|Sometimes.|There are days I wonder, {pronounce}.",
 			"I've been saving for a new ship.|What model?|Something fast, reliable, and affordable, {title}.",
-			"My old squadron had a terrible commander.|Worse than ours?|Let's just say I've seen worse, {title}.",
+			"My old squadron had a terrible commander.|Worse than ours?|Let's just say I've seen worse, {pronounce}.",
 			"I once spent an entire week on a mining station.|Sounds exciting.|It wasn't, {title}.",
         };
 
@@ -267,7 +268,7 @@ namespace OpenFrontier.IP.Engine
 			"No contract, no heroics.",
 			"Guns are warm and the rent is due.",
 			"Anyone hiring out here?",
-			"What's our rate for this sector?|Not enough.|Standard rate, {title}.",
+			"What's our rate for this sector?|Not enough.|Standard rate, {pronounce}.",
 			"I once took payment in ore. Never again.",
 			"Stay sharp. Somebody always pays for trouble.",
 
@@ -290,7 +291,7 @@ namespace OpenFrontier.IP.Engine
 			"I've got a bad feeling about this contract.",
 			"If anyone asks, we were never here.",
             "Cargo's worth protecting.|Depends on the cargo.|The client paid for protection, {title}.",
-            "Any trouble on the route?|Nothing we couldn't handle.|Route appears clear, {title}.",
+            "Any trouble on the route?|Nothing we couldn't handle.|Route appears clear, {pronounce}.",
 			"How much are they paying us?|Enough to make the trip worthwhile.|The contract terms are satisfactory, {rank}.",
         };
 
@@ -318,7 +319,7 @@ namespace OpenFrontier.IP.Engine
 			"Another name crossed off the list.",
 			"I should probably update my wanted database.",
             "Have you identified that vessel?|Not yet.|I'll keep tracking it, {rank}.",
-            "Another wanted ship in this sector.|Seems like they never run out.|We'll keep looking, {title}.",
+            "Another wanted ship in this sector.|Seems like they never run out.|We'll keep looking, {pronounce}.",
         };
 
 		public static readonly string[] Outlaw =
@@ -326,7 +327,7 @@ namespace OpenFrontier.IP.Engine
 			"Fat haulers out today.|Patience.|Just say when, {title}.",
 			"Keep your transponder dark.",
 			"Nobody here but honest folk.",
-			"Who took my share?|What share?|Not me, {title}. I swear.",
+			"Who took my share?|What share?|Not me, {pronounce}. I swear.",
 
             "Law enforcement's getting nosy around here.",
 			"I don't like those patrol ships.",
@@ -399,7 +400,7 @@ namespace OpenFrontier.IP.Engine
 			"Whoever built this ship had questionable engineering skills.",
 			"Don't touch that. I have no idea what it does.",
 			"Found another container. Let's see what's inside.",
-            "Found anything valuable?|A few interesting minerals.|Keep looking. There's always something hidden, {title}.",
+            "Found anything valuable?|A few interesting minerals.|Keep looking. There's always something hidden, {pronounce}.",
 			"That wreck looks ancient.|Older than most stations around here.|I'd like to examine it, {title}.",
 			"How much is this scrap worth?|Depends who's buying.|I'll find someone willing to pay, {rank}.",
         };
@@ -409,7 +410,7 @@ namespace OpenFrontier.IP.Engine
 			"Prices were better last week.",
 			"Running on schedule, for once.",
 			"Buy low, sell high, don't get shot.",
-			"Heard anything about the next station?|Only the docking fees.|Only the docking fees, {title}.",
+			"Heard anything about the next station?|Only the docking fees.|Only the docking fees, {pronounce}.",
 
             "Market's looking unpredictable today.",
 			"I hope the customs officers are in a good mood.",
@@ -458,7 +459,7 @@ namespace OpenFrontier.IP.Engine
 			"Another routine patrol. Hopefully it stays routine.",
 			"Let's make sure everyone gets home safely.",
 			"Command hasn't reported any changes to our assignment.",
-            "Any suspicious activity reported?|A few unusual signals.|I'll forward the details to command, {title}.",
+            "Any suspicious activity reported?|A few unusual signals.|I'll forward the details to command, {pronounce}.",
         };
 
 		/// <summary>"ship's call|station's answer". {ship} and {station} are their names.</summary>

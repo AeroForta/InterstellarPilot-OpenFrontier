@@ -26,6 +26,14 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 				SetColumn(shortLabel, 0.55f, 0.75f);
 				SetColumn(killsLabel, 0.75f, 1f);
 			}
+			// The gender picker borrows this list, marking its two rows with negative kills.
+			if (Item.Kills < 0)
+			{
+				Label.text = Item.Name;
+				shortLabel.text = string.Empty;
+				killsLabel.text = string.Empty;
+				return;
+			}
 			Label.text = "#" + Item.Number + "  " + Item.Name;
 			shortLabel.text = string.IsNullOrWhiteSpace(Item.ShortName) ? "-" : Item.ShortName;
 			killsLabel.text = target;

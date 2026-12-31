@@ -1032,6 +1032,13 @@ namespace OpenFrontier.IP.UI
 			request.ResultConcrete.Show(pilots, onApplied);
 		}
 
+		public static void ShowGenderSelectScreen(this ScreenNavigator uiController, Person person, Action onApplied)
+		{
+			ScreenNavigationRequest<PilotRankSelectScreen> request = new ScreenNavigationRequest<PilotRankSelectScreen>();
+			uiController.NavigateToScreen(request);
+			request.ResultConcrete.ShowGender(person, onApplied);
+		}
+
 		public static void ShowRenameSectorScreen(this ScreenNavigator uiController, Sector sector, RenameUnitScreen.RenameConfirmedHandler callback)
 		{
 			ShowRenameScreen(uiController, sector.Name, sector.Name, 3, 30, callback);
