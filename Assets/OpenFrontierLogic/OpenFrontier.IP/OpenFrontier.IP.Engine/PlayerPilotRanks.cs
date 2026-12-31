@@ -14,7 +14,10 @@ namespace OpenFrontier.IP.Engine
 	/// </summary>
 	public class PlayerPilotRanks : MonoBehaviour
 	{
-		public const int MaxLevels = 12;
+		public const int MaxLevels = 50;
+
+		// How many of the ranking system's ranks a new ladder starts with.
+		private const int MaxDefaultLevels = 12;
 
 		public const int MaxNumber = 999;
 
@@ -94,7 +97,7 @@ namespace OpenFrontier.IP.Engine
 			PilotRankingSystem system = faction.PilotRankingSystem;
 			if (system != null)
 			{
-				for (int i = 0; i < system.Ranks.Count && i < MaxLevels; i++)
+				for (int i = 0; i < system.Ranks.Count && i < MaxDefaultLevels; i++)
 				{
 					PilotRank rank = system.Ranks[i].Rank;
 					// 0, 1, 3, 6, 10, 15... kills

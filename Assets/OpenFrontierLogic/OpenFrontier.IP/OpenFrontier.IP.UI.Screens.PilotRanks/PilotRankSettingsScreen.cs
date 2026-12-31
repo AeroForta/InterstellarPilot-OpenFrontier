@@ -13,7 +13,7 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 	/// <summary>Where the player names their pilot ranks, orders them and sets the kills each one needs.</summary>
 	public class PilotRankSettingsScreen : EngineScreen
 	{
-		private const int NameMaxChars = 20;
+		private const int NameMaxChars = 32;
 
 		public PilotRankList RankList;
 
