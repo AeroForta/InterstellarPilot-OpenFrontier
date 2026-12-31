@@ -74,17 +74,55 @@ namespace OpenFrontier.IP.Engine
 			return Authority.IsThisCopyAClient ? null : OrdersHelper.CreateCrewPilot(unit);
 		}
 
-		public static List<ModelPilotRankLevel> GetLevels(Faction faction)
+		public static bool IsStationLeader(Person person)
 		{
-			if (faction.PilotRankLevels != null)
+			return person.CurrentUnit != null && person.CurrentUnit.UnitType == UnitType.Station && !person.IsLocalPlayer;
+		}
+
+		/// <summary>Who a kill by this unit counts for. A station's turrets have no one at the controls, so its leader.</summary>
+		public static Person GetKillCredit(Unit attacker)
+		{
+			if (attacker == null || attacker.Components == null)
 			{
-				return faction.PilotRankLevels;
+				return null;
 			}
-			List<ModelPilotRankLevel> levels = CreateDefaultLevels(faction);
+			Person person = attacker.Components.PilotPerson;
+			return person == null && attacker.UnitType == UnitType.Station ? GetPilot(attacker) : person;
+		}
+
+		public static void ResetLadder(Faction faction, bool station)
+		{
+			SetLevels(faction, station, CreateDefaultLevels(faction));
+		}
+
+		private static void SetLevels(Faction faction, bool station, List<ModelPilotRankLevel> levels)
+		{
+			if (station)
+			{
+				faction.StationRankLevels = levels;
+			}
+			else
+			{
+				faction.PilotRankLevels = levels;
+			}
+		}
+
+		/// <summary>The ladder for ship pilots, or the one for station leaders.</summary>
+		public static List<ModelPilotRankLevel> GetLevels(Faction faction, bool station)
+		{
+			List<ModelPilotRankLevel> existing = station ? faction.StationRankLevels : faction.PilotRankLevels;
+			if (existing != null)
+			{
+				return existing;
+			}
+			// The station ladder starts as a copy of the ship ladder.
+			List<ModelPilotRankLevel> levels = station
+				? GetLevels(faction, false).ConvertAll(e => new ModelPilotRankLevel { Name = e.Name, ShortName = e.ShortName, Kills = e.Kills, Number = e.Number })
+				: CreateDefaultLevels(faction);
 			// Not kept until the faction's ranking system is known, which may be later while loading.
 			if (faction.PilotRankingSystem != null)
 			{
-				faction.PilotRankLevels = levels;
+				SetLevels(faction, station, levels);
 			}
 			return levels;
 		}
@@ -113,9 +151,9 @@ namespace OpenFrontier.IP.Engine
 		/// Gives a rank a new number. A rank that already has it takes the old one, so the two swap.
 		/// Kill targets stay with the step on the ladder, not with the name.
 		/// </summary>
-		public static void SetNumber(Faction faction, ModelPilotRankLevel level, int number)
+		public static void SetNumber(Faction faction, bool station, ModelPilotRankLevel level, int number)
 		{
-			EditLadder(faction, levels =>
+			EditLadder(faction, station, levels =>
 			{
 				int[] kills = new int[levels.Count];
 				for (int i = 0; i < levels.Count; i++)
@@ -136,9 +174,9 @@ namespace OpenFrontier.IP.Engine
 			});
 		}
 
-		public static void Remove(Faction faction, ModelPilotRankLevel level)
+		public static void Remove(Faction faction, bool station, ModelPilotRankLevel level)
 		{
-			EditLadder(faction, levels =>
+			EditLadder(faction, station, levels =>
 			{
 				if (levels.Count > 1 && levels.Remove(level))
 				{
@@ -149,14 +187,14 @@ namespace OpenFrontier.IP.Engine
 
 		// The ladder is kept lowest first and locked pilots remember a position in it,
 		// so they are moved along with their rank. Pilots of a removed rank are unlocked.
-		private static void EditLadder(Faction faction, Action<List<ModelPilotRankLevel>> edit)
+		private static void EditLadder(Faction faction, bool station, Action<List<ModelPilotRankLevel>> edit)
 		{
-			List<ModelPilotRankLevel> levels = GetLevels(faction);
+			List<ModelPilotRankLevel> levels = GetLevels(faction, station);
 			List<Person> locked = new List<Person>();
 			List<ModelPilotRankLevel> lockedTo = new List<ModelPilotRankLevel>();
 			foreach (Person person in faction.People)
 			{
-				if (person != null && person.LockedRankLevel >= 0)
+				if (person != null && person.LockedRankLevel >= 0 && IsStationLeader(person) == station)
 				{
 					locked.Add(person);
 					lockedTo.Add(levels[Mathf.Min(person.LockedRankLevel, levels.Count - 1)]);
@@ -171,7 +209,7 @@ namespace OpenFrontier.IP.Engine
 
 		public static int GetLevelIndex(Person person)
 		{
-			List<ModelPilotRankLevel> levels = GetLevels(person.Faction);
+			List<ModelPilotRankLevel> levels = GetLevels(person.Faction, IsStationLeader(person));
 			if (person.LockedRankLevel >= 0)
 			{
 				return Mathf.Min(person.LockedRankLevel, levels.Count - 1);
@@ -188,7 +226,7 @@ namespace OpenFrontier.IP.Engine
 
 		public static string GetRankName(Person person, bool shortRank)
 		{
-			ModelPilotRankLevel level = GetLevels(person.Faction)[GetLevelIndex(person)];
+			ModelPilotRankLevel level = GetLevels(person.Faction, IsStationLeader(person))[GetLevelIndex(person)];
 			return (shortRank && !string.IsNullOrWhiteSpace(level.ShortName)) ? level.ShortName : level.Name;
 		}
 	}

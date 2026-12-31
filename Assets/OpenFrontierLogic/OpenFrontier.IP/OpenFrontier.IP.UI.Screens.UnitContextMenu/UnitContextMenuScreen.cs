@@ -202,6 +202,10 @@ namespace OpenFrontier.IP.UI.Screens.UnitContextMenu
 			RefreshRenameButtonEnabled();
 			RefreshRenamePilotButtonEnabled();
 			rankButton.gameObject.SetActive(PlayerPilotRanks.CanHavePilot(Unit));
+			if (Unit != null)
+			{
+				ButtonCopy.SetText(rankButton, Unit.UnitType == UnitType.Station ? "Leader Rank" : "Pilot Rank");
+			}
 			RefreshShipComponentsButtonInteractable();
 			RefreshOrdersButtonEnabled();
 			RefreshCargoButtonInteractable();

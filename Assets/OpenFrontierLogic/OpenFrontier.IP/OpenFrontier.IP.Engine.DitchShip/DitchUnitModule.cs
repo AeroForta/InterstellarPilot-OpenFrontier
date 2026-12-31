@@ -142,7 +142,9 @@ namespace OpenFrontier.IP.Engine.DitchShip
 			if (damageSourceUnit != null && ourFaction != null && damageSourceUnit.Faction != ourFaction)
 			{
 				ourFaction.HandleOwnedUnitKilled(unit, unit.UnitClass, damageSourceUnit, damageSourceFaction, damageDirectType);
-				Person pilot = damageSourceUnit.GetPilot();
+				Person pilot = damageSourceUnit.UnitType == UnitType.Station && damageSourceUnit.IsOwnedByPlayer
+					? PlayerPilotRanks.GetKillCredit(damageSourceUnit)
+					: damageSourceUnit.GetPilot();
 				if (pilot != null && pilot.Faction == damageSourceFaction)
 				{
 					pilot.AddKill(unit);

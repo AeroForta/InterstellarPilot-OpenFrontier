@@ -177,6 +177,8 @@ namespace OpenFrontier.IP.Engine.Factions
 		/// <summary>The player's own rank names and kill targets; null until first used.</summary>
 		public System.Collections.Generic.List<OpenFrontier.IP.SavedGames.V2.Model.ModelPilotRankLevel> PilotRankLevels { get; set; }
 
+		public System.Collections.Generic.List<OpenFrontier.IP.SavedGames.V2.Model.ModelPilotRankLevel> StationRankLevels { get; set; }
+
 		public PilotRankingSystem PilotRankingSystem;
 
 		public float RequisitionPointMultiplier = 1f;

@@ -134,6 +134,7 @@ namespace OpenFrontier.IP.Engine.SaveGame
 			ExportPlayerUnitFleetSettings();
 			ExportPlayerDefaultFleetSettings();
 			savedGame.PlayerPilotRanks = EngineASX.Instance.LocalFaction?.PilotRankLevels;
+			savedGame.PlayerStationRanks = EngineASX.Instance.LocalFaction?.StationRankLevels;
 			ExportTractoringUnits();
 			return savedGame;
 		}

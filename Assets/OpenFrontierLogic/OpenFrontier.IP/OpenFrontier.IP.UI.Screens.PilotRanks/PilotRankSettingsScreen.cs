@@ -5,6 +5,7 @@ using OpenFrontier.IP.Engine.Factions;
 using OpenFrontier.IP.SavedGames.V2.Model;
 using OpenFrontier.IP.UI.Screens.EnterNumber;
 using OpenFrontier.IP.UI.Screens.RenameUnit;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,6 +15,8 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 	public class PilotRankSettingsScreen : EngineScreen
 	{
 		private const int NameMaxChars = 32;
+
+		private const int ShortNameMaxChars = 8;
 
 		public PilotRankList RankList;
 
@@ -35,6 +38,15 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 
 		private Button downButton;
 
+		private Button shortNameButton;
+
+		private Button ladderButton;
+
+		private TMP_Text title;
+
+		// Which ladder is being edited: station leaders, or ship pilots.
+		private bool station;
+
 		private Faction faction;
 
 		private List<ModelPilotRankLevel> levels;
@@ -42,6 +54,9 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 		public void Show(Faction playerFaction)
 		{
 			faction = playerFaction;
+			station = false;
+			RankList.FirstSelectedItem = null;
+			ShowLadderName();
 			Reload(null);
 		}
 
@@ -58,7 +73,52 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 			downButton = CreateButtonAbove(AddButton, "Move down", () => MoveSelected(-1));
 			numberButton = CreateButtonAbove(RenameButton, "Number", NumberButtonClick);
 			upButton = CreateButtonAbove(KillsButton, "Move up", () => MoveSelected(1));
+			// A fourth row for the rest.
+			shortNameButton = CreateButtonAbove(downButton, "Short name", ShortNameButtonClick);
+			ladderButton = CreateButtonAbove(numberButton, "Station ranks", SwitchLadder);
+			foreach (TMP_Text text in GetComponentsInChildren<TMP_Text>(includeInactive: true))
+			{
+				if (text.name == "TextScreenTitle")
+				{
+					title = text;
+				}
+			}
 			RankList.SelectedItemChanged += (list, oldItem, newItem) => RefreshButtons();
+		}
+
+		private void SwitchLadder()
+		{
+			station = !station;
+			RankList.FirstSelectedItem = null;
+			ShowLadderName();
+			Reload(null);
+		}
+
+		private void ShowLadderName()
+		{
+			if (title != null)
+			{
+				title.text = station ? "Station Leader Ranks" : "Pilot Ranks";
+			}
+			ButtonCopy.SetText(ladderButton, station ? "Ship ranks" : "Station ranks");
+		}
+
+		private void ShortNameButtonClick()
+		{
+			ModelPilotRankLevel level = RankList.FirstSelectedItem;
+			if (level == null)
+			{
+				return;
+			}
+			string current = string.IsNullOrWhiteSpace(level.ShortName) ? level.Name : level.ShortName;
+			UIController.Instance.ScreenNavigator.ShowRenameScreen(current.Substring(0, Mathf.Min(current.Length, ShortNameMaxChars)), 1, ShortNameMaxChars, (RenameUnitScreen sender, bool rename, string newName) =>
+			{
+				if (rename && this != null)
+				{
+					level.ShortName = newName.Trim();
+					Reload(level);
+				}
+			});
 		}
 
 		private static Button CreateButtonAbove(Button source, string text, Action onClick)
@@ -71,7 +131,7 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 
 		private void Reload(ModelPilotRankLevel select)
 		{
-			levels = PlayerPilotRanks.GetLevels(faction);
+			levels = PlayerPilotRanks.GetLevels(faction, station);
 			RankList.SetItems(levels);
 			RankList.FirstSelectedItem = select ?? RankList.FirstSelectedItem ?? levels[levels.Count - 1];
 			RankList.RefreshAllItems();
@@ -80,9 +140,14 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 
 		private void RefreshButtons()
 		{
+			if (levels == null)
+			{
+				return;
+			}
 			ModelPilotRankLevel selected = RankList.FirstSelectedItem;
 			AddButton.interactable = CanAdd();
 			RenameButton.interactable = selected != null;
+			shortNameButton.interactable = selected != null;
 			// Everyone starts at the first rank, so it has no kill target.
 			KillsButton.interactable = selected != null && levels.IndexOf(selected) > 0;
 			RemoveButton.interactable = selected != null && levels.Count > 1;
@@ -105,7 +170,7 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 			int other = index + step;
 			if (index >= 0 && other >= 0 && other < levels.Count)
 			{
-				PlayerPilotRanks.SetNumber(faction, level, levels[other].Number);
+				PlayerPilotRanks.SetNumber(faction, station, level, levels[other].Number);
 				Reload(level);
 			}
 		}
@@ -121,7 +186,7 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 			{
 				if (entered && value.HasValue && this != null)
 				{
-					PlayerPilotRanks.SetNumber(faction, level, (int)value.Value);
+					PlayerPilotRanks.SetNumber(faction, station, level, (int)value.Value);
 					Reload(level);
 				}
 			}, "Rank number for " + level.Name + " (higher outranks)", screen =>
@@ -202,13 +267,13 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 			{
 				return;
 			}
-			PlayerPilotRanks.Remove(faction, levels[index]);
+			PlayerPilotRanks.Remove(faction, station, levels[index]);
 			Reload(levels[Mathf.Min(index, levels.Count - 1)]);
 		}
 
 		private void ResetButtonClick()
 		{
-			faction.PilotRankLevels = PlayerPilotRanks.CreateDefaultLevels(faction);
+			PlayerPilotRanks.ResetLadder(faction, station);
 			RankList.FirstSelectedItem = null;
 			Reload(null);
 		}

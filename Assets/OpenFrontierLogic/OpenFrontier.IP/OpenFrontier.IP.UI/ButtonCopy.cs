@@ -15,6 +15,12 @@ namespace OpenFrontier.IP.UI
 			button.onClick.AddListener(() => onClick());
 			button.interactable = true;
 			button.gameObject.SetActive(true);
+			SetText(button, text);
+			return button;
+		}
+
+		public static void SetText(Button button, string text)
+		{
 			TMP_Text label = button.GetComponentInChildren<TMP_Text>(includeInactive: true);
 			if (label != null)
 			{
@@ -28,7 +34,6 @@ namespace OpenFrontier.IP.UI
 					legacyLabel.text = text;
 				}
 			}
-			return button;
 		}
 	}
 }

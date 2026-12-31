@@ -138,6 +138,10 @@ namespace OpenFrontier.IP.Engine.SaveGame
 			ImportEngineData();
 			ImportPlayerUnitFleetSettings();
 			ImportDefaultPlayerFleetSettings();
+			if (savedGame.PlayerStationRanks != null && EngineASX.Instance.LocalFaction != null)
+			{
+				EngineASX.Instance.LocalFaction.StationRankLevels = savedGame.PlayerStationRanks;
+			}
 			if (savedGame.PlayerPilotRanks != null && EngineASX.Instance.LocalFaction != null)
 			{
 				EngineASX.Instance.LocalFaction.PilotRankLevels = savedGame.PlayerPilotRanks;

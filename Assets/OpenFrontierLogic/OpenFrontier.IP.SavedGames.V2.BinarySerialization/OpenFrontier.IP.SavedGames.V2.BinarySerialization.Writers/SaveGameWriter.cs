@@ -237,16 +237,21 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Writers
 			writer.Write("[HappyModding_OpenFrontier2022]");
 		}
 
-		private void WritePilotRanks(BinaryWriter writer, SavedGame savedGame)
+		private void WriteRankLevels(BinaryWriter writer, List<ModelPilotRankLevel> levels)
 		{
-			writer.Write(savedGame.PlayerPilotRanks?.Count ?? 0);
-			foreach (ModelPilotRankLevel level in savedGame.PlayerPilotRanks ?? new List<ModelPilotRankLevel>())
+			writer.Write(levels?.Count ?? 0);
+			foreach (ModelPilotRankLevel level in levels ?? new List<ModelPilotRankLevel>())
 			{
 				writer.WriteStringOrEmpty(level.Name);
 				writer.WriteStringOrEmpty(level.ShortName);
 				writer.Write(level.Kills);
 				writer.Write(level.Number);
 			}
+		}
+
+		private void WritePilotRanks(BinaryWriter writer, SavedGame savedGame)
+		{
+			WriteRankLevels(writer, savedGame.PlayerPilotRanks);
 			List<ModelPerson> locked = savedGame.People.Where((ModelPerson e) => e.LockedRankLevel >= 0).ToList();
 			writer.Write(locked.Count);
 			foreach (ModelPerson person in locked)
@@ -254,6 +259,7 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Writers
 				writer.Write(person.Id);
 				writer.Write(person.LockedRankLevel);
 			}
+			WriteRankLevels(writer, savedGame.PlayerStationRanks);
 		}
 
 		private void WriteReadCustomUnitClasses(BinaryWriter writer, IEnumerable<ModelUnit> units)

@@ -30,7 +30,8 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 		{
 			pilots = pilotsToRank;
 			onApplied = applied;
-			levels = PlayerPilotRanks.GetLevels(pilots[0].Faction);
+			bool station = PlayerPilotRanks.IsStationLeader(pilots[0]);
+			levels = PlayerPilotRanks.GetLevels(pilots[0].Faction, station);
 
 			// Nothing is picked when the pilots differ in rank.
 			int shared = PlayerPilotRanks.GetLevelIndex(pilots[0]);
@@ -44,7 +45,8 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 				}
 			}
 
-			TitleText.text = pilots.Count == 1 ? "Select Pilot Rank" : "Select Rank (" + pilots.Count + " pilots)";
+			string who = station ? "Station Leader" : "Pilot";
+			TitleText.text = pilots.Count == 1 ? "Select " + who + " Rank" : "Select Rank (" + pilots.Count + (station ? " stations)" : " pilots)");
 			loading = true;
 			RankList.SetItems(levels);
 			RankList.FirstSelectedItem = shared >= 0 ? levels[shared] : null;

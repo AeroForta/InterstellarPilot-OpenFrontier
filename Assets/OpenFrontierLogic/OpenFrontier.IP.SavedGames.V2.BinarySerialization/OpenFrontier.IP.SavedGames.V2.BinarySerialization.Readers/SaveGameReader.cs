@@ -320,24 +320,32 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 			return savedGame;
 		}
 
-		private void ReadPilotRanks(BinaryReader reader, SavedGame savedGame, Version savedVersion)
+		// Null when the ladder was never made.
+		private List<ModelPilotRankLevel> ReadRankLevels(BinaryReader reader, Version savedVersion)
 		{
 			int levelCount = reader.ReadInt32();
-			if (levelCount > 0)
+			if (levelCount <= 0)
 			{
-				savedGame.PlayerPilotRanks = new List<ModelPilotRankLevel>(levelCount);
-				for (int i = 0; i < levelCount; i++)
-				{
-					savedGame.PlayerPilotRanks.Add(new ModelPilotRankLevel
-					{
-						Name = reader.ReadString(),
-						ShortName = reader.ReadString(),
-						Kills = reader.ReadInt32(),
-						// 2.0.47 saved the ladder lowest first, without numbers.
-						Number = savedVersion >= new Version(2, 0, 48) ? reader.ReadInt32() : i + 1
-					});
-				}
+				return null;
 			}
+			List<ModelPilotRankLevel> levels = new List<ModelPilotRankLevel>(levelCount);
+			for (int i = 0; i < levelCount; i++)
+			{
+				levels.Add(new ModelPilotRankLevel
+				{
+					Name = reader.ReadString(),
+					ShortName = reader.ReadString(),
+					Kills = reader.ReadInt32(),
+					// 2.0.47 saved the ladder lowest first, without numbers.
+					Number = savedVersion >= new Version(2, 0, 48) ? reader.ReadInt32() : i + 1
+				});
+			}
+			return levels;
+		}
+
+		private void ReadPilotRanks(BinaryReader reader, SavedGame savedGame, Version savedVersion)
+		{
+			savedGame.PlayerPilotRanks = ReadRankLevels(reader, savedVersion);
 			Dictionary<int, ModelPerson> people = savedGame.People.ToDictionary((ModelPerson e) => e.Id);
 			int lockedCount = reader.ReadInt32();
 			for (int i = 0; i < lockedCount; i++)
@@ -348,6 +356,10 @@ namespace OpenFrontier.IP.SavedGames.V2.BinarySerialization.Readers
 				{
 					person.LockedRankLevel = level;
 				}
+			}
+			if (savedVersion >= new Version(2, 0, 49))
+			{
+				savedGame.PlayerStationRanks = ReadRankLevels(reader, savedVersion);
 			}
 		}
 

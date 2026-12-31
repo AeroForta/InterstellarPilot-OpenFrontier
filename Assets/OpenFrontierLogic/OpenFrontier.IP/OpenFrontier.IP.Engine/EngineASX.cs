@@ -3069,9 +3069,13 @@ namespace OpenFrontier.IP.Engine
 			{
 				VirtueHandler.HandleUnitKilled(attackerFaction, destroyedUnit.Faction, destroyedUnit.UnitClass);
 			}
-			if (destroyedUnit.Components != null && destroyedUnit.Components.PilotPerson != null && attackingUnit != null && attackingUnit.Components != null && attackingUnit.Components.PilotPerson != null && destroyedUnit.Components.PilotPerson.Faction != attackerFaction)
+			if (destroyedUnit.Components != null && destroyedUnit.Components.PilotPerson != null && destroyedUnit.Components.PilotPerson.Faction != attackerFaction)
 			{
-				attackingUnit.Components.PilotPerson.AddKill(destroyedUnit);
+				Person killer = PlayerPilotRanks.GetKillCredit(attackingUnit);
+				if (killer != null)
+				{
+					killer.AddKill(destroyedUnit);
+				}
 			}
 			destroyedUnitInfoController.RegisterDestroyedUnit(destroyedUnit, attackingUnit, attackerFaction);
 		}

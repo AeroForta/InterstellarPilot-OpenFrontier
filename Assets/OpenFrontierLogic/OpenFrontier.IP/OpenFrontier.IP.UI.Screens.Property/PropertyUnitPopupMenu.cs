@@ -40,18 +40,46 @@ namespace OpenFrontier.IP.UI.Screens.Property
 
 		private Button rankButton;
 
+		// Ships and stations have their own ladders, so a mixed selection picks one and then the other.
 		private void RankButtonClick()
 		{
 			List<Person> pilots = new List<Person>();
+			List<Person> leaders = new List<Person>();
 			foreach (Unit unit in PropertyList.SelectedItems)
 			{
-				Person pilot = PlayerPilotRanks.GetPilot(unit);
-				if (pilot != null)
+				Person person = PlayerPilotRanks.GetPilot(unit);
+				if (person != null)
 				{
-					pilots.Add(pilot);
+					(unit.UnitType == UnitType.Station ? leaders : pilots).Add(person);
 				}
 			}
-			UIController.Instance.ScreenNavigator.ShowPilotRankSelectScreen(pilots, PropertyScreen.Invalidate);
+			ScreenNavigator navigator = UIController.Instance.ScreenNavigator;
+			if (pilots.Count == 0)
+			{
+				navigator.ShowPilotRankSelectScreen(leaders, PropertyScreen.Invalidate);
+				return;
+			}
+			navigator.ShowPilotRankSelectScreen(pilots, () =>
+			{
+				PropertyScreen.Invalidate();
+				navigator.ShowPilotRankSelectScreen(leaders, PropertyScreen.Invalidate);
+			});
+		}
+
+		private void RefreshRankButton()
+		{
+			bool ships = false;
+			bool stations = false;
+			foreach (Unit unit in PropertyList.SelectedItems)
+			{
+				if (PlayerPilotRanks.CanHavePilot(unit))
+				{
+					stations |= unit.UnitType == UnitType.Station;
+					ships |= unit.UnitType != UnitType.Station;
+				}
+			}
+			rankButton.gameObject.SetActive(ships || stations);
+			ButtonCopy.SetText(rankButton, ships && stations ? "Rank" : stations ? "Leader Rank" : "Pilot Rank");
 		}
 
 		public PlayerPropertyList PropertyList => PropertyScreen.PropertyList;
@@ -86,7 +114,7 @@ namespace OpenFrontier.IP.UI.Screens.Property
 			RefreshViewButtonEnabled();
 			RefreshViewCargoButtonEnabled();
 			RefreshOrdersButtonEnabled();
-			rankButton.gameObject.SetActive(PropertyList.SelectedItems.Any(PlayerPilotRanks.CanHavePilot));
+			RefreshRankButton();
 			UnitContextButton.SetUnit(PropertyList.SingleSelectedItem);
 			return true;
 		}
