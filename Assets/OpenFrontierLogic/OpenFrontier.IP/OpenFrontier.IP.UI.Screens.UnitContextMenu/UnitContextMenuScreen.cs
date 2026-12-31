@@ -94,6 +94,15 @@ namespace OpenFrontier.IP.UI.Screens.UnitContextMenu
 
 		private Button genderButton;
 
+		// The row above the buttons.
+		private Transform genderRow;
+
+		private Transform nameRow;
+
+		private TextMeshProUGUI genderLabel;
+
+		private TextMeshProUGUI pilotOwnNameLabel;
+
 		// The assigned pilot for the player's own units, even while the player is at the controls.
 		private Person GetShownPilot()
 		{
@@ -158,8 +167,9 @@ namespace OpenFrontier.IP.UI.Screens.UnitContextMenu
 			genderButton = ButtonCopy.Create(RenamePilotButton, RenamePilotButton.transform.parent, "Gender", GenderButtonClick);
 			genderButton.transform.SetSiblingIndex(RenamePilotButton.transform.GetSiblingIndex() + 1);
 			PayBountyButton.onClick.AddListener(PayBountyButtonClick);
+			CreatePilotInfoRow();
 			FactionRoot.gameObject.SetActive(value: false);
-			PilotRoot.gameObject.SetActive(value: false);
+			SetPilotRowsActive(false);
 		}
 
 		protected override void refresh()
@@ -475,24 +485,98 @@ namespace OpenFrontier.IP.UI.Screens.UnitContextMenu
 			FactionRoot.gameObject.SetActive(flag);
 		}
 
+		// The pilot line beside the ship icon shows the rank. Gender and name get a row of their own
+		// above the buttons, copied from that line, so long names have the width of two columns.
+		private void CreatePilotInfoRow()
+		{
+			// The width of the View column and the gap after it, as laid out in the prefab.
+			const float firstColumnWidth = 249.6f;
+			const float columnGap = 20f;
+
+			RectTransform buttonsRoot = (RectTransform)OwnedUnitRoot.parent.parent;
+
+			genderRow = Instantiate(PilotRoot, buttonsRoot);
+			RectTransform gender = (RectTransform)genderRow;
+			gender.anchorMin = gender.anchorMax = gender.pivot = new Vector2(0f, 1f);
+			gender.anchoredPosition = Vector2.zero;
+			gender.sizeDelta = new Vector2(firstColumnWidth, gender.sizeDelta.y);
+			genderLabel = SetRowHeader(genderRow, "Gender:");
+
+			nameRow = Instantiate(PilotRoot, buttonsRoot);
+			RectTransform name = (RectTransform)nameRow;
+			name.anchorMin = name.pivot = new Vector2(0f, 1f);
+			name.anchorMax = Vector2.one;
+			name.anchoredPosition = new Vector2(firstColumnWidth + columnGap, 0f);
+			name.sizeDelta = new Vector2(-(firstColumnWidth + columnGap), name.sizeDelta.y);
+			pilotOwnNameLabel = SetRowHeader(nameRow, "Name:");
+
+			SetRowHeader(PilotRoot, "Rank:");
+		}
+
+		// Renames the row's heading and returns the text that holds its value.
+		private TextMeshProUGUI SetRowHeader(Transform row, string header)
+		{
+			TextMeshProUGUI value = null;
+			foreach (TextMeshProUGUI text in row.GetComponentsInChildren<TextMeshProUGUI>(true))
+			{
+				if (text.name == PilotNameLabel.name)
+				{
+					value = text;
+				}
+				else
+				{
+					text.text = header;
+				}
+			}
+			return value;
+		}
+
+		private void SetPilotRowsActive(bool active)
+		{
+			PilotRoot.gameObject.SetActive(active);
+			genderRow.gameObject.SetActive(active);
+			nameRow.gameObject.SetActive(active);
+		}
+
 		private void RefreshPilot()
 		{
 			bool flag = Unit != null && (Unit.UnitClass.IsPilottable || PlayerPilotRanks.CanHavePilot(Unit));
 			if (flag)
 			{
 				Person pilot = GetShownPilot();
-				string text = ((pilot != null) ? pilot.GetNameAndTitleOrFullRank(shortName: false) : "-");
+				string name = "-";
 				if (pilot != null)
 				{
+					name = pilot.Name;
 					string pilotExtraInfoText = pilot.GetPilotExtraInfoText();
 					if (!string.IsNullOrEmpty(pilotExtraInfoText))
 					{
-						text = text + " (" + pilotExtraInfoText + ")";
+						name = name + " (" + pilotExtraInfoText + ")";
 					}
 				}
-				PilotNameLabel.text = text;
+				PilotNameLabel.text = pilot != null ? GetRankText(pilot) : "-";
+				pilotOwnNameLabel.text = name;
+				genderLabel.text = pilot == null ? "-" : pilot.IsMale ? "Male" : "Female";
 			}
-			PilotRoot.gameObject.SetActive(flag);
+			SetPilotRowsActive(flag);
+		}
+
+		// The player's title, a rank on the player's own ladder, or the pilot's faction rank.
+		private static string GetRankText(Person pilot)
+		{
+			if (pilot.IsLocalPlayer)
+			{
+				return pilot.Title;
+			}
+			if (pilot.Faction != null && pilot.Faction.IsPlayerFaction && !pilot.IsAutoPilot)
+			{
+				return PlayerPilotRanks.GetRankName(pilot, shortRank: false);
+			}
+			if (!string.IsNullOrWhiteSpace(pilot.CustomTitle))
+			{
+				return pilot.CustomTitle;
+			}
+			return pilot.Rank != null ? pilot.Rank.Name : "-";
 		}
 
 		private void RefreshRenameButtonEnabled()
