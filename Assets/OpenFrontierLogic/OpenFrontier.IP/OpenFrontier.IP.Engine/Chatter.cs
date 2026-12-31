@@ -79,7 +79,7 @@ namespace OpenFrontier.IP.Engine
 		public static bool Say(Person pilot, string message)
 		{
 			SpeechModel speech = GetSpeechModel();
-			if (speech == null || speech.Requests.Count > 0 || !CanTalk(pilot))
+			if (speech == null || IsBusy(speech) || !CanTalk(pilot) || speech.GetRequestFromPilot(pilot) != null)
 			{
 				return false;
 			}
@@ -135,7 +135,8 @@ namespace OpenFrontier.IP.Engine
 
 		private void IdleTick()
 		{
-			if (Time.time < nextIdleTime || !EngineASX.LoadedAndReady || Authority.IsThisCopyAClient)
+			// Broad mode does not wait between conversations, only for room.
+			if ((!SpeechModel.Broad && Time.time < nextIdleTime) || !EngineASX.LoadedAndReady || Authority.IsThisCopyAClient)
 			{
 				return;
 			}
@@ -146,7 +147,7 @@ namespace OpenFrontier.IP.Engine
 			}
 			SpeechModel speech = GetSpeechModel();
 			Sector sector = EngineASX.Instance.ActiveSector;
-			if (speech == null || sector == null || speech.Requests.Count > 0)
+			if (speech == null || sector == null || IsBusy(speech))
 			{
 				return;
 			}
@@ -159,28 +160,29 @@ namespace OpenFrontier.IP.Engine
 
 			// "line|answer|answer to a superior": someone else of the same faction answers.
 			string[] parts = Pick(GetIdleLines(speaker)).Split('|');
-			Add(speech, speaker, parts[0], 0.3f);
+			object conversation = new object();
+			Add(speech, speaker, parts[0], 0.3f, conversation);
 			if (parts.Length > 1)
 			{
 				Person responder = PickPilotInSector(sector, speaker.Faction, speaker);
 				if (responder != null)
 				{
-					AddReply(speech, speaker, responder, parts);
+					AddReply(speech, speaker, responder, parts, conversation);
 				}
 			}
 		}
 
 		// Nobody talks casually back to someone above them.
-		private static void AddReply(SpeechModel speech, Person speaker, Person responder, string[] parts)
+		private static void AddReply(SpeechModel speech, Person speaker, Person responder, string[] parts, object conversation)
 		{
 			if (!IsJunior(responder, speaker))
 			{
-				Add(speech, responder, parts[1], ReplyDelay);
+				Add(speech, responder, parts[1], ReplyDelay, conversation);
 			}
 			else if (parts.Length > 2)
 			{
 				string reply = parts[2].Replace("{title}", speaker.Title).Replace("{pronounce}", speaker.Honorific).Replace("{rank}", PilotSeniority.GetRankName(speaker));
-				Add(speech, responder, reply, ReplyDelay);
+				Add(speech, responder, reply, ReplyDelay, conversation);
 			}
 		}
 
@@ -197,7 +199,7 @@ namespace OpenFrontier.IP.Engine
 		// Ships near a station call its controller and get an answer, or the controller speaks to all traffic.
 		private void StationTick()
 		{
-			if (Time.time < nextStationTime || !EngineASX.LoadedAndReady || Authority.IsThisCopyAClient)
+			if ((!SpeechModel.Broad && Time.time < nextStationTime) || !EngineASX.LoadedAndReady || Authority.IsThisCopyAClient)
 			{
 				return;
 			}
@@ -208,7 +210,7 @@ namespace OpenFrontier.IP.Engine
 			}
 			SpeechModel speech = GetSpeechModel();
 			Sector sector = EngineASX.Instance.ActiveSector;
-			if (speech == null || sector == null || speech.Requests.Count > 0)
+			if (speech == null || sector == null || IsBusy(speech))
 			{
 				return;
 			}
@@ -231,8 +233,9 @@ namespace OpenFrontier.IP.Engine
 				.Replace("{station}", station.GetFriendlyName())
 				.Replace("{ship}", caller.CurrentUnit.GetFriendlyName())
 				.Split('|');
-			Add(speech, caller, parts[0], 0.3f);
-			Add(speech, controller, parts[1], ReplyDelay);
+			object conversation = new object();
+			Add(speech, caller, parts[0], 0.3f, conversation);
+			Add(speech, controller, parts[1], ReplyDelay, conversation);
 		}
 
 		private static Person PickController(Sector sector)
@@ -247,7 +250,7 @@ namespace OpenFrontier.IP.Engine
 			foreach (Unit station in stations)
 			{
 				Person controller = GetController(station);
-				if (!CanTalk(controller))
+				if (!CanTalk(controller) || IsSpeaking(controller))
 				{
 					continue;
 				}
@@ -283,16 +286,29 @@ namespace OpenFrontier.IP.Engine
 			return null;
 		}
 
+		private static bool IsBusy(SpeechModel speech)
+		{
+			return !speech.CanStartConversation();
+		}
+
+		// A second line from the same pilot would replace their first.
+		private static bool IsSpeaking(Person pilot)
+		{
+			SpeechModel speech = GetSpeechModel();
+			return speech != null && speech.GetRequestFromPilot(pilot) != null;
+		}
+
 		private static SpeechModel GetSpeechModel()
 		{
 			EngineASX engine = EngineASX.Instance;
 			return engine != null && engine.Hud != null ? engine.Hud.SpeechModel : null;
 		}
 
-		private static void Add(SpeechModel speech, Person pilot, string message, float delay)
+		private static void Add(SpeechModel speech, Person pilot, string message, float delay, object conversation = null)
 		{
 			SpeechModel.SpeechRequest request = speech.AddRequest(pilot, pilot.CurrentUnit.GetFriendlyName(), message, delay);
 			request.SourceFaction = pilot.Faction;
+			request.Conversation = conversation;
 		}
 
 		private static bool CanTalk(Person pilot)
@@ -321,7 +337,7 @@ namespace OpenFrontier.IP.Engine
 					continue;
 				}
 				Person pilot = unit.Components.PilotPerson;
-				if (pilot == except || (faction != null && (pilot == null || pilot.Faction != faction)) || !CanTalk(pilot))
+				if (pilot == except || (faction != null && (pilot == null || pilot.Faction != faction)) || !CanTalk(pilot) || IsSpeaking(pilot))
 				{
 					continue;
 				}

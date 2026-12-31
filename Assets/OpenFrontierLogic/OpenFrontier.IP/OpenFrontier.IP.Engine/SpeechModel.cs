@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using OpenFrontier.IP.Engine.Dialog;
 using OpenFrontier.IP.Engine.Factions;
 using OpenFrontier.IP.UI;
+using OpenFrontier.IP.UI.InGameMenu;
 using OpenFrontier.IP.UI.Screens.Hud;
 using OpenFrontier.Unity.Utils;
 using UnityEngine;
@@ -46,6 +47,11 @@ namespace OpenFrontier.IP.Engine
 
 			public float Timeout;
 
+			// Lines sharing this belong to one conversation; null for a line on its own.
+			public object Conversation;
+
+			public object ConversationKey => Conversation ?? this;
+
 			public bool ShowTimeElapsed => Time.time > ShowTime;
 
 			public float GetDistanceFromSource(HudScreen hud)
@@ -71,6 +77,73 @@ namespace OpenFrontier.IP.Engine
 				return true;
 			}
 		}
+
+		// One stacked bubble of Broad mode, a copy of DialogRoot.
+		private class FeedEntry
+		{
+			public RectTransform Root;
+
+			public Text Pilot;
+
+			public Text Source;
+
+			public Text Message;
+
+			public Image Icon;
+
+			public Button Dismiss;
+
+			public SpeechRequest Request;
+
+			public string ShownText;
+
+			// Null while the place is free.
+			public object Conversation;
+		}
+
+		private const string BroadPrefsKey = "SpeechBroad";
+
+		private const int MaxFeedPlaces = 6;
+
+		// Room for a heading and a message of up to three lines.
+		private const float FeedPlaceHeight = 140f;
+
+		// Space kept free at the top of the screen for the status bar.
+		private const float FeedTopMargin = 90f;
+
+		private static int broad = -1;
+
+		/// <summary>Whether several conversations are shown at once. Remembered on this device.</summary>
+		public static bool Broad
+		{
+			get
+			{
+				if (broad < 0)
+				{
+					broad = PlayerPrefs.GetInt(BroadPrefsKey, 0);
+				}
+				return broad == 1;
+			}
+			set
+			{
+				broad = value ? 1 : 0;
+				PlayerPrefs.SetInt(BroadPrefsKey, broad);
+			}
+		}
+
+		private readonly List<FeedEntry> feed = new List<FeedEntry>();
+
+		private readonly Dictionary<object, SpeechRequest> latestLines = new Dictionary<object, SpeechRequest>();
+
+		private readonly HashSet<object> waitingConversations = new HashSet<object>();
+
+		private readonly HashSet<object> conversationCount = new HashSet<object>();
+
+		private readonly List<SpeechRequest> newLines = new List<SpeechRequest>();
+
+		private MainMenuController mainMenu;
+
+		private float nextFeedRefreshTime;
 
 		private SpeechRequest activeRequest;
 
@@ -169,6 +242,257 @@ namespace OpenFrontier.IP.Engine
 			{
 				SelectBestRequest();
 			}
+			if (Time.unscaledTime >= nextFeedRefreshTime)
+			{
+				nextFeedRefreshTime = Time.unscaledTime + 1f;
+				RefreshFeed();
+			}
+		}
+
+		// Every conversation has a place of its own. Its reply takes over the same bubble, and nothing
+		// else moves when a conversation starts or ends.
+		private void RefreshFeed()
+		{
+			UpdateVisibility();
+			if (!Broad)
+			{
+				foreach (FeedEntry entry in feed)
+				{
+					ClearFeedEntry(entry);
+				}
+				return;
+			}
+
+			// The newest line of each conversation that is due.
+			latestLines.Clear();
+			waitingConversations.Clear();
+			foreach (SpeechRequest request in requests)
+			{
+				object key = request.ConversationKey;
+				waitingConversations.Add(key);
+				if (request.CanShow() && request.IsValid()
+					&& (!latestLines.TryGetValue(key, out SpeechRequest shown) || request.ShowTime >= shown.ShowTime))
+				{
+					latestLines[key] = request;
+				}
+			}
+
+			foreach (FeedEntry entry in feed)
+			{
+				if (entry.Conversation == null)
+				{
+					continue;
+				}
+				if (latestLines.TryGetValue(entry.Conversation, out SpeechRequest line))
+				{
+					ShowFeedEntry(entry, line);
+					latestLines.Remove(entry.Conversation);
+				}
+				// An opening line may run out just before its reply is due; the bubble stays for it.
+				else if (!waitingConversations.Contains(entry.Conversation))
+				{
+					ClearFeedEntry(entry);
+				}
+			}
+
+			int places = GetFeedPlaces();
+			// What is left are new conversations, oldest first.
+			newLines.Clear();
+			newLines.AddRange(latestLines.Values);
+			newLines.Sort((a, b) => a.ShowTime.CompareTo(b.ShowTime));
+			foreach (SpeechRequest line in newLines)
+			{
+				int place = FindFreePlace(places);
+				if (place < 0)
+				{
+					break;
+				}
+				FeedEntry entry = GetFeedEntry(place);
+				entry.Conversation = line.ConversationKey;
+				ShowFeedEntry(entry, line);
+			}
+
+			// Places hidden behind a menu keep their conversation and come back when it closes.
+			for (int i = 0; i < feed.Count; i++)
+			{
+				feed[i].Root.gameObject.SetActive(feed[i].Conversation != null && i < places);
+			}
+		}
+
+		private int GetFeedPlaces()
+		{
+			float height = ((RectTransform)DialogRoot.transform.parent).rect.height - FeedTopMargin - GetMenuHeight();
+			return Mathf.Clamp((int)(height / FeedPlaceHeight), 1, MaxFeedPlaces);
+		}
+
+		// Below the lowest conversation if there is room, otherwise the highest gap. -1 when full.
+		private int FindFreePlace(int places)
+		{
+			int lowest = -1;
+			for (int i = 0; i < feed.Count && i < places; i++)
+			{
+				if (feed[i].Conversation != null)
+				{
+					lowest = i;
+				}
+			}
+			if (lowest + 1 < places)
+			{
+				return lowest + 1;
+			}
+			for (int i = 0; i < places; i++)
+			{
+				if (i >= feed.Count || feed[i].Conversation == null)
+				{
+					return i;
+				}
+			}
+			return -1;
+		}
+
+		private static void ClearFeedEntry(FeedEntry entry)
+		{
+			entry.Conversation = null;
+			entry.Request = null;
+			entry.ShownText = null;
+			entry.Root.gameObject.SetActive(false);
+		}
+
+		/// <summary>Whether Chatter may start another conversation: one at a time, or one per free place in Broad mode.</summary>
+		public bool CanStartConversation()
+		{
+			if (!Broad)
+			{
+				return requests.Count == 0;
+			}
+			conversationCount.Clear();
+			foreach (SpeechRequest request in requests)
+			{
+				conversationCount.Add(request.ConversationKey);
+			}
+			return conversationCount.Count < GetFeedPlaces();
+		}
+
+		// How far up the screen the open menu on the left reaches.
+		private float GetMenuHeight()
+		{
+			// The menu button alone, with no menu open.
+			float height = 150f;
+			if (mainMenu == null)
+			{
+				mainMenu = Hud.GetComponentInChildren<MainMenuController>(true);
+			}
+			if (mainMenu != null)
+			{
+				foreach (Transform menu in mainMenu.transform.parent)
+				{
+					if (!menu.gameObject.activeInHierarchy)
+					{
+						continue;
+					}
+					int buttons = 0;
+					foreach (Transform child in menu)
+					{
+						if (child.gameObject.activeSelf)
+						{
+							buttons++;
+						}
+					}
+					height = Mathf.Max(height, 84f + 45f * buttons);
+				}
+			}
+			return height;
+		}
+
+		private FeedEntry GetFeedEntry(int index)
+		{
+			while (feed.Count <= index)
+			{
+				CreateFeedEntry();
+			}
+			return feed[index];
+		}
+
+		private void CreateFeedEntry()
+		{
+			GameObject copy = Instantiate(DialogRoot, DialogRoot.transform.parent);
+			// The original's click handler would pick the original's speaker.
+			foreach (SpeechModelSelector selector in copy.GetComponentsInChildren<SpeechModelSelector>(true))
+			{
+				Destroy(selector);
+			}
+			FeedEntry entry = new FeedEntry
+			{
+				Root = (RectTransform)copy.transform,
+				Pilot = FindCopy(copy, DialogSourcePilotLabel),
+				Source = FindCopy(copy, DialogSourceLabel),
+				Message = FindCopy(copy, DialogTextLabel),
+				Icon = FindCopy(copy, ShipIcon),
+				Dismiss = FindCopy(copy, DismissDialogButton)
+			};
+			entry.Root.anchorMin = entry.Root.anchorMax = new Vector2(entry.Root.anchorMin.x, 1f);
+			entry.Dismiss.onClick = new Button.ButtonClickedEvent();
+			entry.Dismiss.onClick.AddListener(() =>
+			{
+				if (entry.Request != null)
+				{
+					RemoveRequest(entry.Request);
+					nextFeedRefreshTime = 0f;
+				}
+			});
+			// Tapping a bubble targets whoever is speaking.
+			Button button = copy.GetComponent<Button>();
+			if (button == null)
+			{
+				button = copy.AddComponent<Button>();
+				button.transition = Selectable.Transition.None;
+			}
+			button.onClick.AddListener(() =>
+			{
+				Person person = entry.Request?.SourcePerson;
+				if (person != null && person.CurrentUnit != null)
+				{
+					Hud.CurrentTarget = person.CurrentUnit;
+				}
+			});
+			// The bubble's text starts 71 units above its pivot.
+			entry.Root.anchoredPosition = new Vector2(entry.Root.anchoredPosition.x, -(FeedTopMargin + 71f + feed.Count * FeedPlaceHeight));
+			copy.SetActive(false);
+			feed.Add(entry);
+		}
+
+		private static T FindCopy<T>(GameObject copy, T original) where T : Component
+		{
+			foreach (T component in copy.GetComponentsInChildren<T>(true))
+			{
+				if (component.name == original.name)
+				{
+					return component;
+				}
+			}
+			return null;
+		}
+
+		private void ShowFeedEntry(FeedEntry entry, SpeechRequest request)
+		{
+			// Text layout is not free, so only when the bubble changes.
+			if (entry.Request == request && entry.ShownText == request.Text)
+			{
+				return;
+			}
+			entry.Request = request;
+			entry.ShownText = request.Text;
+			entry.Pilot.text = request.SourcePilotText;
+			entry.Source.text = request.SourceText;
+			entry.Message.text = request.Text;
+			if (UseAttitudeColors)
+			{
+				Color color = Hud.Eng.GetFactionHostilityColor(request.SourceFaction, Hud.Eng.LocalFaction);
+				entry.Pilot.color = color;
+				entry.Source.color = color;
+			}
+			entry.Icon.sprite = GetShipIconSprite(request.SourceUnitClass);
+			entry.Dismiss.gameObject.SetActive(request.AllowSkip);
 		}
 
 		public void ClearRequests()
@@ -232,6 +556,7 @@ namespace OpenFrontier.IP.Engine
 				requests.Add(value);
 			}
 			value.RequestTime = Time.time;
+			value.Conversation = null;
 			value.SourcePerson = sourcePerson;
 			if (value.SourcePerson != null)
 			{
@@ -307,7 +632,7 @@ namespace OpenFrontier.IP.Engine
 
 		private void UpdateVisibility()
 		{
-			DialogRoot.gameObject.SetActive(IsShowingSpeech);
+			DialogRoot.gameObject.SetActive(IsShowingSpeech && !Broad);
 			SpeechIndicator.gameObject.SetActive(value: false);
 		}
 
