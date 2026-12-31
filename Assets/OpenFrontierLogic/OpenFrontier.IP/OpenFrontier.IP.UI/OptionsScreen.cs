@@ -187,6 +187,7 @@ namespace OpenFrontier.IP.UI
 			}
 			DefaultFactionNameButton.onClick.AddListener(DefaultFactionNameButtonClick);
 			DefaultFactionShortNameButton.onClick.AddListener(DefaultFactionShortNameButtonClick);
+			CreateDefaultRanksButton();
 			ForceTouchControlEnabledToggle.gameObject.SetActive(!UI.IsMobileDevice);
 			AdjustSafeAreaButton.onClick.AddListener(AdjustSafeAreaButtonClick);
 			// Open Frontier: fullscreen is meaningless on mobile - hide it.
@@ -198,6 +199,16 @@ namespace OpenFrontier.IP.UI
 			TargetFrameRateDropdown.onValueChanged.AddListener(TargetFrameRateDropdownValueChanged);
 			CameraShakeOnHullHitToggle.onValueChanged.AddListener(CameraShakeOnHullHitToggleValueChanged);
 			CameraShakeOnShieldHitToggle.onValueChanged.AddListener(CameraShakeOnShieldHitToggleValueChanged);
+		}
+
+		// The prefab has no button for this: it goes in the empty column beside the pilot name row.
+		private void CreateDefaultRanksButton()
+		{
+			Button button = ButtonCopy.Create(AdjustSafeAreaButton, DefaultPilotNameButton.transform.parent, "Default ranks", () => UIController.Instance.ScreenNavigator.ShowDefaultRanksScreen());
+			RectTransform rect = (RectTransform)button.transform;
+			rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 0.5f);
+			rect.anchoredPosition = new Vector2(320f, -8.6f);
+			rect.sizeDelta = new Vector2(200f, 45f);
 		}
 
 		private void TargetFrameRateDropdownValueChanged(int value)

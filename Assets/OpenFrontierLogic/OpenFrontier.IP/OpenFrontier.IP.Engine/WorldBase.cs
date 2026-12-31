@@ -691,6 +691,23 @@ namespace OpenFrontier.IP.Engine
 		/// <summary>The name a faction carries before the player has one.</summary>
 		private const string PlaceholderFactionName = "Player";
 
+		private static void ApplyDefaultRanks()
+		{
+			Faction playerFaction = EngineASX.Instance.LocalFaction;
+			UI.Screens.FactionSettings.FactionPreset ranks = UI.Screens.FactionSettings.FactionPresetIO.LoadDefaultRanks();
+			if (playerFaction != null && ranks != null)
+			{
+				if (ranks.PilotRanks.Count > 0)
+				{
+					playerFaction.PilotRankLevels = ranks.PilotRanks;
+				}
+				if (ranks.StationRanks.Count > 0)
+				{
+					playerFaction.StationRankLevels = ranks.StationRanks;
+				}
+			}
+		}
+
 		private void ApplyDefaultPlayerFactionName()
 		{
 			if (!(EngineASX.Instance.LocalFaction == null) && (!(ScenarioInfo != null) || ScenarioInfo.UniqueId != 4000 || EngineASX.Instance.LocalFaction.UniqueId == 8000 || EngineASX.Instance.LocalFaction.UniqueId >= 100000))
@@ -1548,6 +1565,8 @@ namespace OpenFrontier.IP.Engine
 			{
 				engine.LocalPlayer.Person.IsMale = GameController.Instance.DefaultPilotIsMale;
 			}
+
+			ApplyDefaultRanks();
 
 			if (GivePlayerDefaultTitleOnNewGame)
 			{

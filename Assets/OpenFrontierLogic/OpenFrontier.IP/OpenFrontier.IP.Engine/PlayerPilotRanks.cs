@@ -117,7 +117,7 @@ namespace OpenFrontier.IP.Engine
 			}
 			// The station ladder starts as a copy of the ship ladder.
 			List<ModelPilotRankLevel> levels = station
-				? GetLevels(faction, false).ConvertAll(e => new ModelPilotRankLevel { Name = e.Name, ShortName = e.ShortName, Kills = e.Kills, Number = e.Number })
+				? Copy(GetLevels(faction, false))
 				: CreateDefaultLevels(faction);
 			// Not kept until the faction's ranking system is known, which may be later while loading.
 			if (faction.PilotRankingSystem != null)
@@ -129,8 +129,12 @@ namespace OpenFrontier.IP.Engine
 
 		public static List<ModelPilotRankLevel> CreateDefaultLevels(Faction faction)
 		{
+			return CreateDefaultLevels(faction.PilotRankingSystem);
+		}
+
+		public static List<ModelPilotRankLevel> CreateDefaultLevels(PilotRankingSystem system)
+		{
 			List<ModelPilotRankLevel> levels = new List<ModelPilotRankLevel>();
-			PilotRankingSystem system = faction.PilotRankingSystem;
 			if (system != null)
 			{
 				for (int i = 0; i < system.Ranks.Count && i < MaxDefaultLevels; i++)
@@ -147,42 +151,68 @@ namespace OpenFrontier.IP.Engine
 			return levels;
 		}
 
+		public static List<ModelPilotRankLevel> Copy(List<ModelPilotRankLevel> levels)
+		{
+			return levels.ConvertAll(e => new ModelPilotRankLevel { Name = e.Name, ShortName = e.ShortName, Kills = e.Kills, Number = e.Number });
+		}
+
 		/// <summary>
 		/// Gives a rank a new number. A rank that already has it takes the old one, so the two swap.
 		/// Kill targets stay with the step on the ladder, not with the name.
 		/// </summary>
+		public static void Renumber(List<ModelPilotRankLevel> levels, ModelPilotRankLevel level, int number)
+		{
+			int[] kills = new int[levels.Count];
+			for (int i = 0; i < levels.Count; i++)
+			{
+				kills[i] = levels[i].Kills;
+			}
+			ModelPilotRankLevel other = levels.Find(e => e.Number == number);
+			if (other != null)
+			{
+				other.Number = level.Number;
+			}
+			level.Number = number;
+			levels.Sort((a, b) => a.Number.CompareTo(b.Number));
+			for (int i = 0; i < levels.Count; i++)
+			{
+				levels[i].Kills = kills[i];
+			}
+		}
+
+		public static void RemoveLevel(List<ModelPilotRankLevel> levels, ModelPilotRankLevel level)
+		{
+			if (levels.Count > 1 && levels.Remove(level))
+			{
+				levels[0].Kills = 0;
+			}
+		}
+
 		public static void SetNumber(Faction faction, bool station, ModelPilotRankLevel level, int number)
 		{
-			EditLadder(faction, station, levels =>
-			{
-				int[] kills = new int[levels.Count];
-				for (int i = 0; i < levels.Count; i++)
-				{
-					kills[i] = levels[i].Kills;
-				}
-				ModelPilotRankLevel other = levels.Find(e => e.Number == number);
-				if (other != null)
-				{
-					other.Number = level.Number;
-				}
-				level.Number = number;
-				levels.Sort((a, b) => a.Number.CompareTo(b.Number));
-				for (int i = 0; i < levels.Count; i++)
-				{
-					levels[i].Kills = kills[i];
-				}
-			});
+			EditLadder(faction, station, levels => Renumber(levels, level, number));
 		}
 
 		public static void Remove(Faction faction, bool station, ModelPilotRankLevel level)
 		{
-			EditLadder(faction, station, levels =>
+			EditLadder(faction, station, levels => RemoveLevel(levels, level));
+		}
+
+		/// <summary>Puts another ladder in place. Locked pilots keep the rank of the same name, else the same step.</summary>
+		public static void ReplaceLadder(Faction faction, bool station, List<ModelPilotRankLevel> replacement)
+		{
+			List<ModelPilotRankLevel> old = GetLevels(faction, station);
+			replacement.Sort((a, b) => a.Number.CompareTo(b.Number));
+			foreach (Person person in faction.People)
 			{
-				if (levels.Count > 1 && levels.Remove(level))
+				if (person != null && person.LockedRankLevel >= 0 && IsStationLeader(person) == station)
 				{
-					levels[0].Kills = 0;
+					int step = Mathf.Min(person.LockedRankLevel, old.Count - 1);
+					int same = replacement.FindIndex(e => e.Name == old[step].Name);
+					person.LockedRankLevel = same >= 0 ? same : Mathf.Min(step, replacement.Count - 1);
 				}
-			});
+			}
+			SetLevels(faction, station, replacement);
 		}
 
 		// The ladder is kept lowest first and locked pilots remember a position in it,

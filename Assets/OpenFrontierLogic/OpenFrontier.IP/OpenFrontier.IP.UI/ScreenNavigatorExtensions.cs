@@ -1021,6 +1021,20 @@ namespace OpenFrontier.IP.UI
 			request.ResultConcrete.Show(faction);
 		}
 
+		public static void ShowDefaultRanksScreen(this ScreenNavigator uiController)
+		{
+			ScreenNavigationRequest<PilotRankSettingsScreen> request = new ScreenNavigationRequest<PilotRankSettingsScreen>();
+			uiController.NavigateToScreen(request);
+			request.ResultConcrete.ShowDefaults();
+		}
+
+		public static void ShowFactionPresetsScreen(this ScreenNavigator uiController, Faction faction, Action onApplied)
+		{
+			ScreenNavigationRequest<OpenFrontier.IP.UI.Screens.FactionSettings.FactionPresetsScreen> request = new ScreenNavigationRequest<OpenFrontier.IP.UI.Screens.FactionSettings.FactionPresetsScreen>();
+			uiController.NavigateToScreen(request);
+			request.ResultConcrete.Show(faction, onApplied);
+		}
+
 		public static void ShowPilotRankSelectScreen(this ScreenNavigator uiController, List<Person> pilots, Action onApplied)
 		{
 			if (pilots.Count == 0)

@@ -36,6 +36,8 @@ namespace OpenFrontier.IP.UI.Screens.FactionSettings
 
 		private Button genderButton;
 
+		private Button presetsButton;
+
 		public Button RenameFactionButton;
 
 		public Button RenameFactionShortNameButton;
@@ -79,6 +81,16 @@ namespace OpenFrontier.IP.UI.Screens.FactionSettings
 		{
 			genderButton = CreateButtonBeside(RenamePilotButton, "Gender", () => UIController.Instance.ScreenNavigator.ShowGenderSelectScreen(Eng.LocalPlayer.Person, Refresh));
 			pilotRanksButton = CreateButtonBeside(RenameFactionButton, "Ranks", () => UIController.Instance.ScreenNavigator.ShowPilotRankSettingsScreen(faction));
+
+			// Under Preferred Formation, without that button's picture.
+			presetsButton = ButtonCopy.Create(PreferredFormationButton, PreferredFormationButton.transform.parent, "Manage settings", () => UIController.Instance.ScreenNavigator.ShowFactionPresetsScreen(faction, Refresh));
+			Transform picture = presetsButton.transform.Find(PreferredFormationImage.name);
+			if (picture != null)
+			{
+				picture.gameObject.SetActive(false);
+			}
+			RectTransform rect = (RectTransform)presetsButton.transform;
+			rect.anchoredPosition += Vector2.down * (rect.sizeDelta.y + 30f);
 		}
 
 		private static Button CreateButtonBeside(Button beside, string text, System.Action onClick)
@@ -124,6 +136,7 @@ namespace OpenFrontier.IP.UI.Screens.FactionSettings
 			TradeIllegalCargoToggle.isOn = faction.TradeIllegalGoods;
 			TradeIllegalCargoToggle.onValueChanged.AddListener(TradeIllegalCargoToggle_ValueChanged);
 			pilotRanksButton.gameObject.SetActive(faction != null && faction.IsPlayerFaction);
+			presetsButton.gameObject.SetActive(Eng.LocalPlayer != null && faction != null && faction.IsPlayerFaction);
 			genderButton.gameObject.SetActive(Eng.LocalPlayer != null && faction != null && faction.IsPlayerFaction);
 			AutopilotExcludeSectorsButton.interactable = Eng.LocalFaction.Intel.DiscoveredSectorIds.Count > 1;
 		}

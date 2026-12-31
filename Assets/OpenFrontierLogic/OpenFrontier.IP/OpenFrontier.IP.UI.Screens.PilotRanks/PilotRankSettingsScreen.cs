@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using OpenFrontier.IP.Engine;
 using OpenFrontier.IP.Engine.Factions;
 using OpenFrontier.IP.SavedGames.V2.Model;
+using OpenFrontier.IP.Engine.PilotRankings;
 using OpenFrontier.IP.UI.Screens.EnterNumber;
+using OpenFrontier.IP.UI.Screens.FactionSettings;
 using OpenFrontier.IP.UI.Screens.RenameUnit;
 using TMPro;
 using UnityEngine;
@@ -17,6 +19,12 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 		private const int NameMaxChars = 32;
 
 		private const int ShortNameMaxChars = 8;
+
+		// The ladder the player starts from when no default has been saved.
+		private const string DefaultSystemPath = "prefabs/worlddata/pilotrankingsystems/PilotRankingSystemNavy";
+
+		// Set while editing the ranks for new games instead of a faction's.
+		private FactionPreset template;
 
 		public PilotRankList RankList;
 
@@ -54,10 +62,41 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 		public void Show(Faction playerFaction)
 		{
 			faction = playerFaction;
+			template = null;
 			station = false;
 			RankList.FirstSelectedItem = null;
 			ShowLadderName();
 			Reload(null);
+		}
+
+		public void ShowDefaults()
+		{
+			faction = null;
+			template = FactionPresetIO.LoadDefaultRanks();
+			if (template == null)
+			{
+				template = new FactionPreset { PilotRanks = GameRanks() };
+				template.StationRanks = PlayerPilotRanks.Copy(template.PilotRanks);
+			}
+			station = false;
+			RankList.FirstSelectedItem = null;
+			ShowLadderName();
+			Reload(null);
+		}
+
+		private static List<ModelPilotRankLevel> GameRanks()
+		{
+			return PlayerPilotRanks.CreateDefaultLevels(Resources.Load<PilotRankingSystem>(DefaultSystemPath));
+		}
+
+		// After a change. The game's own ladders save with the game, the defaults have their own file.
+		private void Edited(ModelPilotRankLevel select)
+		{
+			if (template != null)
+			{
+				FactionPresetIO.SaveDefaultRanks(template);
+			}
+			Reload(select);
 		}
 
 		protected override void awake()
@@ -98,7 +137,7 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 		{
 			if (title != null)
 			{
-				title.text = station ? "Station Leader Ranks" : "Pilot Ranks";
+				title.text = (template != null ? "Default " : string.Empty) + (station ? "Station Leader Ranks" : "Pilot Ranks");
 			}
 			ButtonCopy.SetText(ladderButton, station ? "Ship ranks" : "Station ranks");
 		}
@@ -116,7 +155,7 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 				if (rename && this != null)
 				{
 					level.ShortName = newName.Trim();
-					Reload(level);
+					Edited(level);
 				}
 			});
 		}
@@ -131,7 +170,7 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 
 		private void Reload(ModelPilotRankLevel select)
 		{
-			levels = PlayerPilotRanks.GetLevels(faction, station);
+			levels = template == null ? PlayerPilotRanks.GetLevels(faction, station) : station ? template.StationRanks : template.PilotRanks;
 			RankList.SetItems(levels);
 			RankList.FirstSelectedItem = select ?? RankList.FirstSelectedItem ?? levels[levels.Count - 1];
 			RankList.RefreshAllItems();
@@ -170,8 +209,20 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 			int other = index + step;
 			if (index >= 0 && other >= 0 && other < levels.Count)
 			{
-				PlayerPilotRanks.SetNumber(faction, station, level, levels[other].Number);
-				Reload(level);
+				SetNumber(level, levels[other].Number);
+				Edited(level);
+			}
+		}
+
+		private void SetNumber(ModelPilotRankLevel level, int number)
+		{
+			if (template != null)
+			{
+				PlayerPilotRanks.Renumber(levels, level, number);
+			}
+			else
+			{
+				PlayerPilotRanks.SetNumber(faction, station, level, number);
 			}
 		}
 
@@ -186,8 +237,8 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 			{
 				if (entered && value.HasValue && this != null)
 				{
-					PlayerPilotRanks.SetNumber(faction, station, level, (int)value.Value);
-					Reload(level);
+					SetNumber(level, (int)value.Value);
+					Edited(level);
 				}
 			}, "Rank number for " + level.Name + " (higher outranks)", screen =>
 			{
@@ -203,7 +254,7 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 				ModelPilotRankLevel highest = levels[levels.Count - 1];
 				ModelPilotRankLevel level = new ModelPilotRankLevel { Name = "Rank " + (highest.Number + 1), Kills = highest.Kills + 5, Number = highest.Number + 1 };
 				levels.Add(level);
-				Reload(level);
+				Edited(level);
 			}
 		}
 
@@ -220,7 +271,7 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 				{
 					level.Name = newName.Trim();
 					level.ShortName = null;
-					Reload(level);
+					Edited(level);
 				}
 			});
 		}
@@ -238,7 +289,7 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 				{
 					level.Kills = (int)value.Value;
 					KeepKillsRising(levels.IndexOf(level));
-					Reload(level);
+					Edited(level);
 				}
 			}, "Kills needed for " + level.Name, screen =>
 			{
@@ -267,15 +318,33 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 			{
 				return;
 			}
-			PlayerPilotRanks.Remove(faction, station, levels[index]);
-			Reload(levels[Mathf.Min(index, levels.Count - 1)]);
+			if (template != null)
+			{
+				PlayerPilotRanks.RemoveLevel(levels, levels[index]);
+			}
+			else
+			{
+				PlayerPilotRanks.Remove(faction, station, levels[index]);
+			}
+			Edited(levels[Mathf.Min(index, levels.Count - 1)]);
 		}
 
 		private void ResetButtonClick()
 		{
-			PlayerPilotRanks.ResetLadder(faction, station);
+			if (template == null)
+			{
+				PlayerPilotRanks.ResetLadder(faction, station);
+			}
+			else if (station)
+			{
+				template.StationRanks = GameRanks();
+			}
+			else
+			{
+				template.PilotRanks = GameRanks();
+			}
 			RankList.FirstSelectedItem = null;
-			Reload(null);
+			Edited(null);
 		}
 	}
 }

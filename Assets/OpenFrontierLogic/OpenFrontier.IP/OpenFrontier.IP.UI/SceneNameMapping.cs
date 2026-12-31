@@ -242,6 +242,8 @@ namespace OpenFrontier.IP.UI
 
 		public ScreenBase PilotRankSelectScreenPrefab;
 
+		public ScreenBase FactionPresetsScreenPrefab;
+
 		private void Awake()
 		{
 			if (ScreenNavigator != null)
@@ -341,6 +343,7 @@ namespace OpenFrontier.IP.UI
 			ScreenNavigator.ScreenNameMapping.Add(typeof(ChangeUnitCargoScreen), ChangeUnitCargoScreen);
 			ScreenNavigator.ScreenNameMapping.Add(typeof(PilotRankSettingsScreen), PilotRankSettingsScreenPrefab);
 			ScreenNavigator.ScreenNameMapping.Add(typeof(PilotRankSelectScreen), PilotRankSelectScreenPrefab);
+			ScreenNavigator.ScreenNameMapping.Add(typeof(OpenFrontier.IP.UI.Screens.FactionSettings.FactionPresetsScreen), FactionPresetsScreenPrefab);
 		}
 	}
 }
