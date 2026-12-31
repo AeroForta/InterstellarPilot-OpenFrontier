@@ -47,6 +47,8 @@ namespace OpenFrontier.IP.UI
 
 		private bool isStale;
 
+		private bool refreshWhenShown;
+
 		public IComparer<T_Item> ItemComparer;
 
 		public GameObject ItemContainer;
@@ -314,7 +316,8 @@ namespace OpenFrontier.IP.UI
 				UIController.Instance.StartCoroutine(StartVisibleItemRefreshCoroutine());
 				return;
 			}
-			Debug.LogWarning("Not possible to refresh only visible items as this gameObject is not currently active", this);
+			// A hidden tab: refresh when it is first shown.
+			refreshWhenShown = true;
 			RefreshAllItems();
 		}
 
@@ -770,6 +773,11 @@ namespace OpenFrontier.IP.UI
 
 		private void OnEnable()
 		{
+			if (refreshWhenShown)
+			{
+				refreshWhenShown = false;
+				UIController.Instance.StartCoroutine(StartVisibleItemRefreshCoroutine());
+			}
 			if (RefreshOnEnable)
 			{
 				Debug.LogError(name + ": Relying on OnEnable to call is no longer guaranteed");

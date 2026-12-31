@@ -14,17 +14,17 @@ namespace OpenFrontier.IP.Engine
 	public class Chatter : MonoBehaviour
 	{
 		// Seconds between two pieces of idle talk.
-		private const float MinInterval = 25f;
+		private const float MinInterval = 5f;
 
-		private const float MaxInterval = 60f;
+		private const float MaxInterval = 10f;
 
 		// Seconds between two calls to or from station traffic control.
-		private const float MinStationInterval = 20f;
+		private const float MinStationInterval = 5f;
 
-		private const float MaxStationInterval = 45f;
+		private const float MaxStationInterval = 10f;
 
 		// Ships this close to a station count as its traffic.
-		private const float TrafficRange = 1500f;
+		private const float TrafficRange = 2000f;
 
 		private const float ReplyDelay = 5f;
 

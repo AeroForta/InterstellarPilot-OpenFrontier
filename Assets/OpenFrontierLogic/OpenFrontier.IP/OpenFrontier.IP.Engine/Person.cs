@@ -565,13 +565,8 @@ namespace OpenFrontier.IP.Engine
 
 		public void RaiseDialogEvent(DialogEvent dialogEvent, float additionalDelay = 0f, DialogRequestArguments? args = null)
 		{
-			if (!(DialogProfile != null) || !(currentUnit != null) || (!currentUnit.IsPlayerCurrentUnit && !currentUnit.IsScannedByPlayer()))
-			{
-				return;
-			}
-			// The scan cache keeps your own ships wherever they are, so a cloaked one needs the range test too.
-			if (currentUnit.Components != null && currentUnit.Components.CloakComponent != null
-				&& currentUnit.Components.CloakComponent.State != CloakState.Decloaked && !Chatter.CanHear(currentUnit))
+			// Radio reaches exactly as far as your scanner: CanHear covers sensors, target size, gas and cloak.
+			if (DialogProfile == null || currentUnit == null || !Chatter.CanHear(currentUnit))
 			{
 				return;
 			}
