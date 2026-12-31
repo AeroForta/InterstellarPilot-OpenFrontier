@@ -165,7 +165,8 @@ namespace OpenFrontier.IP.Engine.AI.ActiveOrders
 
 		private void CompleteDueToFullCargoBay()
 		{
-			if (!fleet.InCombat)
+			if (!fleet.InCombat && Chatter.CanHear(fleet.Leader.Person.CurrentUnit)
+				&& !Chatter.SayRandom(fleet.Leader.Person, ChatterLines.ScavengingHoldFull))
 			{
 				fleet.Leader.Person.RaiseDialogEventRandomly(Engine.DialogEvents.CargoBayFull);
 			}

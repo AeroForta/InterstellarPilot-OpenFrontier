@@ -94,7 +94,7 @@ namespace OpenFrontier.IP.UI.Screens.PilotRanks
 
 		private bool CanAdd()
 		{
-			return levels.Count < PlayerPilotRanks.MaxLevels && levels[levels.Count - 1].Number < PlayerPilotRanks.MaxNumber;
+			return levels[levels.Count - 1].Number < PlayerPilotRanks.MaxNumber;
 		}
 
 		// Swaps the selected rank with its neighbour: +1 is the next higher, -1 the next lower.

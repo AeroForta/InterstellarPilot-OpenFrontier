@@ -569,6 +569,12 @@ namespace OpenFrontier.IP.Engine
 			{
 				return;
 			}
+			// The scan cache keeps your own ships wherever they are, so a cloaked one needs the range test too.
+			if (currentUnit.Components != null && currentUnit.Components.CloakComponent != null
+				&& currentUnit.Components.CloakComponent.State != CloakState.Decloaked && !Chatter.CanHear(currentUnit))
+			{
+				return;
+			}
 			CompiledDialogEventHandler dialogEventHandler = DialogProfile.GetDialogEventHandler(dialogEvent);
 			if (dialogEventHandler != null)
 			{
@@ -869,15 +875,11 @@ namespace OpenFrontier.IP.Engine
 			{
 				return true;
 			}
-			if (Rank != null)
+			if (faction != null && pilotPerson == faction.LeaderPerson)
 			{
-				if (!(pilotPerson.Rank == null))
-				{
-					return Rank.Superiority > pilotPerson.Rank.Superiority;
-				}
-				return true;
+				return false;
 			}
-			return false;
+			return PilotSeniority.GetStep(this) > PilotSeniority.GetStep(pilotPerson);
 		}
 	}
 }

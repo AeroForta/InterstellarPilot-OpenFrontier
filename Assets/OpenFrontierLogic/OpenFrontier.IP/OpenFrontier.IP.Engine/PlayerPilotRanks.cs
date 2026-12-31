@@ -14,12 +14,10 @@ namespace OpenFrontier.IP.Engine
 	/// </summary>
 	public class PlayerPilotRanks : MonoBehaviour
 	{
-		public const int MaxLevels = 50;
-
 		// How many of the ranking system's ranks a new ladder starts with.
 		private const int MaxDefaultLevels = 12;
 
-		public const int MaxNumber = 999;
+		public const int MaxNumber = 999999;
 
 		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
 		private static void Create()

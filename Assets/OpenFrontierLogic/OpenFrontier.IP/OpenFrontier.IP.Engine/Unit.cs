@@ -1781,11 +1781,9 @@ namespace OpenFrontier.IP.Engine
 			Vector3 value = transform.InverseTransformPoint(component.transform.position);
 			if (Vector3.Dot(Vector3.forward, Vector3.Normalize(value)) < GameController.Instance.GameSettings.DialogEventSettings.CollisionEventMaxDotVector)
 			{
-				if (component.components.PilotPerson.Faction == components.PilotPerson.Faction && component.components.PilotPerson.OutRanks(components.PilotPerson))
+				if (component.components.PilotPerson.Faction == components.PilotPerson.Faction)
 				{
-					string title = component.components.PilotPerson.Title;
-					DialogRequestArguments value2 = DialogRequestArguments.Init("TargetPilotTitle", title);
-					components.PilotPerson.RaiseDialogEventRandomly(EngineASX.Instance.DialogEvents.NpcCrashedIntoSuperior, UnityEngine.Random.Range(0.2f, 0.5f), value2);
+					Chatter.BumpedIntoColleague(components.PilotPerson, component);
 				}
 				else if (component.components.PilotPerson.Faction != components.PilotPerson.Faction)
 				{
