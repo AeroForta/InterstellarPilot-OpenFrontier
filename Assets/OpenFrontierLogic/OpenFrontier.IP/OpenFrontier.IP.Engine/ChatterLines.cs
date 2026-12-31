@@ -463,6 +463,44 @@ namespace OpenFrontier.IP.Engine
         };
 
 		/// <summary>"ship's call|station's answer". {ship} and {station} are their names.</summary>
+		/// <summary>
+		/// "hail|answer" between two factions that are not at war. {rank}, {pronounce}, {title} and {faction}
+		/// describe whoever is being spoken to.
+		/// </summary>
+		public static readonly string[] Strangers =
+		{
+			"{faction} vessel, this is a friendly hail. Safe flying.|Likewise. Safe flying, {pronounce}.",
+			"Good day, {rank}. Just passing through.|Understood. Mind the traffic, {rank}.",
+			"{faction} pilot, any trouble on your route?|All quiet so far. Appreciate you asking, {pronounce}.",
+			"Hailing the {faction} ship. Holding my course, no need to worry.|Copy that. No trouble from our side.",
+			"{rank}, how are things with the {faction} crews these days?|Busy as ever. You know how it is.",
+			"{faction} vessel, you are a little close.|Adjusting now. No offence intended, {pronounce}.",
+			"Heard any news from around here, {rank}?|Nothing I'm allowed to share with another outfit.",
+			"Nice ship, {pronounce}.|Thank you. She's not for sale.",
+		};
+
+		/// <summary>"taunt|comeback" between enemies. Placeholders describe the enemy being spoken to.</summary>
+		public static readonly string[] Taunts =
+		{
+			"{faction} scum! You picked the wrong sector.|Big words. Let's see your aim.",
+			"Run while you still can, {faction} dog!|I don't run from the likes of you.",
+			"Is that the best a {faction} {rank} can do?|I'm only warming up.",
+			"I've seen cargo pods fly better than you.|Then this cargo pod is about to ruin your day.",
+			"Cut your engines and I might let you live.|Go to hell.",
+			"Your hull is going to make fine scrap.|Come and collect it, if you can.",
+			"Nice flying, {rank}. Did they train you at all?|Shut your mouth and fight.",
+			"Say goodbye to your ship, {pronounce}.|You first, you miserable wretch.",
+		};
+
+		public static readonly string[] OutlawTaunts =
+		{
+			"Drop your cargo and nobody gets hurt. Much.|Come and take it, you filthy pirate.",
+			"Well, look what drifted into my hunting ground.|You'll regret hunting me, scum.",
+			"That's a lovely ship. It'll be mine shortly.|Over my dead body.",
+			"Start praying, {faction} lapdog!|Save your prayers for yourself.",
+			"Hand it over, {rank}, or I take it in pieces.|You couldn't take a nap, you thug.",
+		};
+
 		public static readonly string[] StationCalls =
 		{
 			"{station} control, this is {ship}. Requesting traffic advisory.|{ship}, {station} control. Lanes are clear, proceed at will.",

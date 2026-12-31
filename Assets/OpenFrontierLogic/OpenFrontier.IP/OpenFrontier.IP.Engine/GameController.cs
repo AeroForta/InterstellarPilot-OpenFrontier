@@ -283,6 +283,11 @@ namespace OpenFrontier.IP.Engine
 
 		public string DefaultPilotTitleKey = "default_pilot_title";
 
+		/// <summary>Gender a new player character starts with.</summary>
+		public bool DefaultPilotIsMale = true;
+
+		public string DefaultPilotIsMaleKey = "default_pilot_is_male";
+
 		public string DefaultFactionNameKey = "default_faction_name";
 
 		public string DefaultFactionShortNameKey = "default_faction_short_name";
@@ -599,6 +604,7 @@ namespace OpenFrontier.IP.Engine
 			SaveAutoSaveSettings();
 			PlayerPrefs.SetString(DefaultPilotNameKey, DefaultPilotName);
 			PlayerPrefs.SetString(DefaultPilotTitleKey, DefaultPilotTitle);
+			PlayerPrefs.SetInt(DefaultPilotIsMaleKey, Helper.BoolTo01(DefaultPilotIsMale));
 			PlayerPrefs.SetString(DefaultFactionNameKey, DefaultFactionName);
 			PlayerPrefs.SetString(DefaultFactionShortNameKey, DefaultFactionShortName);
 			SaveCanvasHeight();
@@ -789,6 +795,7 @@ namespace OpenFrontier.IP.Engine
 			ScreenScaler.ScaleScreens();
 			DefaultPilotName = PlayerPrefs.GetString(DefaultPilotNameKey, DefaultPilotName);
 			DefaultPilotTitle = PlayerPrefs.GetString(DefaultPilotTitleKey, DefaultPilotTitle);
+			DefaultPilotIsMale = PlayerPrefs.GetInt(DefaultPilotIsMaleKey, Helper.BoolTo01(DefaultPilotIsMale)) > 0;
 			DefaultFactionName = PlayerPrefs.GetString(DefaultFactionNameKey, DefaultFactionName);
 			DefaultFactionShortName = PlayerPrefs.GetString(DefaultFactionShortNameKey, DefaultFactionShortName);
 			EngineASX engineASX = EngineASX.Instance;

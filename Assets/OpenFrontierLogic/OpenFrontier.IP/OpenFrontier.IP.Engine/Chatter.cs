@@ -26,6 +26,17 @@ namespace OpenFrontier.IP.Engine
 		// Ships this close to a station count as its traffic.
 		private const float TrafficRange = 2000f;
 
+		// Seconds between two taunts. Kept in Broad mode too, so a battle does not fill the screen.
+		private const float MinTauntInterval = 8f;
+
+		private const float MaxTauntInterval = 16f;
+
+		// Enemies this close to each other trade insults.
+		private const float TauntRange = 2500f;
+
+		// How often idle talk goes to another faction instead of your own.
+		private const float StrangerChance = 0.3f;
+
 		private const float ReplyDelay = 5f;
 
 		private const float BumpCooldown = 8f;
@@ -36,18 +47,22 @@ namespace OpenFrontier.IP.Engine
 
 		private static float nextStationTime;
 
+		private static float nextTauntTime;
+
 		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
 		private static void Create()
 		{
 			nextIdleTime = 0f;
 			nextBumpTime = 0f;
 			nextStationTime = 0f;
+			nextTauntTime = 0f;
 			GameObject gameObject = new GameObject(nameof(Chatter));
 			DontDestroyOnLoad(gameObject);
 			// Cheap check every few seconds rather than every frame.
 			Chatter chatter = gameObject.AddComponent<Chatter>();
 			chatter.InvokeRepeating(nameof(IdleTick), 5f, 3f);
 			chatter.InvokeRepeating(nameof(StationTick), 6.5f, 3f);
+			chatter.InvokeRepeating(nameof(TauntTick), 7.2f, 3f);
 		}
 
 		/// <summary>
@@ -158,6 +173,11 @@ namespace OpenFrontier.IP.Engine
 			}
 			nextIdleTime = Time.time + Random.Range(MinInterval, MaxInterval);
 
+			if (Random.value < StrangerChance && HailStranger(speech, sector, speaker))
+			{
+				return;
+			}
+
 			// "line|answer|answer to a superior": someone else of the same faction answers.
 			string[] parts = Pick(GetIdleLines(speaker)).Split('|');
 			object conversation = new object();
@@ -170,6 +190,128 @@ namespace OpenFrontier.IP.Engine
 					AddReply(speech, speaker, responder, parts, conversation);
 				}
 			}
+		}
+
+		// Another chain of command: rank is only a courtesy, so there is no junior or senior answer.
+		private static bool HailStranger(SpeechModel speech, Sector sector, Person speaker)
+		{
+			Person other = PickPilotInSector(sector, null, speaker, strangerTo: speaker.Faction);
+			if (other == null)
+			{
+				return false;
+			}
+			// "hail|answer"; placeholders describe whoever is being spoken to.
+			string[] parts = Pick(ChatterLines.Strangers).Split('|');
+			object conversation = new object();
+			Add(speech, speaker, Address(parts[0], other), 0.3f, conversation);
+			if (parts.Length > 1)
+			{
+				Add(speech, other, Address(parts[1], speaker), ReplyDelay, conversation);
+			}
+			return true;
+		}
+
+		// Enemies within range of each other, the player's ship included, curse at one another.
+		private void TauntTick()
+		{
+			if (Time.time < nextTauntTime || !EngineASX.LoadedAndReady || Authority.IsThisCopyAClient)
+			{
+				return;
+			}
+			SpeechModel speech = GetSpeechModel();
+			Sector sector = EngineASX.Instance.ActiveSector;
+			if (speech == null || sector == null || IsBusy(speech))
+			{
+				return;
+			}
+			var units = sector.GetUnitsByType(UnitType.Ship);
+			if (units == null)
+			{
+				return;
+			}
+			Person speaker = null;
+			Person target = null;
+			int count = 0;
+			foreach (Unit unit in units)
+			{
+				if (unit == null || !unit.IsValidAndNotDestroyed || unit.Components == null || unit.Components.IsDocked)
+				{
+					continue;
+				}
+				Person pilot = unit.Components.PilotPerson;
+				if (!CanTalk(pilot) || IsSpeaking(pilot))
+				{
+					continue;
+				}
+				Person enemy = FindNearestEnemy(units, pilot);
+				if (enemy == null)
+				{
+					continue;
+				}
+				count++;
+				if (Random.Range(0, count) == 0)
+				{
+					speaker = pilot;
+					target = enemy;
+				}
+			}
+			// Looking costs the same whether or not anyone is found, so wait either way.
+			nextTauntTime = Time.time + Random.Range(MinTauntInterval, MaxTauntInterval);
+			if (speaker == null)
+			{
+				return;
+			}
+			bool outlaw = (speaker.Faction.FactionType & (FactionType.Outlaw | FactionType.Bandit)) != 0;
+			// "taunt|comeback"
+			string[] parts = Pick(outlaw ? ChatterLines.OutlawTaunts : ChatterLines.Taunts).Split('|');
+			object conversation = new object();
+			Add(speech, speaker, Address(parts[0], target), 0.3f, conversation);
+			// The player speaks for themselves.
+			if (parts.Length > 1 && CanTalk(target) && !IsSpeaking(target))
+			{
+				Add(speech, target, Address(parts[1], speaker), ReplyDelay, conversation);
+			}
+		}
+
+		private static Person FindNearestEnemy(System.Collections.Generic.List<Unit> units, Person pilot)
+		{
+			Unit from = pilot.CurrentUnit;
+			Person nearest = null;
+			float best = TauntRange;
+			foreach (Unit unit in units)
+			{
+				if (unit == null || unit == from || !unit.IsValidAndNotDestroyed || unit.Components == null || unit.Components.IsDocked)
+				{
+					continue;
+				}
+				Person other = unit.Components.PilotPerson;
+				if (other == null || other.Faction == null || !AreHostile(pilot.Faction, other.Faction))
+				{
+					continue;
+				}
+				float distance = Maths.GetDistanceIgnoreY(from.SectorPosition, unit.SectorPosition);
+				if (distance < best && CanHear(unit))
+				{
+					best = distance;
+					nearest = other;
+				}
+			}
+			return nearest;
+		}
+
+		private static bool AreHostile(Faction a, Faction b)
+		{
+			return a != b && (a.IsHostileToOrAlwaysHostileTo(b) || b.IsHostileToOrAlwaysHostileTo(a));
+		}
+
+		private static string Address(string line, Person addressee)
+		{
+			Faction faction = addressee.Faction;
+			string rank = addressee.IsLocalPlayer ? addressee.Title : PilotSeniority.GetRankName(addressee);
+			return line.Replace("{title}", addressee.Title)
+				.Replace("{pronounce}", addressee.Honorific)
+				.Replace("{rank}", rank)
+				.Replace("{faction}", faction.IsFreelancer ? "independent" : faction.GetShortNameElseLong());
 		}
 
 		// Nobody talks casually back to someone above them.
@@ -321,7 +463,7 @@ namespace OpenFrontier.IP.Engine
 		}
 
 		// A random pilot the player can hear, without building a list.
-		private static Person PickPilotInSector(Sector sector, Faction faction, Person except, Unit station = null)
+		private static Person PickPilotInSector(Sector sector, Faction faction, Person except, Unit station = null, Faction strangerTo = null)
 		{
 			var units = sector.GetUnitsByType(UnitType.Ship);
 			if (units == null)
@@ -338,6 +480,11 @@ namespace OpenFrontier.IP.Engine
 				}
 				Person pilot = unit.Components.PilotPerson;
 				if (pilot == except || (faction != null && (pilot == null || pilot.Faction != faction)) || !CanTalk(pilot) || IsSpeaking(pilot))
+				{
+					continue;
+				}
+				// Someone from another faction who is not an enemy.
+				if (strangerTo != null && (pilot.Faction == strangerTo || AreHostile(pilot.Faction, strangerTo)))
 				{
 					continue;
 				}

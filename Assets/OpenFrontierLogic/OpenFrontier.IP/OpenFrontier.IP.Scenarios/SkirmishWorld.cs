@@ -264,6 +264,7 @@ namespace OpenFrontier.IP.Scenarios
 			gamePlayer.Awake();
 			gamePlayer.Person.Init();
 			gamePlayer.Person.CustomName = (gamePlayer.Person.CustomShortName = GameController.Instance.DefaultPilotName);
+			gamePlayer.Person.IsMale = GameController.Instance.DefaultPilotIsMale;
 			gamePlayer.Person.RefreshName();
 			return gamePlayer;
 		}

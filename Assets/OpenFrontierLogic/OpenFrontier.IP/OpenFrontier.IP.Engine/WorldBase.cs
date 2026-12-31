@@ -1544,6 +1544,11 @@ namespace OpenFrontier.IP.Engine
 			// back to the prefab's 'Player'. The name had been correct the
 			// whole time; it had simply been applied after the only copy
 			// that mattered had been written.
+			if (engine.LocalPlayer != null)
+			{
+				engine.LocalPlayer.Person.IsMale = GameController.Instance.DefaultPilotIsMale;
+			}
+
 			if (GivePlayerDefaultTitleOnNewGame)
 			{
 				AutoAssignPlayerPersonTitle();
@@ -1797,6 +1802,7 @@ namespace OpenFrontier.IP.Engine
 							component.Credits = RespawnCredits;
 						}
 						component.Person.CustomTitle = GameController.Instance.DefaultPilotTitle;
+						component.Person.IsMale = GameController.Instance.DefaultPilotIsMale;
 					}
 					return component;
 				}

@@ -110,6 +110,10 @@ namespace OpenFrontier.IP.UI
 
 		public Text DefaultPilotTitleLabel;
 
+		public Button DefaultPilotGenderButton;
+
+		public Text DefaultPilotGenderLabel;
+
 		public Button DefaultFactionNameButton;
 
 		public Text DefaultFactionNameLabel;
@@ -177,6 +181,10 @@ namespace OpenFrontier.IP.UI
 			GraphicsQualitySlider.onValueChanged.AddListener(GraphicsQualitySliderValueChanged);
 			DefaultPilotNameButton.onClick.AddListener(DefaultPilotNameButtonClick);
 			DefaultPilotTitleButton.onClick.AddListener(DefaultPilotTitleButtonClick);
+			if (DefaultPilotGenderButton != null)
+			{
+				DefaultPilotGenderButton.onClick.AddListener(DefaultPilotGenderButtonClick);
+			}
 			DefaultFactionNameButton.onClick.AddListener(DefaultFactionNameButtonClick);
 			DefaultFactionShortNameButton.onClick.AddListener(DefaultFactionShortNameButtonClick);
 			ForceTouchControlEnabledToggle.gameObject.SetActive(!UI.IsMobileDevice);
@@ -285,6 +293,21 @@ namespace OpenFrontier.IP.UI
 		private void DefaultPilotTitleButtonClick()
 		{
 			UIController.Instance.ScreenNavigator.ShowRenameScreen(GameController.Instance.DefaultPilotTitle, GameController.Instance.GameSettings.PilotTitleMinChars, GameController.Instance.GameSettings.PilotTitleMaxChars, OnDefaultPilotTitleConfirmed);
+		}
+
+		// Only two choices, so the button just switches between them.
+		private void DefaultPilotGenderButtonClick()
+		{
+			GameController.Instance.DefaultPilotIsMale = !GameController.Instance.DefaultPilotIsMale;
+			RefreshDefaultPilotGenderLabel();
+		}
+
+		private void RefreshDefaultPilotGenderLabel()
+		{
+			if (DefaultPilotGenderLabel != null)
+			{
+				DefaultPilotGenderLabel.text = GameController.Instance.DefaultPilotIsMale ? "Male" : "Female";
+			}
 		}
 
 		private void DefaultFactionNameButtonClick()
@@ -451,6 +474,7 @@ namespace OpenFrontier.IP.UI
 				RefreshGraphicsQualityText();
 				RefreshDefaultPilotNameLabel();
 				RefreshDefaultPilotTitleLabel();
+				RefreshDefaultPilotGenderLabel();
 				RefreshDefaultFactionNameLabel();
 				RefreshDefaultFactionShortNameLabel();
 				CombatDifficultySlider.Init();
