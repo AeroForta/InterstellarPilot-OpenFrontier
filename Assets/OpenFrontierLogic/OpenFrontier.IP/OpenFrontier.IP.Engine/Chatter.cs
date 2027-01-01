@@ -50,6 +50,32 @@ namespace OpenFrontier.IP.Engine
 		// A ship on its way in asks to dock once, not every few seconds.
 		private const float DockCallCooldown = 90f;
 
+		// How often a line that has easter eggs uses one instead. Raise it to 1 to test them.
+		private const float EggChance = 0.06f;
+
+		// Seconds between two easter eggs, so they stay a surprise.
+		private const float EggCooldown = 90f;
+
+		// Seconds each turn of an easter egg stays up before the other speaker answers.
+		private const float EggTurnSeconds = 4.5f;
+
+		private static Chatter instance;
+
+		// The easter egg being played. Null when there is none.
+		private static string[] eggTurns;
+
+		private static int eggTurn;
+
+		private static Person eggFirst;
+
+		private static Person eggSecond;
+
+		private static SpeechModel eggSpeech;
+
+		private static object eggConversation;
+
+		private static float nextEggTime;
+
 		// Marks speech added here, so an answer to an order can push small talk out of the way.
 		private sealed class Talk
 		{
@@ -79,10 +105,13 @@ namespace OpenFrontier.IP.Engine
 			nextAnnouncementTime = 0f;
 			lastOrderFrame = -1;
 			nextDockCall.Clear();
+			nextEggTime = 0f;
+			eggTurns = null;
 			GameObject gameObject = new GameObject(nameof(Chatter));
 			DontDestroyOnLoad(gameObject);
 			// Cheap check every few seconds rather than every frame.
 			Chatter chatter = gameObject.AddComponent<Chatter>();
+			instance = chatter;
 			chatter.InvokeRepeating(nameof(IdleTick), 5f, 3f);
 			chatter.InvokeRepeating(nameof(StationTick), 6.5f, 3f);
 			chatter.InvokeRepeating(nameof(TauntTick), 7.2f, 3f);
@@ -156,6 +185,17 @@ namespace OpenFrontier.IP.Engine
 
 		public static bool SayRandom(Person pilot, string[] lines)
 		{
+			SpeechModel speech = GetSpeechModel();
+			if (speech != null && !IsBusy(speech) && CanTalk(pilot) && !IsSpeaking(pilot) && RollEgg())
+			{
+				// Only the player has someone to report to; other factions get the one-liners.
+				Person boss = pilot.Faction.IsPlayerFaction && EngineASX.Instance.LocalPlayer != null
+					? EngineASX.Instance.LocalPlayer.Person : null;
+				if (StartEgg(speech, pilot, boss, ChatterLines.GetEggs(lines)))
+				{
+					return true;
+				}
+			}
 			return Say(pilot, Pick(lines));
 		}
 
@@ -173,7 +213,8 @@ namespace OpenFrontier.IP.Engine
 			DialogEvent bumpEvent = EngineASX.Instance.DialogEvents.NpcCrashedIntoSuperior;
 
 			// Whatever ship the player is in outranks everyone, whoever is at the controls.
-			Person leader = faction.LeaderPerson;
+			Person leader = faction.IsPlayerFaction && EngineASX.Instance.LocalPlayer != null
+				? EngineASX.Instance.LocalPlayer.Person : faction.LeaderPerson;
 			bool commander = (faction.IsPlayerFaction && otherUnit.IsPlayerCurrentUnit) || other == leader;
 			Person superior = commander && leader != null ? leader : other;
 			int gap = commander ? 0 : PilotSeniority.GetStep(other) - PilotSeniority.GetStep(pilot);
@@ -193,7 +234,10 @@ namespace OpenFrontier.IP.Engine
 			{
 				string rank = superior.IsLocalPlayer ? superior.Title : PilotSeniority.GetRankName(superior);
 				string message = Pick(lines).Replace("{title}", superior.Title).Replace("{pronounce}", superior.Honorific).Replace("{rank}", rank);
-				if (Say(pilot, message))
+				SpeechModel speech = GetSpeechModel();
+				bool egg = speech != null && !IsBusy(speech) && CanTalk(pilot) && !IsSpeaking(pilot) && RollEgg()
+					&& StartEgg(speech, pilot, superior, commander ? ChatterLines.GetEggs(ChatterLines.BumpedCommander) : ChatterLines.BumpEggs);
+				if (egg || Say(pilot, message))
 				{
 					nextBumpTime = Time.time + BumpCooldown;
 				}
@@ -270,6 +314,14 @@ namespace OpenFrontier.IP.Engine
 			}
 			// Replaces the game's own "new order" line from this pilot, if it just raised one.
 			speech.RemoveRequestsFromPilot(pilot);
+			if (eggTurns != null && (pilot == eggFirst || pilot == eggSecond))
+			{
+				EndEgg();
+			}
+			if (RollEgg() && StartEgg(speech, pilot, EngineASX.Instance.LocalPlayer.Person, ChatterLines.GetEggs(lines), target: target))
+			{
+				return true;
+			}
 			string message = Address(Pick(lines), EngineASX.Instance.LocalPlayer.Person);
 			if (target != null)
 			{
@@ -388,8 +440,12 @@ namespace OpenFrontier.IP.Engine
 			}
 			if (ship.IsPlayerCurrentUnit)
 			{
-				string line = Pick(docked ? ChatterLines.PlayerDocked : ChatterLines.PlayerUndocked);
-				Add(speech, controller, Address(line, EngineASX.Instance.LocalPlayer.Person), 0.3f);
+				string[] toPlayer = docked ? ChatterLines.PlayerDocked : ChatterLines.PlayerUndocked;
+				Person player = EngineASX.Instance.LocalPlayer.Person;
+				if (!RollEgg() || !StartEgg(speech, controller, player, ChatterLines.GetEggs(toPlayer), station: station))
+				{
+					Add(speech, controller, Address(Pick(toPlayer), player), 0.3f);
+				}
 				return;
 			}
 			// A docked ship is not on the scanner itself, so hearing the station is enough.
@@ -398,18 +454,192 @@ namespace OpenFrontier.IP.Engine
 			{
 				return;
 			}
-			AddExchange(speech, pilot, controller, Pick(docked ? ChatterLines.Docked : ChatterLines.Undocked), station);
+			AddExchange(speech, pilot, controller, docked ? ChatterLines.Docked : ChatterLines.Undocked, station);
 		}
 
 		// "ship's call|station's answer"
-		private static void AddExchange(SpeechModel speech, Person caller, Person controller, string line, Unit station)
+		private static void AddExchange(SpeechModel speech, Person caller, Person controller, string[] lines, Unit station)
 		{
-			string[] parts = line.Replace("{station}", station.GetFriendlyName())
+			// StartEgg applies the same faction and actual-rank checks used by every paired egg.
+			if (RollEgg() && StartEgg(speech, caller, controller, ChatterLines.GetEggs(lines), station: station))
+			{
+				return;
+			}
+			string[] parts = Pick(lines).Replace("{station}", station.GetFriendlyName())
 				.Replace("{ship}", caller.CurrentUnit.GetFriendlyName())
 				.Split('|');
 			object conversation = new Talk();
 			Add(speech, caller, parts[0], 0.3f, conversation);
 			Add(speech, controller, parts[1], ReplyDelay, conversation);
+		}
+
+		private static bool RollEgg()
+		{
+			return eggTurns == null && Time.time >= nextEggTime && Random.value < EggChance;
+		}
+
+		// Picks an egg that suits who is talking and starts it. The first speaker has already been checked.
+		private static bool StartEgg(SpeechModel speech, Person first, Person second, string[] eggs, Unit station = null, Unit target = null)
+		{
+			if (eggs == null)
+			{
+				return false;
+			}
+			bool firstIsJunior = false;
+			bool secondIsJunior = false;
+			if (second != null)
+			{
+				if (second == first)
+				{
+					return false;
+				}
+				if (first.IsLocalPlayer)
+				{
+					if (second.Faction == null || !second.Faction.IsPlayerFaction)
+					{
+						return false;
+					}
+					secondIsJunior = true;
+				}
+				else if (second.IsLocalPlayer)
+				{
+					if (first.Faction == null || !first.Faction.IsPlayerFaction)
+					{
+						return false;
+					}
+					firstIsJunior = true;
+				}
+				else
+				{
+					if (first.Faction == null || first.Faction != second.Faction)
+					{
+						return false;
+					}
+					int rankDifference = PilotSeniority.GetStep(first) - PilotSeniority.GetStep(second);
+					if (rankDifference == 0)
+					{
+						return false;
+					}
+					firstIsJunior = rankDifference < 0;
+					secondIsJunior = rankDifference > 0;
+				}
+				if (second.IsLocalPlayer)
+				{
+					if (IsSpeaking(second))
+					{
+						Debug.LogWarning("Could not join Easter egg: the local player already has a speech request.", second);
+						return false;
+					}
+				}
+				else if (!CanJoin(second) || IsSpeaking(second))
+				{
+					second = null;
+				}
+			}
+			string picked = null;
+			int count = 0;
+			foreach (string egg in eggs)
+			{
+				bool junior = egg.StartsWith("J:", System.StringComparison.Ordinal);
+				bool senior = egg.StartsWith("S:", System.StringComparison.Ordinal);
+				if ((junior && !firstIsJunior) || (senior && !secondIsJunior) || (second == null && egg.IndexOf('|') >= 0))
+				{
+					continue;
+				}
+				count++;
+				if (Random.Range(0, count) == 0)
+				{
+					picked = junior || senior ? egg.Substring(2) : egg;
+				}
+			}
+			if (picked == null)
+			{
+				return false;
+			}
+			Person boss = secondIsJunior ? first : second;
+			Person rookie = secondIsJunior ? second : first;
+			if (boss != null)
+			{
+				picked = picked.Replace("{senior_pet}", boss.IsMale ? "daddy" : "mommy")
+					.Replace("{junior_pet}", rookie.IsMale ? "boy" : "girl")
+					.Replace("{title}", boss.Title)
+					.Replace("{pronounce}", boss.Honorific)
+					.Replace("{rank}", boss.IsLocalPlayer ? boss.Title : PilotSeniority.GetRankName(boss));
+			}
+			if (station != null)
+			{
+				picked = picked.Replace("{station}", station.GetFriendlyName()).Replace("{ship}", first.CurrentUnit.GetFriendlyName());
+			}
+			if (target != null)
+			{
+				picked = picked.Replace("{target}", target.GetFriendlyName());
+			}
+			eggTurns = picked.Split('|');
+			eggTurn = 0;
+			eggFirst = first;
+			eggSecond = second;
+			eggSpeech = speech;
+			eggConversation = new Talk();
+			nextEggTime = Time.time + EggCooldown;
+			PlayEggTurn(0.3f);
+			return true;
+		}
+
+		// The speech model keeps one line per pilot, so turns are added one at a time as they come due.
+		private static void PlayEggTurn(float delay)
+		{
+			Person speaker = (eggTurn & 1) == 0 ? eggFirst : eggSecond;
+			if (!EngineASX.LoadedAndReady || eggSpeech == null || eggSpeech != GetSpeechModel() || !CanJoin(speaker))
+			{
+				EndEgg();
+				return;
+			}
+			eggSpeech.RemoveRequestsFromPilot(speaker);
+			SpeechModel.SpeechRequest request = Add(eggSpeech, speaker, eggTurns[eggTurn], delay, eggConversation);
+			// Outlasts the wait for the answer, so the bubble does not blink out between turns.
+			request.Timeout = request.ShowTime + EggTurnSeconds + 1f;
+			eggTurn++;
+			if (eggTurn < eggTurns.Length)
+			{
+				instance.Invoke(nameof(NextEggTurn), delay + EggTurnSeconds);
+			}
+			else
+			{
+				EndEgg();
+			}
+		}
+
+		private void NextEggTurn()
+		{
+			if (eggTurns != null)
+			{
+				PlayEggTurn(0f);
+			}
+		}
+
+		private static void EndEgg()
+		{
+			eggTurns = null;
+			eggFirst = null;
+			eggSecond = null;
+			eggSpeech = null;
+			eggConversation = null;
+			instance.CancelInvoke(nameof(NextEggTurn));
+		}
+
+		// The local player is a valid speaker independently of NPC ship and voice components.
+		private static bool CanJoin(Person pilot)
+		{
+			if (pilot == null)
+			{
+				return false;
+			}
+			if (pilot.IsLocalPlayer)
+			{
+				return true;
+			}
+			return pilot.Faction != null && pilot.CurrentUnit != null && pilot.CurrentUnit.Components != null
+				&& HasVoice(pilot) && (pilot.CurrentUnit.Components.IsDocked || CanHear(pilot.CurrentUnit));
 		}
 
 		private void IdleTick()
@@ -443,8 +673,18 @@ namespace OpenFrontier.IP.Engine
 				return;
 			}
 
+			string[] idle = GetIdleLines(speaker);
+			if (RollEgg())
+			{
+				Person other = PickPilotInSector(sector, speaker.Faction, speaker);
+				if (StartEgg(speech, speaker, other, ChatterLines.GetEggs(idle)))
+				{
+					return;
+				}
+			}
+
 			// "line|answer|answer to a superior": someone else of the same faction answers.
-			string[] parts = Pick(GetIdleLines(speaker)).Split('|');
+			string[] parts = Pick(idle).Split('|');
 			object conversation = new Talk();
 			Add(speech, speaker, parts[0], 0.3f, conversation);
 			if (parts.Length > 1)
@@ -658,7 +898,11 @@ namespace OpenFrontier.IP.Engine
 				if (Time.time >= nextAnnouncementTime)
 				{
 					nextAnnouncementTime = Time.time + AnnouncementInterval;
-					Add(speech, controller, Pick(GetAnnouncements(sector, station)).Replace("{station}", station.GetFriendlyName()), 0.3f);
+					string[] announcements = GetAnnouncements(sector, station);
+					if (!RollEgg() || !StartEgg(speech, controller, null, ChatterLines.GetEggs(announcements), station: station))
+					{
+						Add(speech, controller, Pick(announcements).Replace("{station}", station.GetFriendlyName()), 0.3f);
+					}
 				}
 				return;
 			}
@@ -669,7 +913,7 @@ namespace OpenFrontier.IP.Engine
 				nextDockCall[caller.UniqueId] = Time.time + DockCallCooldown;
 				lines = GetDockLines(ship, station, caller.Faction);
 			}
-			AddExchange(speech, caller, controller, Pick(lines), station);
+			AddExchange(speech, caller, controller, lines, station);
 		}
 
 		// Whether the ship's current flight path ends in this station's dock.
@@ -805,6 +1049,11 @@ namespace OpenFrontier.IP.Engine
 		// A second line from the same pilot would replace their first.
 		private static bool IsSpeaking(Person pilot)
 		{
+			// Between turns an egg's speakers have no line up, but are still spoken for.
+			if (eggTurns != null && (pilot == eggFirst || pilot == eggSecond))
+			{
+				return true;
+			}
 			SpeechModel speech = GetSpeechModel();
 			return speech != null && speech.GetRequestFromPilot(pilot) != null;
 		}
@@ -815,11 +1064,15 @@ namespace OpenFrontier.IP.Engine
 			return engine != null && engine.Hud != null ? engine.Hud.SpeechModel : null;
 		}
 
-		private static void Add(SpeechModel speech, Person pilot, string message, float delay, object conversation = null)
+		private static SpeechModel.SpeechRequest Add(SpeechModel speech, Person pilot, string message, float delay, object conversation = null)
 		{
-			SpeechModel.SpeechRequest request = speech.AddRequest(pilot, pilot.CurrentUnit.GetFriendlyName(), message, delay);
+			Unit unit = pilot.CurrentUnit;
+			string sourceDescription = unit != null ? unit.GetFriendlyName() : pilot.IsLocalPlayer ? "Commander" : null;
+			SpeechModel.SpeechRequest request = speech.AddRequest(pilot, sourceDescription, message, delay);
 			request.SourceFaction = pilot.Faction;
+			request.PlayWhenSourceNull = pilot.IsLocalPlayer && pilot.Sector == null;
 			request.Conversation = conversation ?? new Talk();
+			return request;
 		}
 
 		private static bool CanTalk(Person pilot)
