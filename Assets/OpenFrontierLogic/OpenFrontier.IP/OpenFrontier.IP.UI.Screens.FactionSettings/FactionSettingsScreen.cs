@@ -24,6 +24,11 @@ namespace OpenFrontier.IP.UI.Screens.FactionSettings
 
 		public Image PreferredFormationImage;
 
+		// The same picture as the Faction Settings menu button: the faction emblem and a small gear.
+		public Sprite ManageSettingsIcon;
+
+		public Sprite ManageSettingsBadge;
+
 		public Button RenamePilotButton;
 
 		public Button RenamePilotTitleButton;
@@ -82,15 +87,31 @@ namespace OpenFrontier.IP.UI.Screens.FactionSettings
 			genderButton = CreateButtonBeside(RenamePilotButton, "Gender", () => UIController.Instance.ScreenNavigator.ShowGenderSelectScreen(Eng.LocalPlayer.Person, Refresh));
 			pilotRanksButton = CreateButtonBeside(RenameFactionButton, "Ranks", () => UIController.Instance.ScreenNavigator.ShowPilotRankSettingsScreen(faction));
 
-			// Under Preferred Formation, without that button's picture.
+			// Under Preferred Formation and level with the cargo checkbox, with its own picture.
 			presetsButton = ButtonCopy.Create(PreferredFormationButton, PreferredFormationButton.transform.parent, "Manage settings", () => UIController.Instance.ScreenNavigator.ShowFactionPresetsScreen(faction, Refresh));
 			Transform picture = presetsButton.transform.Find(PreferredFormationImage.name);
 			if (picture != null)
 			{
-				picture.gameObject.SetActive(false);
+				SetManageSettingsPicture(picture.GetComponent<Image>());
 			}
 			RectTransform rect = (RectTransform)presetsButton.transform;
-			rect.anchoredPosition += Vector2.down * (rect.sizeDelta.y + 30f);
+			rect.anchoredPosition += Vector2.down * (rect.sizeDelta.y + 23f);
+		}
+
+		private void SetManageSettingsPicture(Image icon)
+		{
+			icon.sprite = ManageSettingsIcon;
+			icon.gameObject.SetActive(ManageSettingsIcon != null);
+			if (ManageSettingsBadge == null)
+			{
+				return;
+			}
+			Image badge = Instantiate(icon, icon.transform);
+			badge.sprite = ManageSettingsBadge;
+			RectTransform corner = badge.rectTransform;
+			corner.anchorMin = corner.anchorMax = corner.pivot = new Vector2(1f, 0f);
+			corner.anchoredPosition = Vector2.zero;
+			corner.sizeDelta = new Vector2(16f, 16f);
 		}
 
 		private static Button CreateButtonBeside(Button beside, string text, System.Action onClick)

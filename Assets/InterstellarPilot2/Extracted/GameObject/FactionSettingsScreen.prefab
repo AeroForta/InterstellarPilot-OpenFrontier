@@ -1227,6 +1227,8 @@ MonoBehaviour:
   RandomizePilotTitleButton: {fileID: 114992816746925483}
   PreferredFormationLabel: {fileID: 114911451331743778}
   PreferredFormationImage: {fileID: 114952854571839949}
+  ManageSettingsIcon: {fileID: 21300000, guid: 4a41a097d4cbda341a5ac8ace8362c97, type: 2}
+  ManageSettingsBadge: {fileID: 21300000, guid: a4d0eca6bff6f784c8cc8673bf351d73, type: 2}
   RenamePilotButton: {fileID: 114231814100211528}
   RenamePilotTitleButton: {fileID: 114132862189046193}
   AutopilotExcludeSectorsButton: {fileID: 114729821067651183}

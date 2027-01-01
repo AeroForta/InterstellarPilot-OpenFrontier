@@ -124,6 +124,7 @@ namespace OpenFrontier.IP.UI.Screens
 				fleet.AssignNextOrder();
 			}
 			fleet.DiscoverOwnUnits();
+			Chatter.OrderGiven(fleet, objective);
 		}
 
 		public static void OrderMineAsteroids(NewOrderTarget orderTarget, bool stack, Sector targetSector = null)
@@ -1041,6 +1042,7 @@ namespace OpenFrontier.IP.UI.Screens
 					StopUnit(ship.Unit);
 				}
 			}
+			Chatter.OrderStopped(fleet);
 			fleet.ClearOrders();
 		}
 

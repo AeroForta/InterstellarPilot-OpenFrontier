@@ -3541,6 +3541,7 @@ namespace OpenFrontier.IP.Engine
 					SetUIFromPlayerStatus();
 				}
 			}
+			Chatter.HangarChanged(unit, oldBay, newBay);
 			if (UnitHangarChanged != null)
 			{
 				UnitHangarChanged(this, unit, oldBay, newBay);

@@ -3055,6 +3055,7 @@ namespace OpenFrontier.IP.Engine
 			if (faction != null && faction.IsPlayerFaction && order.Fleet != null && order.Fleet.PilotCount > 0)
 			{
 				EngineASX.Instance.OnPlayerFleetInvalidOrder(order, message);
+				Chatter.OrderFailed(this, message);
 			}
 		}
 

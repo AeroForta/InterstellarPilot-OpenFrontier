@@ -1,15 +1,18 @@
+using System.Collections.Generic;
 using OpenFrontier.IP.Common.Factions;
+using OpenFrontier.IP.Common.FleetOrders;
 using OpenFrontier.IP.Engine.AI.ActiveOrders;
 using OpenFrontier.IP.Engine.Dialog;
 using OpenFrontier.IP.Engine.Factions;
+using OpenFrontier.IP.Engine.Fleets.FleetOrders;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
 namespace OpenFrontier.IP.Engine
 {
 	/// <summary>
-	/// Speech written in code, for the player's sector: idle radio talk, full cargo holds and
-	/// pilots bumping into their superiors. Edit the lines in ChatterLines.cs.
+	/// Speech written in code, for the player's sector: idle radio talk, orders, docking, full cargo
+	/// holds and pilots bumping into their superiors. Edit the lines in ChatterLines.cs.
 	/// </summary>
 	public class Chatter : MonoBehaviour
 	{
@@ -41,6 +44,23 @@ namespace OpenFrontier.IP.Engine
 
 		private const float BumpCooldown = 8f;
 
+		// Seconds between two announcements nobody asked for.
+		private const float AnnouncementInterval = 45f;
+
+		// A ship on its way in asks to dock once, not every few seconds.
+		private const float DockCallCooldown = 90f;
+
+		// Marks speech added here, so an answer to an order can push small talk out of the way.
+		private sealed class Talk
+		{
+		}
+
+		private static readonly Dictionary<int, float> nextDockCall = new Dictionary<int, float>();
+
+		private static float nextAnnouncementTime;
+
+		private static int lastOrderFrame;
+
 		private static float nextIdleTime;
 
 		private static float nextBumpTime;
@@ -56,6 +76,9 @@ namespace OpenFrontier.IP.Engine
 			nextBumpTime = 0f;
 			nextStationTime = 0f;
 			nextTauntTime = 0f;
+			nextAnnouncementTime = 0f;
+			lastOrderFrame = -1;
+			nextDockCall.Clear();
 			GameObject gameObject = new GameObject(nameof(Chatter));
 			DontDestroyOnLoad(gameObject);
 			// Cheap check every few seconds rather than every frame.
@@ -148,6 +171,217 @@ namespace OpenFrontier.IP.Engine
 			}
 		}
 
+		/// <summary>The player gave this fleet an order; its leader answers.</summary>
+		public static void OrderGiven(Fleet fleet, FleetOrder order)
+		{
+			// Ordering several fleets at once gets one answer, not a wall of them.
+			if (fleet == null || order == null || Time.frameCount == lastOrderFrame)
+			{
+				return;
+			}
+			Unit target = null;
+			bool queued = fleet.ActiveOrder != null && fleet.ActiveOrder.FleetOrder != order;
+			string[] lines = queued ? ChatterLines.OrderQueued : GetOrderLines(order, out target);
+			if (Report(fleet, lines, target))
+			{
+				lastOrderFrame = Time.frameCount;
+			}
+		}
+
+		/// <summary>The player told this fleet to stop.</summary>
+		public static void OrderStopped(Fleet fleet)
+		{
+			if (fleet != null && fleet.HasAnyOrders)
+			{
+				Report(fleet, ChatterLines.OrderStopped, null);
+			}
+		}
+
+		/// <summary>A fleet gave up on an order. The reasons are the ones the orders pass to OnInvalid.</summary>
+		public static void OrderFailed(Fleet fleet, string reason)
+		{
+			string[] lines;
+			switch (reason)
+			{
+			case "Denied docking permission":
+				lines = ChatterLines.FailedDockDenied;
+				break;
+			case "There is no path to the target":
+				lines = ChatterLines.FailedNoPath;
+				break;
+			case "Insufficient Credits":
+				lines = ChatterLines.FailedNoCredits;
+				break;
+			case "Time out":
+				lines = ChatterLines.FailedTimeout;
+				break;
+			default:
+				return;
+			}
+			Report(fleet, lines, null);
+		}
+
+		// A player fleet's leader speaking to the player.
+		private static bool Report(Fleet fleet, string[] lines, Unit target)
+		{
+			if (fleet == null || !EngineASX.LoadedAndReady || Authority.IsThisCopyAClient
+				|| fleet.Faction == null || !fleet.Faction.IsPlayerFaction || fleet.Leader == null)
+			{
+				return false;
+			}
+			SpeechModel speech = GetSpeechModel();
+			Person pilot = fleet.Leader.Person;
+			if (speech == null || EngineASX.Instance.LocalPlayer == null || !CanTalk(pilot))
+			{
+				return false;
+			}
+			if (!SpeechModel.Broad)
+			{
+				ClearSmallTalk(speech);
+			}
+			// Replaces the game's own "new order" line from this pilot, if it just raised one.
+			speech.RemoveRequestsFromPilot(pilot);
+			string message = Address(Pick(lines), EngineASX.Instance.LocalPlayer.Person);
+			if (target != null)
+			{
+				message = message.Replace("{target}", target.GetFriendlyName());
+			}
+			Add(speech, pilot, message, 0.3f);
+			return true;
+		}
+
+		private static void ClearSmallTalk(SpeechModel speech)
+		{
+			for (int i = speech.Requests.Count - 1; i >= 0; i--)
+			{
+				// Removing one can take the list below i.
+				if (i < speech.Requests.Count && speech.Requests[i].Conversation is Talk && speech.Requests[i].SourcePerson != null)
+				{
+					speech.RemoveRequestsFromPilot(speech.Requests[i].SourcePerson);
+				}
+			}
+		}
+
+		// Lines naming {target} are only returned together with one.
+		private static string[] GetOrderLines(FleetOrder order, out Unit target)
+		{
+			target = null;
+			switch (order.OrderType)
+			{
+			case FleetOrderType.AttackTarget:
+				target = (order as AttackTargetOrder)?.TargetUnit;
+				return target != null ? ChatterLines.OrderAttack : ChatterLines.OrderOther;
+			case FleetOrderType.Dock:
+				target = (order as DockOrder)?.TargetDock;
+				return target != null ? ChatterLines.OrderDock : ChatterLines.OrderOther;
+			case FleetOrderType.ClaimUnit:
+				target = (order as ClaimUnitOrder)?.TargetUnit;
+				return target != null ? ChatterLines.OrderClaim : ChatterLines.OrderOther;
+			case FleetOrderType.Protect:
+				target = (order as MoveToOrder)?.Target?.TargetUnit;
+				return target != null ? ChatterLines.OrderProtect : ChatterLines.OrderGuard;
+			case FleetOrderType.MoveTo:
+				MoveToOrder move = order as MoveToOrder;
+				if (move != null && !move.CompleteOnReachTarget && move.Target?.TargetUnit != null)
+				{
+					target = move.Target.TargetUnit;
+					return ChatterLines.OrderFollow;
+				}
+				return ChatterLines.OrderMove;
+			case FleetOrderType.MoveToSector:
+				return ChatterLines.OrderMove;
+			case FleetOrderType.Undock:
+				return ChatterLines.OrderUndock;
+			case FleetOrderType.Patrol:
+			case FleetOrderType.PatrolPath:
+				return ChatterLines.OrderPatrol;
+			case FleetOrderType.Mine:
+				return ChatterLines.OrderMine;
+			case FleetOrderType.Scavenge:
+				return ChatterLines.OrderScavenge;
+			case FleetOrderType.CollectCargo:
+				return ChatterLines.OrderCollect;
+			case FleetOrderType.AutonomousTrade:
+			case FleetOrderType.ManualTrade:
+			case FleetOrderType.Trade:
+				return ChatterLines.OrderTrade;
+			case FleetOrderType.SellCargo:
+				return ChatterLines.OrderSell;
+			case FleetOrderType.AutonomousTransportPassengers:
+				return ChatterLines.OrderPassengers;
+			case FleetOrderType.ManualRepair:
+			case FleetOrderType.RepairAtNearest:
+				return ChatterLines.OrderRepair;
+			case FleetOrderType.Rearm:
+			case FleetOrderType.ManualRearm:
+			case FleetOrderType.RearmAtNearest:
+				return ChatterLines.OrderRearm;
+			case FleetOrderType.RTB:
+				return ChatterLines.OrderReturn;
+			case FleetOrderType.Explore:
+			case FleetOrderType.ExploreSector:
+				return ChatterLines.OrderExplore;
+			case FleetOrderType.EnterWormhole:
+				return ChatterLines.OrderWormhole;
+			case FleetOrderType.JoinFleet:
+				return ChatterLines.OrderJoin;
+			case FleetOrderType.BuildStation:
+				return ChatterLines.OrderBuild;
+			case FleetOrderType.WaitForAutoRepair:
+				return ChatterLines.OrderWaitRepair;
+			default:
+				return ChatterLines.OrderOther;
+			}
+		}
+
+		/// <summary>A ship went into or came out of a hangar.</summary>
+		public static void HangarChanged(Unit ship, UnitHangarBay oldBay, UnitHangarBay newBay)
+		{
+			// Only a real dock or undock, not a move between bays.
+			if ((oldBay == null) == (newBay == null) || !EngineASX.LoadedAndReady || Authority.IsThisCopyAClient
+				|| ship == null || !ship.IsValidAndNotDestroyed || ship.UnitType != UnitType.Ship)
+			{
+				return;
+			}
+			bool docked = newBay != null;
+			UnitHangar hangar = docked ? newBay.Hangar : oldBay.Hangar;
+			Unit station = hangar != null && hangar.UnitComponents != null ? hangar.UnitComponents.Unit : null;
+			if (station == null || station.UnitType != UnitType.Station || !CanHear(station))
+			{
+				return;
+			}
+			SpeechModel speech = GetSpeechModel();
+			Person controller = GetController(station);
+			if (speech == null || IsBusy(speech) || !CanTalk(controller) || IsSpeaking(controller))
+			{
+				return;
+			}
+			if (ship.IsPlayerCurrentUnit)
+			{
+				string line = Pick(docked ? ChatterLines.PlayerDocked : ChatterLines.PlayerUndocked);
+				Add(speech, controller, Address(line, EngineASX.Instance.LocalPlayer.Person), 0.3f);
+				return;
+			}
+			// A docked ship is not on the scanner itself, so hearing the station is enough.
+			Person pilot = ship.Components != null ? ship.Components.PilotPerson : null;
+			if (pilot == controller || !HasVoice(pilot) || IsSpeaking(pilot))
+			{
+				return;
+			}
+			AddExchange(speech, pilot, controller, Pick(docked ? ChatterLines.Docked : ChatterLines.Undocked), station);
+		}
+
+		// "ship's call|station's answer"
+		private static void AddExchange(SpeechModel speech, Person caller, Person controller, string line, Unit station)
+		{
+			string[] parts = line.Replace("{station}", station.GetFriendlyName())
+				.Replace("{ship}", caller.CurrentUnit.GetFriendlyName())
+				.Split('|');
+			object conversation = new Talk();
+			Add(speech, caller, parts[0], 0.3f, conversation);
+			Add(speech, controller, parts[1], ReplyDelay, conversation);
+		}
+
 		private void IdleTick()
 		{
 			// Broad mode does not wait between conversations, only for room.
@@ -180,7 +414,7 @@ namespace OpenFrontier.IP.Engine
 
 			// "line|answer|answer to a superior": someone else of the same faction answers.
 			string[] parts = Pick(GetIdleLines(speaker)).Split('|');
-			object conversation = new object();
+			object conversation = new Talk();
 			Add(speech, speaker, parts[0], 0.3f, conversation);
 			if (parts.Length > 1)
 			{
@@ -202,7 +436,7 @@ namespace OpenFrontier.IP.Engine
 			}
 			// "hail|answer"; placeholders describe whoever is being spoken to.
 			string[] parts = Pick(ChatterLines.Strangers).Split('|');
-			object conversation = new object();
+			object conversation = new Talk();
 			Add(speech, speaker, Address(parts[0], other), 0.3f, conversation);
 			if (parts.Length > 1)
 			{
@@ -263,8 +497,17 @@ namespace OpenFrontier.IP.Engine
 			}
 			bool outlaw = (speaker.Faction.FactionType & (FactionType.Outlaw | FactionType.Bandit)) != 0;
 			// "taunt|comeback"
-			string[] parts = Pick(outlaw ? ChatterLines.OutlawTaunts : ChatterLines.Taunts).Split('|');
-			object conversation = new object();
+			string[] lines = ChatterLines.Taunts;
+			if (outlaw)
+			{
+				lines = HasCargo(target.CurrentUnit) && Random.value < 0.5f ? ChatterLines.OutlawDemands : ChatterLines.OutlawTaunts;
+			}
+			else if ((speaker.Faction.FactionType & (FactionType.Trader | FactionType.Miner | FactionType.Scavenger)) != 0)
+			{
+				lines = ChatterLines.WaryWarnings;
+			}
+			string[] parts = Pick(lines).Split('|');
+			object conversation = new Talk();
 			Add(speech, speaker, Address(parts[0], target), 0.3f, conversation);
 			// The player speaks for themselves.
 			if (parts.Length > 1 && CanTalk(target) && !IsSpeaking(target))
@@ -367,17 +610,98 @@ namespace OpenFrontier.IP.Engine
 			Person caller = PickPilotInSector(sector, null, controller, station);
 			if (caller == null)
 			{
-				Add(speech, controller, Pick(ChatterLines.StationAnnouncements).Replace("{station}", station.GetFriendlyName()), 0.3f);
+				if (Time.time >= nextAnnouncementTime)
+				{
+					nextAnnouncementTime = Time.time + AnnouncementInterval;
+					Add(speech, controller, Pick(GetAnnouncements(sector, station)).Replace("{station}", station.GetFriendlyName()), 0.3f);
+				}
 				return;
 			}
-			// "ship's call|station's answer"
-			string[] parts = Pick(ChatterLines.StationCalls)
-				.Replace("{station}", station.GetFriendlyName())
-				.Replace("{ship}", caller.CurrentUnit.GetFriendlyName())
-				.Split('|');
-			object conversation = new object();
-			Add(speech, caller, parts[0], 0.3f, conversation);
-			Add(speech, controller, parts[1], ReplyDelay, conversation);
+			Unit ship = caller.CurrentUnit;
+			string[] lines = ChatterLines.PassingCalls;
+			if (IsInbound(ship, station))
+			{
+				nextDockCall[caller.UniqueId] = Time.time + DockCallCooldown;
+				lines = GetDockLines(ship, station, caller.Faction);
+			}
+			AddExchange(speech, caller, controller, Pick(lines), station);
+		}
+
+		// Whether the ship's current flight path ends in this station's dock.
+		private static bool IsInbound(Unit ship, Unit station)
+		{
+			Fleet fleet = ship.GetFleet();
+			if (fleet == null)
+			{
+				return false;
+			}
+			var target = fleet.NavTarget;
+			return target.IsActive && target.TargetSectorObject == station && target.waypoints.Count > 0
+				&& target.waypoints[target.waypoints.Count - 1].TargetType == WorldNavpointTargetType.Dock;
+		}
+
+		private static string[] GetDockLines(Unit ship, Unit station, Faction faction)
+		{
+			if (station.Faction != null && station.Faction != faction && !station.Faction.RequestDock(station, faction))
+			{
+				return ChatterLines.DockRefused;
+			}
+			if (IsHangarFull(station))
+			{
+				return ChatterLines.DockBaysFull;
+			}
+			if (station.UnitClass.HasRepairFacilities && IsDamaged(ship))
+			{
+				return ChatterLines.DockRequestsDamaged;
+			}
+			if (HasCargo(ship) && Random.value < 0.5f)
+			{
+				return ChatterLines.DockRequestsCargo;
+			}
+			return ChatterLines.DockRequests;
+		}
+
+		private static string[] GetAnnouncements(Sector sector, Unit station)
+		{
+			var units = sector.GetUnitsByType(UnitType.Ship);
+			if (units != null)
+			{
+				foreach (Unit unit in units)
+				{
+					if (unit != null && unit.IsValidAndNotDestroyed && unit.Components != null && !unit.Components.IsDocked
+						&& unit.Faction != null && station.IsHostileTo(unit.Faction)
+						&& Maths.GetDistanceIgnoreY(unit.SectorPosition, station.SectorPosition) <= TrafficRange + station.Radius
+						// The warning must not give away a ship that is cloaked from the player.
+						&& CanHear(unit))
+					{
+						return ChatterLines.AnnounceHostiles;
+					}
+				}
+			}
+			if (IsHangarFull(station))
+			{
+				return ChatterLines.AnnounceBaysFull;
+			}
+			if (station.UnitClass.HasRepairFacilities && Random.value < 0.3f)
+			{
+				return ChatterLines.AnnounceRepairs;
+			}
+			return ChatterLines.StationAnnouncements;
+		}
+
+		private static bool IsHangarFull(Unit station)
+		{
+			return station.Components.HangarComponent != null && station.Components.HangarComponent.IsFull;
+		}
+
+		private static bool IsDamaged(Unit unit)
+		{
+			return unit.Destructable != null && unit.Destructable.HealthNormalized < 0.5f;
+		}
+
+		private static bool HasCargo(Unit unit)
+		{
+			return unit != null && unit.CargoBayComponent != null && unit.CargoBayComponent.HasTradableCargos();
 		}
 
 		private static Person PickController(Sector sector)
@@ -450,16 +774,21 @@ namespace OpenFrontier.IP.Engine
 		{
 			SpeechModel.SpeechRequest request = speech.AddRequest(pilot, pilot.CurrentUnit.GetFriendlyName(), message, delay);
 			request.SourceFaction = pilot.Faction;
-			request.Conversation = conversation;
+			request.Conversation = conversation ?? new Talk();
 		}
 
 		private static bool CanTalk(Person pilot)
 		{
+			return HasVoice(pilot) && CanHear(pilot.CurrentUnit);
+		}
+
+		// Someone who could speak, whether or not the player is in range to hear.
+		private static bool HasVoice(Person pilot)
+		{
 			return pilot != null && !pilot.IsLocalPlayer && !pilot.IsAutoPilot && pilot.Faction != null
 				&& pilot.CurrentUnit != null && pilot.CurrentUnit.Components != null && pilot.IsInActiveSector
 				// A station's pilot still works while you are aboard; your own ship stays quiet.
-				&& (!pilot.CurrentUnit.IsPlayerCurrentUnit || pilot.CurrentUnit.UnitType == UnitType.Station)
-				&& CanHear(pilot.CurrentUnit);
+				&& (!pilot.CurrentUnit.IsPlayerCurrentUnit || pilot.CurrentUnit.UnitType == UnitType.Station);
 		}
 
 		// A random pilot the player can hear, without building a list.
@@ -471,7 +800,9 @@ namespace OpenFrontier.IP.Engine
 				return null;
 			}
 			Person picked = null;
+			Person inbound = null;
 			int count = 0;
+			int inboundCount = 0;
 			foreach (Unit unit in units)
 			{
 				if (unit == null || !unit.IsValidAndNotDestroyed || unit.Components == null || unit.Components.IsDocked)
@@ -484,7 +815,8 @@ namespace OpenFrontier.IP.Engine
 					continue;
 				}
 				// Someone from another faction who is not an enemy.
-				if (strangerTo != null && (pilot.Faction == strangerTo || AreHostile(pilot.Faction, strangerTo)))
+				if (strangerTo != null && (pilot.Faction == strangerTo || AreHostile(pilot.Faction, strangerTo)
+					|| Maths.GetDistanceIgnoreY(unit.SectorPosition, except.CurrentUnit.SectorPosition) > TauntRange))
 				{
 					continue;
 				}
@@ -498,19 +830,33 @@ namespace OpenFrontier.IP.Engine
 				{
 					continue;
 				}
+				if (station != null && IsInbound(unit, station))
+				{
+					// Already asked: stay quiet rather than claim to be just passing.
+					if (nextDockCall.TryGetValue(pilot.UniqueId, out float next) && Time.time < next)
+					{
+						continue;
+					}
+					inboundCount++;
+					if (Random.Range(0, inboundCount) == 0)
+					{
+						inbound = pilot;
+					}
+					continue;
+				}
 				count++;
 				if (Random.Range(0, count) == 0)
 				{
 					picked = pilot;
 				}
 			}
-			return picked;
+			return inbound ?? picked;
 		}
 
 		private static string[] GetIdleLines(Person pilot)
 		{
 			Unit unit = pilot.CurrentUnit;
-			if (unit.Destructable != null && unit.Destructable.HealthNormalized < 0.5f)
+			if (IsDamaged(unit))
 			{
 				return ChatterLines.Damaged;
 			}
@@ -536,7 +882,8 @@ namespace OpenFrontier.IP.Engine
 			ActiveFleetOrder order = fleet != null ? fleet.ActiveOrder : null;
 			if (order is ActiveMineOrder || (order == null && (type & FactionType.Miner) != 0))
 			{
-				return ChatterLines.Miner;
+				ActiveMineOrder mine = order as ActiveMineOrder;
+				return mine != null && mine.State == ActiveMineOrderState.Mining ? ChatterLines.MiningNow : ChatterLines.Miner;
 			}
 			if (order is ActiveScavengeOrder || (order == null && (type & FactionType.Scavenger) != 0))
 			{
@@ -544,11 +891,11 @@ namespace OpenFrontier.IP.Engine
 			}
 			if (order is ActiveTradeOrder || order is ActiveAutonomousTradeOrder || (order == null && (type & FactionType.Trader) != 0))
 			{
-				return ChatterLines.Trader;
+				return HasCargo(unit) ? ChatterLines.TraderLoaded : ChatterLines.Trader;
 			}
 			if (order is ActivePatrolOrder || (order == null && (type & FactionType.Empire) != 0))
 			{
-				return ChatterLines.Patrol;
+				return fleet != null && fleet.PilotCount > 1 && Random.value < 0.4f ? ChatterLines.PatrolGroup : ChatterLines.Patrol;
 			}
 			return ChatterLines.Anyone;
 		}

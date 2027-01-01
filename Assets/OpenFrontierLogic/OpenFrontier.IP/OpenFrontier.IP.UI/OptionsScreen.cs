@@ -3,6 +3,7 @@ using System.Linq;
 using OpenFrontier.IP.Engine;
 using OpenFrontier.IP.Engine.EngineMusic;
 using OpenFrontier.IP.UI.Screens;
+using OpenFrontier.IP.UI.Screens.FactionSettings;
 using OpenFrontier.IP.UI.Screens.MessageBox;
 using OpenFrontier.IP.UI.Screens.Options;
 using OpenFrontier.IP.UI.Screens.RenameUnit;
@@ -126,6 +127,8 @@ namespace OpenFrontier.IP.UI
 
 		public Toggle CameraShakeOnHullHitToggle;
 
+		private Text defaultRanksLabel;
+
 		private Resolution[] supportedResolutions;
 
 		// Open Frontier: on mobile the fps limiter lists the panel's own
@@ -201,14 +204,40 @@ namespace OpenFrontier.IP.UI
 			CameraShakeOnShieldHitToggle.onValueChanged.AddListener(CameraShakeOnShieldHitToggleValueChanged);
 		}
 
-		// The prefab has no button for this: it goes in the empty column beside the pilot name row.
+		// A copy of the pilot name row, so it looks like the others. The first column is full, so
+		// the layout puts it at the top of the second, level with the pilot title.
 		private void CreateDefaultRanksButton()
 		{
-			Button button = ButtonCopy.Create(AdjustSafeAreaButton, DefaultPilotNameButton.transform.parent, "Default ranks", () => UIController.Instance.ScreenNavigator.ShowDefaultRanksScreen());
-			RectTransform rect = (RectTransform)button.transform;
-			rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 0.5f);
-			rect.anchoredPosition = new Vector2(320f, -8.6f);
-			rect.sizeDelta = new Vector2(200f, 45f);
+			Transform source = DefaultPilotNameButton.transform.parent;
+			Transform row = Instantiate(source, source.parent);
+			row.name = "DefaultRanks";
+			foreach (TMP_Text text in row.GetComponentsInChildren<TMP_Text>(includeInactive: true))
+			{
+				// The caption belongs to the row itself; the other text is the button's "Ab_".
+				if (text.transform.parent == row)
+				{
+					text.text = "Default ranks";
+				}
+			}
+			Button button = row.Find(DefaultPilotNameButton.name).GetComponent<Button>();
+			button.onClick = new Button.ButtonClickedEvent();
+			button.onClick.AddListener(() => UIController.Instance.ScreenNavigator.ShowDefaultRanksScreen());
+			defaultRanksLabel = row.Find(DefaultPilotNameLabel.name).GetComponent<Text>();
+		}
+
+		private void RefreshDefaultRanksLabel()
+		{
+			if (defaultRanksLabel != null)
+			{
+				defaultRanksLabel.text = FactionPresetIO.LoadDefaultRanks() != null ? "Custom" : "Game default";
+			}
+		}
+
+		protected override void onMadeCurrentPanel(bool navigatedForward)
+		{
+			base.onMadeCurrentPanel(navigatedForward);
+			// Coming back from the ranks screen.
+			RefreshDefaultRanksLabel();
 		}
 
 		private void TargetFrameRateDropdownValueChanged(int value)
@@ -486,6 +515,7 @@ namespace OpenFrontier.IP.UI
 				RefreshDefaultPilotNameLabel();
 				RefreshDefaultPilotTitleLabel();
 				RefreshDefaultPilotGenderLabel();
+				RefreshDefaultRanksLabel();
 				RefreshDefaultFactionNameLabel();
 				RefreshDefaultFactionShortNameLabel();
 				CombatDifficultySlider.Init();
