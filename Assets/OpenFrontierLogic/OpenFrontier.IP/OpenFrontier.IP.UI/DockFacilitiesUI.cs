@@ -5,6 +5,7 @@ using OpenFrontier.IP.Engine.Factions.Bounty;
 using OpenFrontier.IP.Engine.Hypersleep;
 using OpenFrontier.IP.Engine.MissionSpecs;
 using OpenFrontier.IP.Scratchcard;
+using OpenFrontier.IP.UI.InGameMenu;
 using OpenFrontier.IP.UI.Screens;
 using OpenFrontier.IP.UI.Screens.ActiveMission;
 using OpenFrontier.IP.UI.Screens.RenameUnit;
@@ -55,6 +56,8 @@ namespace OpenFrontier.IP.UI
 
 		public RectTransform ButtonsLayoutRect;
 
+		private Button speechModeButton;
+
 		public EngineASX Eng => EngineASX.Instance;
 
 		public DockUI DockUI => Eng.DockUI;
@@ -74,6 +77,50 @@ namespace OpenFrontier.IP.UI
 			CinematicButton.onClick.AddListener(CinematicButtonClick);
 			BuildButton.onClick.AddListener(BuildButtonClick);
 			HypersleepButton.onClick.AddListener(HypersleepButtonClick);
+			// Above Cinematic: the Focused/Broad switch of the flight menu, for station radio.
+			speechModeButton = ButtonCopy.Create(CinematicButton, CinematicButton.transform.parent, SpeechModeText(), SpeechModeButtonClick);
+			speechModeButton.transform.SetSiblingIndex(CinematicButton.transform.GetSiblingIndex());
+		}
+
+		private void OnEnable()
+		{
+			if (speechModeButton != null)
+			{
+				ButtonCopy.SetText(speechModeButton, SpeechModeText());
+				UseScannerIcon();
+			}
+		}
+
+		// The copy starts with the camera icon; borrow the one the flight menu uses for this switch.
+		private void UseScannerIcon()
+		{
+			MainMenuController menu = Eng != null && Eng.Hud != null
+				? Eng.Hud.GetComponentInChildren<MainMenuController>(true) : null;
+			if (menu == null)
+			{
+				return;
+			}
+			Transform from = menu.ScannerButton.transform.Find("Image");
+			Transform to = speechModeButton.transform.Find("Image");
+			if (from != null && to != null)
+			{
+				to.GetComponent<Image>().sprite = from.GetComponent<Image>().sprite;
+			}
+		}
+
+		private static string SpeechModeText()
+		{
+			return SpeechModel.Broad ? "Broad" : "Focused";
+		}
+
+		private void SpeechModeButtonClick()
+		{
+			SpeechModel.Broad = !SpeechModel.Broad;
+			ButtonCopy.SetText(speechModeButton, SpeechModeText());
+			if (Eng.Hud != null)
+			{
+				Eng.Hud.SpeechModel.RefreshStationRadioSoon();
+			}
 		}
 
 		private void HypersleepButtonClick()

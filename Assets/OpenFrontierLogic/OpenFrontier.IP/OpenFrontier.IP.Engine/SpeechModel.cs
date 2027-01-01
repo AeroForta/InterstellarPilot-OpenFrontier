@@ -133,6 +133,11 @@ namespace OpenFrontier.IP.Engine
 
 		private readonly List<FeedEntry> feed = new List<FeedEntry>();
 
+		// The same bubbles again, on the docked screen.
+		private readonly List<FeedEntry> stationFeed = new List<FeedEntry>();
+
+		private readonly HashSet<object> stationConversations = new HashSet<object>();
+
 		private readonly Dictionary<object, SpeechRequest> latestLines = new Dictionary<object, SpeechRequest>();
 
 		private readonly HashSet<object> waitingConversations = new HashSet<object>();
@@ -262,6 +267,61 @@ namespace OpenFrontier.IP.Engine
 				}
 				return;
 			}
+			FillFeed(feed, (RectTransform)DialogRoot.transform.parent, GetFeedPlaces(), null);
+		}
+
+		/// <summary>
+		/// Radio while aboard a station: only conversations its controller is part of. The HUD is off then, and
+		/// Update with it, so the docked screen calls this every frame.
+		/// </summary>
+		public void UpdateStationRadio(RectTransform parent, Unit station, float heightShare)
+		{
+			ExpireOldRequests();
+			if (Time.unscaledTime < nextFeedRefreshTime)
+			{
+				return;
+			}
+			nextFeedRefreshTime = Time.unscaledTime + 1f;
+			// The docked screen was destroyed and took the bubbles with it.
+			if (stationFeed.Count > 0 && stationFeed[0].Root == null)
+			{
+				stationFeed.Clear();
+			}
+			if (station == null)
+			{
+				foreach (FeedEntry entry in stationFeed)
+				{
+					ClearFeedEntry(entry);
+				}
+				return;
+			}
+			// One bubble in Focused mode; in Broad as many as fit above the ship panel.
+			int places = Broad
+				? Mathf.Clamp((int)((parent.rect.height * heightShare - FeedTopMargin) / FeedPlaceHeight), 1, MaxFeedPlaces)
+				: 1;
+			FillFeed(stationFeed, parent, places, station);
+		}
+
+		/// <summary>Redraw on the next call instead of waiting out the second.</summary>
+		public void RefreshStationRadioSoon()
+		{
+			nextFeedRefreshTime = 0f;
+		}
+
+		// With a station given, only conversations that station speaks in.
+		private void FillFeed(List<FeedEntry> entries, RectTransform parent, int places, Unit station)
+		{
+			stationConversations.Clear();
+			if (station != null)
+			{
+				foreach (SpeechRequest request in requests)
+				{
+					if (request.SourceUnit == station)
+					{
+						stationConversations.Add(request.ConversationKey);
+					}
+				}
+			}
 
 			// The newest line of each conversation that is due.
 			latestLines.Clear();
@@ -269,6 +329,10 @@ namespace OpenFrontier.IP.Engine
 			foreach (SpeechRequest request in requests)
 			{
 				object key = request.ConversationKey;
+				if (station != null && !stationConversations.Contains(key))
+				{
+					continue;
+				}
 				waitingConversations.Add(key);
 				if (request.CanShow() && request.IsValid()
 					&& (!latestLines.TryGetValue(key, out SpeechRequest shown) || request.ShowTime >= shown.ShowTime))
@@ -277,7 +341,7 @@ namespace OpenFrontier.IP.Engine
 				}
 			}
 
-			foreach (FeedEntry entry in feed)
+			foreach (FeedEntry entry in entries)
 			{
 				if (entry.Conversation == null)
 				{
@@ -295,27 +359,26 @@ namespace OpenFrontier.IP.Engine
 				}
 			}
 
-			int places = GetFeedPlaces();
 			// What is left are new conversations, oldest first.
 			newLines.Clear();
 			newLines.AddRange(latestLines.Values);
 			newLines.Sort((a, b) => a.ShowTime.CompareTo(b.ShowTime));
 			foreach (SpeechRequest line in newLines)
 			{
-				int place = FindFreePlace(places);
+				int place = FindFreePlace(entries, places);
 				if (place < 0)
 				{
 					break;
 				}
-				FeedEntry entry = GetFeedEntry(place);
+				FeedEntry entry = GetFeedEntry(entries, parent, place, station == null);
 				entry.Conversation = line.ConversationKey;
 				ShowFeedEntry(entry, line);
 			}
 
 			// Places hidden behind a menu keep their conversation and come back when it closes.
-			for (int i = 0; i < feed.Count; i++)
+			for (int i = 0; i < entries.Count; i++)
 			{
-				feed[i].Root.gameObject.SetActive(feed[i].Conversation != null && i < places);
+				entries[i].Root.gameObject.SetActive(entries[i].Conversation != null && i < places);
 			}
 		}
 
@@ -326,12 +389,12 @@ namespace OpenFrontier.IP.Engine
 		}
 
 		// Below the lowest conversation if there is room, otherwise the highest gap. -1 when full.
-		private int FindFreePlace(int places)
+		private static int FindFreePlace(List<FeedEntry> entries, int places)
 		{
 			int lowest = -1;
-			for (int i = 0; i < feed.Count && i < places; i++)
+			for (int i = 0; i < entries.Count && i < places; i++)
 			{
-				if (feed[i].Conversation != null)
+				if (entries[i].Conversation != null)
 				{
 					lowest = i;
 				}
@@ -342,7 +405,7 @@ namespace OpenFrontier.IP.Engine
 			}
 			for (int i = 0; i < places; i++)
 			{
-				if (i >= feed.Count || feed[i].Conversation == null)
+				if (i >= entries.Count || entries[i].Conversation == null)
 				{
 					return i;
 				}
@@ -404,18 +467,18 @@ namespace OpenFrontier.IP.Engine
 			return height;
 		}
 
-		private FeedEntry GetFeedEntry(int index)
+		private FeedEntry GetFeedEntry(List<FeedEntry> entries, RectTransform parent, int index, bool tapTargets)
 		{
-			while (feed.Count <= index)
+			while (entries.Count <= index)
 			{
-				CreateFeedEntry();
+				CreateFeedEntry(entries, parent, tapTargets);
 			}
-			return feed[index];
+			return entries[index];
 		}
 
-		private void CreateFeedEntry()
+		private void CreateFeedEntry(List<FeedEntry> entries, RectTransform parent, bool tapTargets)
 		{
-			GameObject copy = Instantiate(DialogRoot, DialogRoot.transform.parent);
+			GameObject copy = Instantiate(DialogRoot, parent);
 			// The original's click handler would pick the original's speaker.
 			foreach (SpeechModelSelector selector in copy.GetComponentsInChildren<SpeechModelSelector>(true))
 			{
@@ -440,25 +503,29 @@ namespace OpenFrontier.IP.Engine
 					nextFeedRefreshTime = 0f;
 				}
 			});
-			// Tapping a bubble targets whoever is speaking.
-			Button button = copy.GetComponent<Button>();
-			if (button == null)
+			// There is nothing to target from the docked screen.
+			if (tapTargets)
 			{
-				button = copy.AddComponent<Button>();
-				button.transition = Selectable.Transition.None;
-			}
-			button.onClick.AddListener(() =>
-			{
-				Person person = entry.Request?.SourcePerson;
-				if (person != null && person.CurrentUnit != null)
+				// Tapping a bubble targets whoever is speaking.
+				Button button = copy.GetComponent<Button>();
+				if (button == null)
 				{
-					Hud.CurrentTarget = person.CurrentUnit;
+					button = copy.AddComponent<Button>();
+					button.transition = Selectable.Transition.None;
 				}
-			});
+				button.onClick.AddListener(() =>
+				{
+					Person person = entry.Request?.SourcePerson;
+					if (person != null && person.CurrentUnit != null)
+					{
+						Hud.CurrentTarget = person.CurrentUnit;
+					}
+				});
+			}
 			// The bubble's text starts 71 units above its pivot.
-			entry.Root.anchoredPosition = new Vector2(entry.Root.anchoredPosition.x, -(FeedTopMargin + 71f + feed.Count * FeedPlaceHeight));
+			entry.Root.anchoredPosition = new Vector2(entry.Root.anchoredPosition.x, -(FeedTopMargin + 71f + entries.Count * FeedPlaceHeight));
 			copy.SetActive(false);
-			feed.Add(entry);
+			entries.Add(entry);
 		}
 
 		private static T FindCopy<T>(GameObject copy, T original) where T : Component

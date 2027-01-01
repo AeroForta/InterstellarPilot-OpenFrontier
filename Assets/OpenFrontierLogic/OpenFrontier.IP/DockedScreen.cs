@@ -1,5 +1,6 @@
 using OpenFrontier.IP.Engine;
 using OpenFrontier.IP.UI;
+using UnityEngine;
 
 public class DockedScreen : EngineScreen
 {
@@ -32,6 +33,18 @@ public class DockedScreen : EngineScreen
 			playerCurrentUnit = Eng.DockUI.PlayerCurrentUnit;
 			Refresh();
 		}
+		SpeechModel speech = GetSpeechModel();
+		if (speech != null)
+		{
+			// The ship panel fills the lower left, so bubbles stop short of it.
+			speech.UpdateStationRadio((RectTransform)DockFacilitiesUI.transform.parent, Chatter.PlayerStation,
+				ShipUI.gameObject.activeSelf ? 0.55f : 0.9f);
+		}
+	}
+
+	private SpeechModel GetSpeechModel()
+	{
+		return Eng != null && Eng.Hud != null ? Eng.Hud.SpeechModel : null;
 	}
 
 	protected override void onMadeCurrentPanel(bool navigatedForward)
@@ -39,6 +52,7 @@ public class DockedScreen : EngineScreen
 		base.onMadeCurrentPanel(navigatedForward);
 		EngineASX.Instance.CameraOrbitPlayerUnit();
 		Refresh();
+		GetSpeechModel()?.RefreshStationRadioSoon();
 	}
 
 	private bool ShouldShowCurrentUnitUI()

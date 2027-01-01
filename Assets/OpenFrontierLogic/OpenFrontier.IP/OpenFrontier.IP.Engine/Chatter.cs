@@ -88,6 +88,25 @@ namespace OpenFrontier.IP.Engine
 			chatter.InvokeRepeating(nameof(TauntTick), 7.2f, 3f);
 		}
 
+		/// <summary>The station the player is aboard, in a docked ship or on foot. Null otherwise.</summary>
+		public static Unit PlayerStation
+		{
+			get
+			{
+				EngineASX engine = EngineASX.Instance;
+				Unit unit = engine != null ? engine.PlayerUnit : null;
+				if (unit == null || unit.Components == null)
+				{
+					return null;
+				}
+				if (unit.UnitType != UnitType.Station)
+				{
+					unit = unit.Components.IsDocked ? unit.GetDockUnit() : null;
+				}
+				return unit != null && unit.UnitType == UnitType.Station ? unit : null;
+			}
+		}
+
 		/// <summary>
 		/// Whether radio from this unit reaches the player: the same range test as detecting and
 		/// targeting it, so sensors, target size, gas clouds and cloak all apply.
@@ -103,6 +122,16 @@ namespace OpenFrontier.IP.Engine
 			if (unit == listener)
 			{
 				return true;
+			}
+			// Aboard a station you listen through its scanner, not the parked ship's.
+			Unit station = PlayerStation;
+			if (station != null)
+			{
+				if (unit == station)
+				{
+					return true;
+				}
+				listener = station;
 			}
 			if (unit.Sector != listener.Sector
 				|| (unit.IsFullyCloaked && !GameController.Instance.GameSettings.GameplaySettings.CanDetectCloakedUnits))
@@ -346,7 +375,8 @@ namespace OpenFrontier.IP.Engine
 			bool docked = newBay != null;
 			UnitHangar hangar = docked ? newBay.Hangar : oldBay.Hangar;
 			Unit station = hangar != null && hangar.UnitComponents != null ? hangar.UnitComponents.Unit : null;
-			if (station == null || station.UnitType != UnitType.Station || !CanHear(station))
+			Unit aboard = PlayerStation;
+			if (station == null || station.UnitType != UnitType.Station || (aboard != null && station != aboard) || !CanHear(station))
 			{
 				return;
 			}
@@ -385,7 +415,8 @@ namespace OpenFrontier.IP.Engine
 		private void IdleTick()
 		{
 			// Broad mode does not wait between conversations, only for room.
-			if ((!SpeechModel.Broad && Time.time < nextIdleTime) || !EngineASX.LoadedAndReady || Authority.IsThisCopyAClient)
+			if ((!SpeechModel.Broad && Time.time < nextIdleTime) || !EngineASX.LoadedAndReady || Authority.IsThisCopyAClient
+				|| PlayerStation != null)
 			{
 				return;
 			}
@@ -448,7 +479,7 @@ namespace OpenFrontier.IP.Engine
 		// Enemies within range of each other, the player's ship included, curse at one another.
 		private void TauntTick()
 		{
-			if (Time.time < nextTauntTime || !EngineASX.LoadedAndReady || Authority.IsThisCopyAClient)
+			if (Time.time < nextTauntTime || !EngineASX.LoadedAndReady || Authority.IsThisCopyAClient || PlayerStation != null)
 			{
 				return;
 			}
@@ -599,7 +630,21 @@ namespace OpenFrontier.IP.Engine
 			{
 				return;
 			}
-			Person controller = PickController(sector);
+			// Aboard a station only its own radio is shown, so only it talks.
+			Unit aboard = PlayerStation;
+			Person controller;
+			if (aboard != null)
+			{
+				controller = GetController(aboard);
+				if (!CanTalk(controller) || IsSpeaking(controller))
+				{
+					return;
+				}
+			}
+			else
+			{
+				controller = PickController(sector);
+			}
 			if (controller == null)
 			{
 				return;

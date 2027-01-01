@@ -20,9 +20,18 @@ namespace OpenFrontier.IP.UI.InGameMenu
 			HypersleepButton.gameObject.SetActive(HypersleepHelper.ShouldShowHypersleepOption());
 			ScannerButton.onClick.AddListener(ScannerButtonClick);
 			ViewOptionsButton.onClick.AddListener(ViewOptionsButtonClick);
-			// Under Scanner: one conversation at a time, or several side by side. The label is the current mode.
+			// Top of the list, so the buttons players know stay where they were: one conversation at a time, or several side by side. The label is the current mode.
 			speechModeButton = ButtonCopy.Create(ScannerButton, ScannerButton.transform.parent, SpeechModeText(), SpeechModeButtonClick);
-			speechModeButton.transform.SetSiblingIndex(ScannerButton.transform.GetSiblingIndex() + 1);
+			speechModeButton.transform.SetSiblingIndex(ViewOptionsButton.transform.GetSiblingIndex());
+		}
+
+		// The docked screen has the same switch.
+		private void OnEnable()
+		{
+			if (speechModeButton != null)
+			{
+				ButtonCopy.SetText(speechModeButton, SpeechModeText());
+			}
 		}
 
 		private static string SpeechModeText()
